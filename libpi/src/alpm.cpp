@@ -248,6 +248,7 @@ void Handle::for_each_package(std::function_ref<void(const PackageView&)> visit)
         if (entry.installed != nullptr) {
             view.installed_version = alpm_pkg_get_version(entry.installed);
             view.installed_repo    = detail::installed_repo(entry.installed);
+            view.install_date      = alpm_pkg_get_installdate(entry.installed);
             // held back when the installed package or its update is ignored, which
             // matters when a new version joins an ignored group
             view.ignored    = alpm_pkg_should_ignore(handle, entry.installed) != 0 || alpm_pkg_should_ignore(handle, entry.pkg) != 0;
@@ -260,6 +261,7 @@ void Handle::for_each_package(std::function_ref<void(const PackageView&)> visit)
         auto view              = view_of(pkg, kLocal);
         view.installed_version = view.version;
         view.installed_repo    = detail::installed_repo(pkg);
+        view.install_date      = alpm_pkg_get_installdate(pkg);
         view.ignored           = alpm_pkg_should_ignore(handle, pkg) != 0;
         visit(view);
     }

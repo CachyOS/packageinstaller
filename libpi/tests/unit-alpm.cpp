@@ -27,8 +27,9 @@ Usage = Search Bogus
 struct InstalledDb : pi::tests::AlpmDb {
     InstalledDb() {
         local({.name = "foo", .version = "1.0-1", .description = "The foo package",
-            .url = "https://example.org/foo", .licenses = "GPL-3.0-or-later", .depends = "bar>=1", .install_size = 1024});
-        local({.name = "bar", .version = "2.0-1", .depends = "glibc"});
+            .url = "https://example.org/foo", .licenses = "GPL-3.0-or-later", .depends = "bar>=1",
+            .install_size = 1024, .install_date = 1700000000});
+        local({.name = "bar", .version = "2.0-1", .depends = "glibc", .install_date = 1700000100});
         config.ignore_pkg = {"bar"};
     }
 };
@@ -66,6 +67,7 @@ TEST_CASE("for_each_package")
         CHECK_EQ(pkg.depends.to<std::vector<std::string>>(), std::vector<std::string>{"bar"});
         CHECK_EQ(pkg.licenses.to<std::vector<std::string>>(), std::vector<std::string>{"GPL-3.0-or-later"});
         CHECK_EQ(pkg.install_size, 1024);
+        CHECK_EQ(pkg.install_date, 1700000000);
         CHECK_FALSE(pkg.ignored);
         CHECK_FALSE(pkg.upgradable);
     });
@@ -87,9 +89,11 @@ TEST_CASE("the first sync repository wins and foreign packages follow")
             CHECK_EQ(pkg.repo, "preferred");
             CHECK_EQ(pkg.version, "2-1");
             CHECK_EQ(pkg.installed_version, "1.0-1");
+            CHECK_EQ(pkg.install_date, 1700000000);
             CHECK(pkg.upgradable);
         } else {
             CHECK(pkg.repo == pi::alpm::kLocal);
+            CHECK_EQ(pkg.install_date, 1700000100);
         }
     });
     CHECK_EQ(names, std::vector<std::string>{"foo", "bar"});

@@ -56,6 +56,7 @@ auto toPackage(const pi::alpm::PackageView& pkg, Texts& texts) -> Package {
     p.depends          = texts(pkg.depends);
     p.installSize      = pkg.install_size;
     p.downloadSize     = pkg.download_size;
+    p.installDate      = pkg.install_date;
     p.upgradable       = pkg.upgradable;
     p.ignored          = pkg.ignored;
     p.title            = p.name;

@@ -27,6 +27,7 @@ struct DbPackage {
     std::string_view provides{};
     std::int32_t download_size{1024};
     std::int32_t install_size{4096};
+    std::int64_t install_date{};
     std::string_view architecture{"any"};
     std::string_view installed_repo{};
 };
@@ -51,6 +52,9 @@ struct AlpmDb {
         auto desc = std::format("%SIZE%\n{}\n\n", pkg.install_size);
         if (!pkg.installed_repo.empty()) {
             desc += std::format("%INSTALLED_DB%\n{}\n\n", pkg.installed_repo);
+        }
+        if (pkg.install_date > 0) {
+            desc += std::format("%INSTALLDATE%\n{}\n\n", pkg.install_date);
         }
         write_desc(dir, pkg, std::move(desc));
         REQUIRE(file_utils::write_file((dir / "files").native(), "%FILES%\n\n"));
