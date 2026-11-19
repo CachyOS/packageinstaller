@@ -14,21 +14,25 @@
 
 namespace {
 
-void add_package(const std::filesystem::path& database, std::string_view name, std::string_view version, std::string_view depends) {
+void add_package(const std::filesystem::path& database, std::string_view name, std::string_view version, std::string_view depends,
+    std::int64_t install_date = 0) {
     const auto dir = database / std::format("{}-{}", name, version);
     REQUIRE(pi::file_utils::create_directories(dir.native()));
-    REQUIRE(pi::file_utils::write_file((dir / "desc").native(),
-        std::format("%NAME%\n{}\n\n%VERSION%\n{}\n\n%DESC%\nThe {} package\n\n%URL%\nhttps://example.org/{}\n\n%LICENSE%\nGPL-3.0-or-later\n\n"
-                    "%DEPENDS%\n{}\n\n%SIZE%\n1024\n\n",
-            name, version, name, name, depends)));
+    std::string desc = std::format("%NAME%\n{}\n\n%VERSION%\n{}\n\n%DESC%\nThe {} package\n\n%URL%\nhttps://example.org/{}\n\n%LICENSE%\nGPL-3.0-or-later\n\n"
+                                   "%DEPENDS%\n{}\n\n%SIZE%\n1024\n\n",
+        name, version, name, name, depends);
+    if (install_date > 0) {
+        desc += std::format("%INSTALLDATE%\n{}\n\n", install_date);
+    }
+    REQUIRE(pi::file_utils::write_file((dir / "desc").native(), desc));
 }
 
 auto make_db(const std::filesystem::path& root) -> pi::pacman_conf::Config {
     const auto db = root / "db";
     REQUIRE(pi::file_utils::create_directories((db / "local").native()));
     REQUIRE(pi::file_utils::write_file((db / "local" / "ALPM_DB_VERSION").native(), "9\n"));
-    add_package(db / "local", "foo", "1.0-1", "bar>=1");
-    add_package(db / "local", "bar", "2.0-1", "glibc");
+    add_package(db / "local", "foo", "1.0-1", "bar>=1", 1700000000);
+    add_package(db / "local", "bar", "2.0-1", "glibc", 1700000100);
     return {.db_path = db.native() + '/', .repos = {}, .ignore_pkg = {"bar"}, .ignore_group = {}};
 }
 
@@ -62,6 +66,7 @@ TEST_CASE("for_each_package")
         CHECK_EQ(pkg.depends.to<std::vector<std::string>>(), std::vector<std::string>{"bar"});
         CHECK_EQ(pkg.licenses.to<std::vector<std::string>>(), std::vector<std::string>{"GPL-3.0-or-later"});
         CHECK_EQ(pkg.install_size, 1024);
+        CHECK_EQ(pkg.install_date, 1700000000);
         CHECK_FALSE(pkg.ignored);
         CHECK_FALSE(pkg.upgradable);
     });
@@ -92,9 +97,11 @@ TEST_CASE("the first sync repository wins and foreign packages follow")
             CHECK_EQ(pkg.repo, "preferred");
             CHECK_EQ(pkg.version, "2-1");
             CHECK_EQ(pkg.installed_version, "1.0-1");
+            CHECK_EQ(pkg.install_date, 1700000000);
             CHECK(pkg.upgradable);
         } else {
             CHECK(pkg.repo == pi::alpm::kLocal);
+            CHECK_EQ(pkg.install_date, 1700000100);
         }
     });
     CHECK_EQ(names, std::vector<std::string>{"foo", "bar"});
