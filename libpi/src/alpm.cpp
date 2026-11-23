@@ -162,6 +162,7 @@ auto view_of(alpm_pkg_t* pkg, std::string_view repo) noexcept -> pi::alpm::Packa
         .depends           = pi::alpm::TextList<alpm_depend_t>{alpm_pkg_get_depends(pkg)},
         .install_size      = alpm_pkg_get_isize(pkg),
         .download_size     = alpm_pkg_get_size(pkg),
+        .build_date        = alpm_pkg_get_builddate(pkg),
     };
 }
 

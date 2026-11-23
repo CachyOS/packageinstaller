@@ -26,9 +26,17 @@ Usage = Search Bogus
 
 struct InstalledDb : pi::tests::AlpmDb {
     InstalledDb() {
-        local({.name = "foo", .version = "1.0-1", .description = "The foo package",
-            .url = "https://example.org/foo", .licenses = "GPL-3.0-or-later", .depends = "bar>=1",
-            .install_size = 1024, .install_date = 1700000000});
+        local({
+            .name         = "foo",
+            .version      = "1.0-1",
+            .description  = "The foo package",
+            .url          = "https://example.org/foo",
+            .licenses     = "GPL-3.0-or-later",
+            .depends      = "bar>=1",
+            .install_size = 1024,
+            .build_date   = 1699999900,
+            .install_date = 1700000000,
+        });
         local({.name = "bar", .version = "2.0-1", .depends = "glibc", .install_date = 1700000100});
         config.ignore_pkg = {"bar"};
     }
@@ -67,6 +75,7 @@ TEST_CASE("for_each_package")
         CHECK_EQ(pkg.depends.to<std::vector<std::string>>(), std::vector<std::string>{"bar"});
         CHECK_EQ(pkg.licenses.to<std::vector<std::string>>(), std::vector<std::string>{"GPL-3.0-or-later"});
         CHECK_EQ(pkg.install_size, 1024);
+        CHECK_EQ(pkg.build_date, 1699999900);
         CHECK_EQ(pkg.install_date, 1700000000);
         CHECK_FALSE(pkg.ignored);
         CHECK_FALSE(pkg.upgradable);
@@ -78,7 +87,7 @@ TEST_CASE("for_each_package")
 TEST_CASE("the first sync repository wins and foreign packages follow")
 {
     InstalledDb db;
-    db.repo("preferred", {{.name = "foo", .version = "2-1", .depends = "bar"}});
+    db.repo("preferred", {{.name = "foo", .version = "2-1", .depends = "bar", .build_date = 1700000200}});
     db.repo("fallback", {{.name = "foo", .version = "3-1", .depends = "bar"}});
     const auto handle = pi::alpm::Handle::open(db.config);
     REQUIRE(handle);
@@ -89,10 +98,12 @@ TEST_CASE("the first sync repository wins and foreign packages follow")
             CHECK_EQ(pkg.repo, "preferred");
             CHECK_EQ(pkg.version, "2-1");
             CHECK_EQ(pkg.installed_version, "1.0-1");
+            CHECK_EQ(pkg.build_date, 1700000200);
             CHECK_EQ(pkg.install_date, 1700000000);
             CHECK(pkg.upgradable);
         } else {
             CHECK(pkg.repo == pi::alpm::kLocal);
+            CHECK_EQ(pkg.build_date, 0);
             CHECK_EQ(pkg.install_date, 1700000100);
         }
     });

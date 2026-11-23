@@ -31,6 +31,7 @@ struct DbPackage {
     std::string_view groups{};
     std::int32_t download_size{1024};
     std::int32_t install_size{4096};
+    std::int64_t build_date{};
     std::int64_t install_date{};
     std::string_view architecture{"any"};
     std::string_view installed_repo{};
@@ -89,6 +90,9 @@ struct AlpmDb {
         section("NAME", pkg.name);
         section("VERSION", pkg.version);
         section("ARCH", pkg.architecture);
+        if (pkg.build_date > 0) {
+            section("BUILDDATE", std::to_string(pkg.build_date));
+        }
         section("DESC", pkg.description);
         section("URL", pkg.url);
         section("LICENSE", pkg.licenses);

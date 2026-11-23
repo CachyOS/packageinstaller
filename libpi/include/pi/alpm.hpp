@@ -73,6 +73,8 @@ struct PackageView {
     TextList<alpm_depend_t> depends{nullptr};
     std::int64_t install_size{};
     std::int64_t download_size{};
+    /// Build time of the listed version in seconds since the epoch, 0 when unknown.
+    std::int64_t build_date{};
     /// Seconds since the epoch, 0 when not installed.
     std::int64_t install_date{};
     bool upgradable{};

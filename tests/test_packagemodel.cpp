@@ -2,6 +2,7 @@
 #include "packagemodel.hpp"
 #include "packageselection.hpp"
 
+#include <QJSEngine>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -90,6 +91,30 @@ class TestPackageModel : public QObject {
         QCOMPARE(selection.count(), 1);
         QCOMPARE(selection.aur.first().name, u"community"_s);
         QVERIFY(!selection.prune(refreshed));
+    }
+
+    void packageDatesInQml() {
+        auto pkg        = package("zed", "Zed", "1.0-1");
+        pkg.buildDate   = 2'200'000'000;
+        pkg.installDate = 2'200'001'000;
+
+        QJSEngine engine;
+        const auto info = engine.toScriptValue(pkg);
+        QCOMPARE(info.property(u"buildDate"_s).toVariant().toLongLong(), pkg.buildDate);
+        QCOMPARE(info.property(u"installDate"_s).toVariant().toLongLong(), pkg.installDate);
+    }
+
+    void updateDates() {
+        auto pkg        = package("zed", "Zed", "0.9-1");
+        pkg.buildDate   = 1'700'001'000;
+        pkg.installDate = 1'700'000'000;
+        PackageList list({pkg});
+
+        list.applyUpdates({{pkg.name, pkg.version}});
+        QCOMPARE(list.at(0).buildDate, pkg.buildDate);
+        list.applyUpdates({{pkg.name, u"2.0-1"_s}});
+        QCOMPARE(list.at(0).buildDate, 0);
+        QCOMPARE(list.at(0).installDate, pkg.installDate);
     }
 
     void updates() {

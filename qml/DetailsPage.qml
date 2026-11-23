@@ -26,6 +26,10 @@ ScrollPage {
         return bytes > 0 ? Look.formatSize(bytes) : ""
     }
 
+    function date(seconds: real): string {
+        return seconds > 0 ? Qt.formatDate(new Date(seconds * 1000)) : ""
+    }
+
     DetailsHero {
         width: parent.width
         iconName: root.pkgName
@@ -102,6 +106,14 @@ ScrollPage {
         InfoItem {
             label: qsTr("Installed size")
             value: root.size(root.pkg.installSize)
+        }
+        InfoItem {
+            label: qsTr("Build date")
+            value: root.date(root.pkg.buildDate)
+        }
+        InfoItem {
+            label: qsTr("Install date")
+            value: root.date(root.pkg.installDate)
         }
         InfoItem {
             label: qsTr("License")
