@@ -20,7 +20,20 @@ QtObject {
 
     property themeCatalog catalog
     readonly property themeEntry theme: catalog.find(settings.theme)
-    Component.onCompleted: reloadThemes()
+
+    // Window.color requests an alpha buffer before the native window is created.
+    // Keep that choice fixed even when the setting changes during this session.
+    property bool translucentAtStartup: false
+    Component.onCompleted: {
+        translucentAtStartup = settings.translucent
+        reloadThemes()
+    }
+
+    readonly property int minimumOpacity: 30
+    readonly property int opacityPercent: Math.max(minimumOpacity, Math.min(100, Math.round(settings.backgroundOpacity * 100)))
+    readonly property color windowClear: translucentAtStartup ? "transparent" : window
+    readonly property real backgroundOpacity: translucentAtStartup && settings.translucent ? opacityPercent / 100 : 1
+    readonly property real cardOpacity: (1 + backgroundOpacity) / 2
 
     readonly property SystemPalette systemPalette: SystemPalette {
         onPaletteChanged: look.catalog.refreshSystem()

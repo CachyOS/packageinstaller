@@ -173,7 +173,17 @@ ApplicationWindow {
     minimumHeight: 520
     visible: true
     title: qsTr("CachyOS Package Installer")
-    color: Look.window
+    color: Look.windowClear
+
+    // Keep the content background out from under the translucent sidebar.
+    Rectangle {
+        visible: Look.translucentAtStartup
+        x: sidebar.width
+        width: root.width - sidebar.width
+        height: root.height
+        color: Look.window
+        opacity: Look.backgroundOpacity
+    }
 
     onActiveFocusItemChanged: if (activeFocusItem !== null) reveal(activeFocusItem)
 
@@ -217,7 +227,7 @@ ApplicationWindow {
         id: sidebar
         width: 224
         height: root.height
-        color: Look.sidebar
+        color: Look.sidebar.alpha(Look.sidebar.a * Look.backgroundOpacity)
 
         // In a short window (a high scale factor on a small screen) the sidebar scrolls;
         // Settings stays below the sections instead of being drawn over them.

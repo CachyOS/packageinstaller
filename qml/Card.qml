@@ -11,7 +11,10 @@ Rectangle {
     property bool marking: false
 
     radius: Look.radius
-    color: selected ? (forRemoval ? Look.dangerSoft : Look.accentSoft) : hovered ? Look.surfaceHover : Look.surface
+    color: {
+        const fill = selected ? (forRemoval ? Look.dangerSoft : Look.accentSoft) : hovered ? Look.surfaceHover : Look.surface
+        return fill.alpha(fill.a * Look.cardOpacity)
+    }
     border.width: focused || selected ? 2 : 1
     border.color: selected || marking ? Look.selectionInk(forRemoval) : focused || hovered ? Look.accent : Look.border
 }

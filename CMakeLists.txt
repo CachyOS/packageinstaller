@@ -206,7 +206,7 @@ set(PI_QML_FILES
     qml/TransactionDialog.qml
     qml/SelectionBar.qml
     qml/SelectToggle.qml
-    qml/SourceCard.qml
+    qml/ToggleCard.qml
     qml/SettingCard.qml
 )
 # Serve the QML files from the module root. Left in qml/, each file would also see its
@@ -341,9 +341,13 @@ if(BUILD_TESTING)
 
     qt_add_executable(test-themecatalog tests/test_themecatalog.cpp)
     add_theme_catalog(test-themecatalog)
+    qt_query_qml_module(${PROJECT_NAME} QMLDIR pi_qmldir MODULE_RESOURCE_PATH pi_qml_path)
+    qt_add_resources(test-themecatalog theme_qml PREFIX "${pi_qml_path}"
+        FILES "${pi_qmldir}" qml/Look.qml qml/AppearanceSettings.qml qml/Card.qml)
     target_include_directories(test-themecatalog PRIVATE src)
-    target_link_libraries(test-themecatalog PRIVATE project_options project_warnings pi::pi Qt6::Test Qt6::Gui Qt6::Qml)
+    target_link_libraries(test-themecatalog PRIVATE project_options project_warnings pi::pi Qt6::Test Qt6::Qml Qt6::Quick)
     add_test(NAME themecatalog COMMAND test-themecatalog)
+    set_tests_properties(themecatalog PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
     qt_add_executable(test-icontheme tests/test_icontheme.cpp src/icontheme.hpp src/icontheme.cpp)
     target_include_directories(test-icontheme PRIVATE src)

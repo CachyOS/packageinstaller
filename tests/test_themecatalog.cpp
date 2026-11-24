@@ -3,9 +3,15 @@
 #include "themecatalog.hpp"
 
 #include <QFile>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickWindow>
 #include <QResource>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <memory>
 
 using namespace Qt::StringLiterals;
 
@@ -51,7 +57,66 @@ class TestThemeCatalog : public QObject {
         catalog.load(dir, dir);
         QVERIFY(catalog.find(mine.themeId).heroImage.isEmpty());
     }
+
+    void transparency() {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        QCoreApplication::setOrganizationName(u"test"_s);
+        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, config.path());
+        constexpr auto uri = "CachyOS.PackageInstaller";
+        qmlRegisterTypesAndRevisions<ThemeEntry, ThemeCatalog>(uri, 1);
+
+        // A fresh engine reloads the same preferences as the next application start.
+        for (const bool restart : {false, true}) {
+            QQmlEngine engine;
+            QQmlComponent component(&engine);
+            component.setData(R"(
+                import QtQuick
+                import CachyOS.PackageInstaller
+                Window {
+                    color: Look.windowClear
+                    readonly property color cardColor: card.color
+                    Card { id: card }
+                }
+            )",
+                {});
+            QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+            const std::unique_ptr<QQuickWindow> window(qobject_cast<QQuickWindow*>(component.create()));
+            QVERIFY(window);
+            auto* look = engine.singletonInstance<QObject*>(uri, "Look");
+            QVERIFY(look);
+            auto* settings = look->property("settings").value<QObject*>();
+            QVERIFY(settings);
+            const auto cardAlpha = [&] { return window->property("cardColor").value<QColor>().alpha(); };
+            QCOMPARE(window->requestedFormat().hasAlpha(), restart);
+            QCOMPARE(settings->property("translucent").toBool(), restart);
+            if (!restart) {
+                QVERIFY(settings->setProperty("translucent", true));
+                QVERIFY(settings->setProperty("backgroundOpacity", 0.7));
+                QVERIFY(!window->requestedFormat().hasAlpha());
+                QCOMPARE(look->property("backgroundOpacity").toReal(), 1.0);
+                QCOMPARE(cardAlpha(), 255);
+                continue;
+            }
+
+            QCOMPARE(look->property("backgroundOpacity").toReal(), 0.7);
+            QCOMPARE(cardAlpha(), qRound(255 * 0.85));
+            QCOMPARE(look->property("surface").value<QColor>().alpha(), 255);
+            QVERIFY(settings->setProperty("theme", u"system"_s));
+            QVERIFY(settings->setProperty("backgroundOpacity", 0.1));
+            QCOMPARE(look->property("backgroundOpacity").toReal(), 0.3);
+            QCOMPARE(cardAlpha(), qRound(255 * 0.65));
+            QVERIFY(settings->setProperty("backgroundOpacity", 1.5));
+            QCOMPARE(look->property("backgroundOpacity").toReal(), 1.0);
+            QVERIFY(settings->setProperty("backgroundOpacity", 0.5));
+            QVERIFY(settings->setProperty("translucent", false));
+            QCOMPARE(look->property("backgroundOpacity").toReal(), 1.0);
+            QCOMPARE(cardAlpha(), 255);
+            QVERIFY(settings->setProperty("translucent", true));
+            QCOMPARE(look->property("backgroundOpacity").toReal(), 0.5);
+        }
+    }
 };
 
-QTEST_GUILESS_MAIN(TestThemeCatalog)
+QTEST_MAIN(TestThemeCatalog)
 #include "test_themecatalog.moc"
