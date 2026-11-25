@@ -42,5 +42,6 @@ struct ThemeCatalog {
 
     Q_INVOKABLE ThemeEntry find(const QString& id) const;
     Q_INVOKABLE void reload(const QString& selected);
+    Q_INVOKABLE void refreshSystem();
     void load(const QDir& vendorRoot, const QDir& userRoot, const QString& selected = {});
 };

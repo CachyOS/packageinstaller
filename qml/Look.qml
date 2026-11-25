@@ -22,6 +22,10 @@ QtObject {
     readonly property themeEntry theme: catalog.find(settings.theme)
     Component.onCompleted: reloadThemes()
 
+    readonly property SystemPalette systemPalette: SystemPalette {
+        onPaletteChanged: look.catalog.refreshSystem()
+    }
+
     function reloadThemes(): void { catalog.reload(settings.theme) }
 
     function themeText(id: string, field: string, fallback: string): string {

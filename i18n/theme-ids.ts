@@ -5,6 +5,8 @@
     <name></name>
     <message id="theme.classic.name"><source>theme.classic.name</source></message>
     <message id="theme.classic.hint"><source>theme.classic.hint</source></message>
+    <message id="theme.system.name"><source>theme.system.name</source></message>
+    <message id="theme.system.hint"><source>theme.system.hint</source></message>
     <message id="theme.midnight.name"><source>theme.midnight.name</source></message>
     <message id="theme.midnight.hint"><source>theme.midnight.hint</source></message>
     <message id="theme.graphite.name"><source>theme.graphite.name</source></message>
