@@ -681,12 +681,12 @@
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="251"/>
         <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the script as well.</source>
-        <translation type="unfinished">Pemeriksaan otomatis menandai poin dibawah. Ia hanya mengenali trik umum dan tidak benar-benar dapat memastikan apakah paket aman atau tidak, jadi sebaiknya baca skripnya juga.</translation>
+        <translation>Pemeriksaan otomatis menandai poin dibawah. Ia hanya mengenali trik umum dan tidak benar-benar dapat memastikan apakah paket aman atau tidak, jadi sebaiknya baca skripnya juga.</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="252"/>
         <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the script.</source>
-        <translation type="unfinished">Pemeriksaan otomatis tidak menemukan hal yang aneh. Ia hanya mengenali trik umum dan tidak benar-benar dapat memastikan apakah paket aman atau tidak, jadi sebaiknya baca skripnya juga.</translation>
+        <translation>Pemeriksaan otomatis tidak menemukan hal yang aneh. Ia hanya mengenali trik umum dan tidak benar-benar dapat memastikan apakah paket aman atau tidak, jadi sebaiknya baca skripnya juga.</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="327"/>
@@ -1288,7 +1288,7 @@
     <message>
         <location filename="../qml/HomePage.qml" line="58"/>
         <source>Optimised packages from the CachyOS and Arch repositories, plus the AUR when you want it.</source>
-        <translation type="unfinished">Paket ter-optimasi dari repositori CachyOS dan Arch, ditambah AUR jika Anda mau.</translation>
+        <translation>Paket ter-optimasi dari repositori CachyOS dan Arch, ditambah AUR jika Anda mau.</translation>
     </message>
     <message>
         <location filename="../qml/HomePage.qml" line="69"/>
