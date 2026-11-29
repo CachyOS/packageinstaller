@@ -84,6 +84,8 @@ class Backend : public QObject {
     Q_INVOKABLE void reload();
     /// Everything known about one package. `name` is empty if it is not in the databases.
     Q_INVOKABLE Package package(const QString& name) const;
+    /// The packages that depend on one package (directly, or through a name it provides).
+    Q_INVOKABLE QStringList requiredBy(const QString& name) const;
 
     Q_INVOKABLE void install(const QString& name);
     Q_INVOKABLE void remove(const QString& name);

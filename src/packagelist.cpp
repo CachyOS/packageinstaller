@@ -5,6 +5,8 @@
 #include <numeric>
 #include <optional>
 
+#include <QSet>
+
 namespace {
 
 bool isAscii(QStringView text) {
@@ -16,6 +18,8 @@ bool isAscii(QStringView text) {
 PackageList::PackageList(QList<Package> packages) : m_packages(std::move(packages)) {
     m_index.reserve(m_packages.size());
     m_keys.reserve(m_packages.size());
+    // The reverse of `depends`: for every dependency name, the packages that need it.
+    m_dependents.reserve(m_packages.size() * 4);
 
     // TODO(vnepogodin): refactor that raw loop into concept type conv
     for (qsizetype i = 0; i < m_packages.size(); ++i) {
@@ -33,6 +37,9 @@ PackageList::PackageList(QList<Package> packages) : m_packages(std::move(package
             }
         }
         m_keys.append(std::move(key));
+        for (const auto& depend : pkg.depends) {
+            m_dependents[depend].append(i);
+        }
     }
 
     // The order the filter would work out title by title, settled once here.
@@ -77,6 +84,33 @@ auto PackageList::applyUpdates(const QHash<QString, QString>& newVersions) -> st
         return std::nullopt;
     }
     return std::pair{first, last};
+}
+
+QStringList PackageList::requiredBy(const QString& name) const {
+    const auto* pkg = find(name);
+    if (pkg == nullptr) {
+        return {};
+    }
+    QSet<qsizetype> rows;
+    for (const auto& provided : QStringList{name} + pkg->provides) {
+        if (const auto found = m_dependents.constFind(provided); found != m_dependents.cend()) {
+            for (const auto row : found.value()) {
+                if (m_packages.at(row).name != name) {  // a package does not require itself
+                    rows.insert(row);
+                }
+            }
+        }
+    }
+    QList<qsizetype> ordered(rows.cbegin(), rows.cend());
+    std::ranges::sort(ordered, [this](qsizetype a, qsizetype b) {
+        return m_packages.at(a).title.compare(m_packages.at(b).title, Qt::CaseInsensitive) < 0;
+    });
+    QStringList out;
+    out.reserve(ordered.size());
+    for (const auto row : ordered) {
+        out << m_packages.at(row).name;
+    }
+    return out;
 }
 
 const Package* PackageList::find(const QString& name) const {

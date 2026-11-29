@@ -21,6 +21,7 @@ struct Package {
     Q_PROPERTY(QString url MEMBER url FINAL)
     Q_PROPERTY(QStringList licenses MEMBER licenses FINAL)
     Q_PROPERTY(QStringList depends MEMBER depends FINAL)
+    Q_PROPERTY(QStringList provides MEMBER provides FINAL)
     Q_PROPERTY(qint64 installSize MEMBER installSize FINAL)
     Q_PROPERTY(qint64 downloadSize MEMBER downloadSize FINAL)
     Q_PROPERTY(bool upgradable MEMBER upgradable FINAL)
@@ -45,6 +46,7 @@ struct Package {
     QString url;
     QStringList licenses;
     QStringList depends;
+    QStringList provides;  ///< names other packages may depend on in place of this one
     qint64 installSize  = 0;
     qint64 downloadSize = 0;
     bool upgradable     = false;

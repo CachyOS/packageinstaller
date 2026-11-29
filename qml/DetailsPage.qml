@@ -15,6 +15,17 @@ ScrollPage {
 
     readonly property packageInfo pkg: lookup(pkgName, Backend.revision)
     readonly property bool known: pkg.name.length > 0
+    readonly property var requiredBy: computeRequiredBy(pkgName, Backend.revision)
+
+    readonly property var requiredByInstalled: requiredBy.filter(dependency => Backend.package(dependency).installed)
+    readonly property var requiredByMissing: requiredBy.filter(dependency => !Backend.package(dependency).installed)
+    readonly property int requiredByMissingCount: requiredByMissing.length
+    property bool requiredByExpanded: false
+
+    // `revision` only makes the binding look the package up again after a reload.
+    function computeRequiredBy(name: string, revision: int): var {
+        return Backend.requiredBy(name)
+    }
 
     // `revision` only makes the binding look the package up again after a reload.
     function lookup(name: string, revision: int): packageInfo {
@@ -118,6 +129,64 @@ ScrollPage {
 
             Repeater {
                 model: root.pkg.depends
+
+                Chip {
+                    required property string modelData
+
+                    small: true
+                    text: modelData
+                    onClicked: root.openPackage(modelData)
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.requiredBy.length > 0
+        width: parent.width
+        spacing: 10
+
+        SectionTitle {
+            text: qsTr("Required by")
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 8
+
+            Repeater {
+                model: root.requiredByInstalled
+
+                Chip {
+                    required property string modelData
+
+                    small: true
+                    text: modelData
+                    onClicked: root.openPackage(modelData)
+                }
+            }
+
+            Chip {
+                visible: root.requiredByMissingCount > 0 && !root.requiredByExpanded
+                small: true
+                text: qsTr("+%n package(s) not installed", "", root.requiredByMissingCount)
+                onClicked: root.requiredByExpanded = true
+            }
+        }
+
+        Muted {
+            visible: root.requiredByExpanded && root.requiredByMissingCount > 0
+            width: parent.width
+            text: qsTr("Not installed")
+        }
+
+        Flow {
+            visible: root.requiredByExpanded && root.requiredByMissingCount > 0
+            width: parent.width
+            spacing: 8
+
+            Repeater {
+                model: root.requiredByMissing
 
                 Chip {
                     required property string modelData
