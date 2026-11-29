@@ -37,6 +37,8 @@ class PackageList {
     /// whose titles compare equal share one.
     [[nodiscard]] qsizetype titleOrder(qsizetype row) const { return m_titleOrder.at(row); }
     [[nodiscard]] const Package* find(const QString& name) const;
+    /// The packages that depend on `name`, or on a name it provides, by title; empty when unknown.
+    [[nodiscard]] QStringList requiredBy(const QString& name) const;
     [[nodiscard]] auto upgradableCount() const -> std::int32_t;
 
     /// Marks packages as upgradable with the version fresh database offers.
@@ -48,4 +50,5 @@ class PackageList {
     QList<SearchKey> m_keys;
     QList<qsizetype> m_titleOrder;
     QHash<QString, qsizetype> m_index;
+    QHash<QString, QList<qsizetype>> m_dependents;  ///< a dependency name, and the packages that need it
 };

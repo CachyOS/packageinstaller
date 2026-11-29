@@ -309,6 +309,10 @@ Package Backend::package(const QString& name) const {
     return pkg == nullptr ? Package{} : *pkg;
 }
 
+QStringList Backend::requiredBy(const QString& name) const {
+    return m_list.requiredBy(name);
+}
+
 void Backend::install(const QString& name) {
     QStringList targets{name};
     for (const auto& companion : m_curatedList.companions.value(name)) {

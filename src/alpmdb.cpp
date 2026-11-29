@@ -69,6 +69,7 @@ Package fromAlpm(alpm_pkg_t* pkg, const QString& repo, Interned& interned) {
     p.repo         = repo;
     p.licenses     = toStringList<const char>(alpm_pkg_get_licenses(pkg), interned);
     p.depends      = toStringList<alpm_depend_t>(alpm_pkg_get_depends(pkg), interned, &alpm_depend_t::name);
+    p.provides     = toStringList<alpm_depend_t>(alpm_pkg_get_provides(pkg), interned, &alpm_depend_t::name);
     p.installSize  = static_cast<qint64>(alpm_pkg_get_isize(pkg));
     p.downloadSize = static_cast<qint64>(alpm_pkg_get_size(pkg));
     p.title        = p.name;
