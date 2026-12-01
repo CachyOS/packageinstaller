@@ -28,6 +28,8 @@ Dialog {
         if (phase === Transaction.Idle || phase === Transaction.Planning || phase === Transaction.Confirm) {
             minimized = false;
             showLog = false;
+        } else if (phase === Transaction.Running) {
+            minimized = true;
         }
     }
     closePolicy: Popup.NoAutoClose
