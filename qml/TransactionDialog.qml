@@ -15,9 +15,21 @@ Dialog {
     readonly property bool awaitsNotice: upgrade && Backend.updateNotice.checking
     readonly property bool failedSilently: phase === Transaction.Finished && !tx.success && tx.failureReason.length === 0
     property bool showLog: false
+    property bool minimized: false
 
-    visible: phase !== Transaction.Idle
-    onVisibleChanged: if (visible) showLog = false
+    function expand(withLog: bool): void {
+        if (withLog)
+            showLog = true;
+        minimized = false;
+    }
+
+    visible: phase !== Transaction.Idle && !minimized
+    onPhaseChanged: {
+        if (phase === Transaction.Idle || phase === Transaction.Planning || phase === Transaction.Confirm) {
+            minimized = false;
+            showLog = false;
+        }
+    }
     closePolicy: Popup.NoAutoClose
     maxWidth: 640
 
@@ -27,10 +39,12 @@ Dialog {
         focus: true
 
         // Esc leaves the dialog where a button does so without harm: it cancels before the
-        // start and closes the result. A running transaction is only stopped on purpose.
+        // start, minimizes while running, and closes the result.
         Keys.onEscapePressed: {
             if (root.phase === Transaction.Planning || root.phase === Transaction.Confirm) {
                 root.tx.cancel()
+            } else if (root.phase === Transaction.Running) {
+                root.minimized = true
             } else if (root.phase === Transaction.Finished) {
                 root.tx.dismiss()
             }
@@ -246,11 +260,122 @@ Dialog {
                     onCountChanged: Qt.callLater(positionViewAtEnd)
                 }
             }
+
+            Rectangle {
+                visible: root.tx.queueCount > 0
+                width: progressArea.width
+                implicitHeight: dialogQueueCol.implicitHeight + 20
+                radius: Look.radiusSmall
+                color: Look.window
+                border.width: 1
+                border.color: Look.border
+
+                Column {
+                    id: dialogQueueCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 10
+                    spacing: 6
+
+                    Item {
+                        width: dialogQueueCol.width
+                        height: queueHeading.implicitHeight
+
+                        Muted {
+                            id: queueHeading
+                            text: qsTr("Queued (%1)").arg(root.tx.queueCount)
+                            font.pixelSize: Look.fontSmall
+                            font.weight: Font.DemiBold
+                        }
+
+                        AbstractButton {
+                            id: clearQueueBtn
+                            anchors.right: parent.right
+                            anchors.verticalCenter: queueHeading.verticalCenter
+                            text: qsTr("Clear")
+                            onClicked: root.tx.clearQueue()
+
+                            contentItem: PlainText {
+                                text: clearQueueBtn.text
+                                font.pixelSize: Look.fontSmall
+                                color: clearQueueBtn.hovered ? Look.text : Look.textMuted
+                            }
+
+                            HoverHandler {
+                                cursorShape: Qt.PointingHandCursor
+                            }
+                        }
+                    }
+
+                    ListView {
+                        width: dialogQueueCol.width
+                        height: Math.min(contentHeight, 120)
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: root.tx.queue
+
+                        ScrollBar.vertical: ScrollBar {}
+
+                        delegate: Item {
+                            id: dialogQueueRow
+
+                            required property queuedEntry modelData
+                            required property int index
+
+                            width: ListView.view.width
+                            height: 28
+
+                            PlainText {
+                                anchors.left: dialogQueueRow.left
+                                anchors.right: dialogRemoveQueuedBtn.left
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: dialogQueueRow.verticalCenter
+                                text: dialogQueueRow.modelData.title
+                                elide: Text.ElideRight
+                            }
+
+                            AbstractButton {
+                                id: dialogRemoveQueuedBtn
+                                width: 24
+                                height: 24
+                                anchors.right: dialogQueueRow.right
+                                anchors.verticalCenter: dialogQueueRow.verticalCenter
+                                Accessible.name: qsTr("Remove from queue")
+                                onClicked: root.tx.removeQueued(dialogQueueRow.index)
+
+                                background: Rectangle {
+                                    radius: 12
+                                    color: dialogRemoveQueuedBtn.hovered ? Look.surfaceAlt : "transparent"
+                                }
+
+                                contentItem: Glyph {
+                                    anchors.centerIn: parent
+                                    size: 14
+                                    path: "M7 7l10 10M17 7L7 17"
+                                    color: dialogRemoveQueuedBtn.hovered ? Look.text : Look.textMuted
+                                }
+
+                                HoverHandler {
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         Row {
             anchors.right: body.right
             spacing: 10
+
+            PillButton {
+                visible: root.phase === Transaction.Running
+                tone: "soft"
+                text: qsTr("Minimize")
+                onClicked: root.minimized = true
+            }
 
             PillButton {
                 visible: root.phase === Transaction.Running || (root.phase === Transaction.Finished && !root.failedSilently)
@@ -284,7 +409,7 @@ Dialog {
 
             PillButton {
                 visible: root.phase === Transaction.Finished
-                text: qsTr("Close")
+                text: root.tx.queueCount > 0 ? qsTr("Continue queue") : qsTr("Close")
                 onClicked: root.tx.dismiss()
             }
         }

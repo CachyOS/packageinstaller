@@ -22,6 +22,18 @@ struct PlanEntry {
     bool requested = false;  ///< one of the targets rather than a dependency
 };
 
+/// One operation waiting to run after the current one finishes.
+struct QueuedEntry {
+    Q_GADGET
+    QML_VALUE_TYPE(queuedEntry)
+    Q_PROPERTY(QString title MEMBER title FINAL)
+    Q_PROPERTY(int kind MEMBER kind FINAL)
+
+ public:
+    QString title;
+    int kind = 0;
+};
+
 /// One operation on the system, most of them on packages: plan (unprivileged `pacman --print`), confirm, run.
 ///
 /// Repository operations and the mirror ranking run through the pkexec helper; AUR installs are
@@ -50,6 +62,8 @@ class Transaction : public QObject {
     Q_PROPERTY(QString failureReason READ failureReason NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool cancellable READ cancellable NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool isFlatpak READ isFlatpak NOTIFY stateChanged FINAL)
+    Q_PROPERTY(QList<QueuedEntry> queue READ queue NOTIFY queueChanged FINAL)
+    Q_PROPERTY(int queueCount READ queueCount NOTIFY queueChanged FINAL)
 
  public:
     enum State { Idle,
@@ -90,8 +104,10 @@ class Transaction : public QObject {
     bool isFlatpak() const;
     /// Only work done as the user can be stopped; pacman is never interrupted.
     bool cancellable() const { return m_state == Running && (m_kind == AurInstall || isFlatpak()); }
+    QList<QueuedEntry> queue() const;
+    int queueCount() const { return static_cast<int>(m_queue.size()); }
 
-    /// Starts a new operation and computes what it would do. Ignored while one is active.
+    /// Starts a new operation and computes what it would do, or queues it if one is active.
     Q_INVOKABLE void prepare(Kind kind, const QStringList& targets);
     /// Builds reviewed AUR checkouts. `directories` hold the PKGBUILDs of `names`;
     /// `workingDirectory` must be empty, paru also looks for PKGBUILDs below it.
@@ -103,8 +119,10 @@ class Transaction : public QObject {
     /// Aborts planning/confirmation, or interrupts a cancellable running operation.
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void copyLog() const;
-    /// Returns to Idle after the result has been shown.
+    /// Returns to Idle after the result has been shown, or advances to the next queued operation.
     Q_INVOKABLE void dismiss();
+    Q_INVOKABLE void removeQueued(int index);
+    Q_INVOKABLE void clearQueue();
 
     static constexpr qsizetype MAX_LOG_LINES = 5000;
 
@@ -112,11 +130,27 @@ class Transaction : public QObject {
     void stateChanged();
     void planChanged();
     void lastLineChanged();
+    void queueChanged();
     void finished(bool success);
+    void queued(const QString& title);
+    void alreadyQueued(const QString& title, bool running);
 
  private:
+    struct QueuedOp {
+        Kind kind = Install;
+        QStringList targets;
+        QStringList displayTargets;
+        QString program;
+        QStringList args;
+        QStringList cleanupArgs;
+        QString workingDirectory;
+    };
+
     /// The root helper. An uninstalled build uses the one next to it.
     static QString helperPath();
+    static QString titleFor(Kind kind, const QStringList& targets);
+    void enqueueOrStart(QueuedOp op);
+    void startNextQueued();
     void setState(State state);
     void begin(Kind kind, const QStringList& targets);
     void launch(const QString& program, const QStringList& args, const QString& workingDirectory,
@@ -132,6 +166,7 @@ class Transaction : public QObject {
     State m_state = Idle;
     Kind m_kind   = Install;
     QStringList m_targets;
+    QStringList m_displayTargets;
     QString m_program;
     QStringList m_args;
     QStringList m_cleanupArgs;  ///< a run of `m_program` after the main one, if not empty
@@ -148,4 +183,5 @@ class Transaction : public QObject {
     QString m_failureReason;
     bool m_success                = false;
     bool m_quitOnLastWindowClosed = true;
+    QList<QueuedOp> m_queue;
 };
