@@ -9,6 +9,30 @@
 
 #include <expected>
 
+namespace pi::pacman_conf {
+struct Config;
+}  // namespace pi::pacman_conf
+
+/// One optional dependency (`optdepends`) of a package.
+struct OptionalDep {
+    Q_GADGET
+    QML_VALUE_TYPE(optionalDep)
+    Q_PROPERTY(QString name MEMBER name FINAL)
+    Q_PROPERTY(QString packageName MEMBER packageName FINAL)
+    Q_PROPERTY(QString description MEMBER description FINAL)
+    Q_PROPERTY(bool installed MEMBER installed FINAL)
+    Q_PROPERTY(bool available MEMBER available FINAL)
+
+ public:
+    QString name{};
+    QString packageName{};
+    QString description{};
+    bool installed = false;
+    bool available = false;
+
+    bool operator==(const OptionalDep&) const = default;
+};
+
 /// One package as shown in the UI: libalpm data merged with AppStream metadata.
 struct Package {
     Q_GADGET
@@ -25,6 +49,9 @@ struct Package {
     Q_PROPERTY(qint64 downloadSize MEMBER downloadSize FINAL)
     Q_PROPERTY(bool upgradable MEMBER upgradable FINAL)
     Q_PROPERTY(bool ignored MEMBER ignored FINAL)
+    Q_PROPERTY(QStringList conflictsInstalled MEMBER conflictsInstalled FINAL)
+    Q_PROPERTY(bool replacesInstalled MEMBER replacesInstalled FINAL)
+    Q_PROPERTY(QList<OptionalDep> optDepends MEMBER optDepends FINAL)
     Q_PROPERTY(bool isApp MEMBER isApp FINAL)
     Q_PROPERTY(QString title MEMBER title FINAL)
     Q_PROPERTY(QString summary MEMBER summary FINAL)
@@ -41,14 +68,17 @@ struct Package {
     QString version;           ///< version in the sync databases (or installed version for foreign packages)
     QString installedVersion;  ///< empty when not installed
     QString description;
-    QString repo;              ///< sync repository, or "local" for foreign (AUR / manually installed) packages
+    QString repo;  ///< sync repository, or "local" for foreign (AUR / manually installed) packages
     QString url;
     QStringList licenses;
     QStringList depends;
     qint64 installSize  = 0;
     qint64 downloadSize = 0;
     bool upgradable     = false;
-    bool ignored        = false;  ///< held back by IgnorePkg or IgnoreGroup in pacman.conf
+    bool ignored        = false;     ///< held back by IgnorePkg or IgnoreGroup in pacman.conf
+    QStringList conflictsInstalled;  ///< installed packages this uninstalled package conflicts with
+    bool replacesInstalled = false;  ///< true when every conflict in conflictsInstalled is a variant swap
+    QList<OptionalDep> optDepends{};
 
     // AppStream
     bool isApp = false;
@@ -72,13 +102,67 @@ namespace alpmdb {
 
 struct Databases {
     QList<Package> packages;
-    QString dbPath;  ///< pacman's DBPath
+    QString dbPath;     ///< pacman's DBPath
     QStringList repos;  ///< the sync repositories of pacman.conf, in its order
 };
 
 /// Reads the local and sync databases configured in pacman.conf (read-only, no lock).
 /// Packages shadowed by a repository listed earlier are dropped, like pacman does.
 std::expected<Databases, QString> load();
+std::expected<Databases, QString> load(const pi::pacman_conf::Config& config);
+
+enum class PlanOp {
+    Install,
+    Remove,
+    Upgrade,
+};
+
+struct OptionalCandidate {
+    QString name{};
+    QString description{};
+    bool companion = false;
+
+    bool operator==(const OptionalCandidate&) const = default;
+};
+
+struct ConflictPair {
+    QString incoming;
+    QString removing;
+    QString removingVersion;
+    bool dropIn = false;
+};
+
+struct PlanItem {
+    QString name;
+    QString version;
+    bool requested = false;
+    bool removing  = false;
+    bool conflict  = false;
+};
+
+struct PlanResult {
+    QList<PlanItem> items;
+    QList<ConflictPair> conflicts;
+    QStringList replaced;
+    QStringList addedOptionals;
+    qint64 downloadSize = 0;
+    QString error;
+};
+
+/// Unsatisfied optional add-ons (`companions` first, then `optdepends` of `targets`),
+/// checked with `alpm_find_satisfier` against `localdb` (minus conflict removals) and
+/// the base planned install set of `targets`.
+QList<OptionalCandidate> discoverOptionals(const QStringList& targets, const QStringList& companions,
+    const pi::pacman_conf::Config& config);
+QList<OptionalCandidate> discoverOptionals(const QStringList& targets, const QStringList& companions = {},
+    const QString& dbPathOverride = {});
+
+/// Performs a read-only, lock-free libalpm transaction preparation to preview
+/// packages to add/remove, conflicts, replacements, and download sizes.
+PlanResult plan(PlanOp op, const QStringList& targets, const pi::pacman_conf::Config& config,
+    const QStringList& optionalTargets = {});
+PlanResult plan(PlanOp op, const QStringList& targets, const QString& dbPathOverride = {},
+    const QStringList& optionalTargets = {});
 
 int vercmp(const QString& a, const QString& b);
 

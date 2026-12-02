@@ -12,6 +12,9 @@ struct Config {
     std::vector<std::string> repos{};
     std::vector<std::string> ignore_pkg{};
     std::vector<std::string> ignore_group{};
+    std::vector<std::string> architectures{};
+    std::vector<std::string> cache_dirs{};
+    std::vector<std::string> assume_installed{};
 };
 
 /// Reads the output of pacman-conf.

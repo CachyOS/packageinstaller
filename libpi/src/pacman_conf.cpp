@@ -34,6 +34,12 @@ auto parse(std::string_view output) noexcept -> Config {
             config.ignore_pkg.push_back(value);
         } else if (key == "IgnoreGroup"sv) {
             config.ignore_group.push_back(value);
+        } else if (key == "Architecture"sv) {
+            config.architectures.push_back(value);
+        } else if (key == "CacheDir"sv) {
+            config.cache_dirs.push_back(value);
+        } else if (key == "AssumeInstalled"sv) {
+            config.assume_installed.push_back(value);
         }
     }
     return config;

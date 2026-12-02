@@ -18,6 +18,14 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickContro
 find_package(AppStreamQt 1.0 REQUIRED)
 pkg_check_modules(LIBALPM REQUIRED IMPORTED_TARGET libalpm>=15.0.0)
 
+include(CheckCXXSymbolExists)
+set(CMAKE_REQUIRED_LIBRARIES PkgConfig::LIBALPM)
+check_cxx_symbol_exists(alpm_option_get_physical_architectures "alpm.h" PI_HAVE_ALPM_PHYSICAL_ARCHS)
+unset(CMAKE_REQUIRED_LIBRARIES)
+if(PI_HAVE_ALPM_PHYSICAL_ARCHS)
+    set_property(TARGET PkgConfig::LIBALPM APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS PI_HAVE_ALPM_PHYSICAL_ARCHS)
+endif()
+
 qt_standard_project_setup(REQUIRES 6.10 I18N_SOURCE_LANGUAGE en)
 qt_policy(SET QTP0004 NEW)
 
@@ -300,4 +308,21 @@ if(BUILD_TESTING)
     target_include_directories(test-icontheme PRIVATE src)
     target_link_libraries(test-icontheme PRIVATE project_options project_warnings Qt6::Test)
     add_test(NAME icontheme COMMAND test-icontheme)
+
+    qt_add_executable(test-alpmdb tests/test_alpmdb.cpp src/alpmdb.hpp src/alpmdb.cpp)
+    target_include_directories(test-alpmdb PRIVATE src)
+    target_link_libraries(test-alpmdb PRIVATE project_options project_warnings pi::pi
+        Qt6::Test Qt6::Qml PkgConfig::LIBALPM)
+    add_test(NAME alpmdb COMMAND test-alpmdb)
+
+    qt_add_executable(test-transaction tests/test_transaction.cpp
+        src/alpmdb.hpp src/alpmdb.cpp
+        src/transaction.hpp src/transaction.cpp)
+    target_compile_definitions(test-transaction PRIVATE
+        PI_HELPER_PATH="${PI_HELPER_DIR}/cachyos-pi-helper"
+        PI_TRANSACTION_TESTING)
+    target_include_directories(test-transaction PRIVATE src)
+    target_link_libraries(test-transaction PRIVATE project_options project_warnings pi::pi
+        Qt6::Test Qt6::Gui Qt6::Qml Qt6::Concurrent PkgConfig::LIBALPM)
+    add_test(NAME transaction COMMAND test-transaction)
 endif()
