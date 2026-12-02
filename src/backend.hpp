@@ -10,12 +10,16 @@
 #include "updatenotice.hpp"
 
 #include <QFileSystemWatcher>
+#include <QLockFile>
 #include <QObject>
 #include <QProcess>
 #include <QSettings>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+
+#include <memory>
 
 class IconProvider;
 class QQmlEngine;
@@ -84,8 +88,11 @@ class Backend : public QObject {
     Q_INVOKABLE void reload();
     /// Everything known about one package. `name` is empty if it is not in the databases.
     Q_INVOKABLE Package package(const QString& name) const;
+    /// Curated companions and optdepends for `name` (with installed/available status).
+    Q_INVOKABLE QList<OptionalDep> optionalAddOns(const QString& name) const;
 
     Q_INVOKABLE void install(const QString& name);
+    Q_INVOKABLE void installAddon(const QString& name);
     Q_INVOKABLE void remove(const QString& name);
     Q_INVOKABLE void upgradeAll();
     /// Sorts the mirror lists by speed with cachyos-rate-mirrors.
@@ -143,15 +150,19 @@ class Backend : public QObject {
     QList<CuratedSection> m_curated;
     QHash<QString, QString> m_newVersions;  ///< name and new version, as checkupdates last listed them
     QString m_error;
-    int m_revision         = 0;
-    bool m_loading         = false;
-    bool m_reloadQueued    = false;
-    bool m_loadedOnce      = false;
-    bool m_checkingUpdates = false;
-    bool m_checkOutdated   = false;  ///< the databases were reloaded while checkupdates was running
-    bool m_aurEnabled      = false;
-    bool m_flatpakEnabled  = false;
+    int m_revision          = 0;
+    bool m_loading          = false;
+    bool m_reloadQueued     = false;
+    bool m_loadedOnce       = false;
+    bool m_checkingUpdates  = false;
+    bool m_checkOutdated    = false;  ///< the databases were reloaded while checkupdates was running
+    bool m_aurEnabled       = false;
+    bool m_flatpakEnabled   = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
-    bool m_paruAvailable   = false;
+    bool m_paruAvailable = false;
+    QString m_checkUpdatesDbPath;
+    std::unique_ptr<QLockFile> m_checkUpdatesLock;
+    std::unique_ptr<QTemporaryDir> m_checkUpdatesTempDb;
+    bool m_hasSyncedDb = false;
 };
