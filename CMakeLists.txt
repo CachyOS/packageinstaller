@@ -314,4 +314,15 @@ if(BUILD_TESTING)
     target_link_libraries(test-alpmdb PRIVATE project_options project_warnings pi::pi
         Qt6::Test Qt6::Qml PkgConfig::LIBALPM)
     add_test(NAME alpmdb COMMAND test-alpmdb)
+
+    qt_add_executable(test-transaction tests/test_transaction.cpp
+        src/alpmdb.hpp src/alpmdb.cpp
+        src/transaction.hpp src/transaction.cpp)
+    target_compile_definitions(test-transaction PRIVATE
+        PI_HELPER_PATH="${PI_HELPER_DIR}/cachyos-pi-helper"
+        PI_TRANSACTION_TESTING)
+    target_include_directories(test-transaction PRIVATE src)
+    target_link_libraries(test-transaction PRIVATE project_options project_warnings pi::pi
+        Qt6::Test Qt6::Gui Qt6::Qml Qt6::Concurrent PkgConfig::LIBALPM)
+    add_test(NAME transaction COMMAND test-transaction)
 endif()
