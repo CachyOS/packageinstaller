@@ -57,7 +57,7 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="404"/>
         <source>The AppImage unpacks to more than 1 GiB before its name and icon can be read, so it was not added.</source>
-        <translation>此 AppImage 在读取名称和图标前解压后超过 1 GiB，因此未添加。</translation>
+        <translation>此 AppImage 在读取名称和图标前已使用多于 1 GiB 的解压空间，因此未添加。</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="426"/>
@@ -77,7 +77,7 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="445"/>
         <source>%1 is one of your AppImages already.</source>
-        <translation>%1 已经是您的 AppImage 之一。</translation>
+        <translation>%1 已在您的 AppImage 列表中。</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="454"/>
@@ -199,12 +199,12 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="1150"/>
         <source>The file that arrived is not the one GitHub lists as %1, so it was not added.</source>
-        <translation>收到的文件与 GitHub 列出为 %1 的文件不一致，因此未添加。</translation>
+        <translation>收到的文件与 GitHub 上的 %1 不一致，因此未添加。</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="1214"/>
         <source>An AppImage is being added. Remove this one when that has finished.</source>
-        <translation>正在添加一个 AppImage。请等该操作完成后再移除此项。</translation>
+        <translation>正在添加 AppImage。请等该操作完成后再移除此项。</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="1227"/>
@@ -500,7 +500,7 @@
     <message>
         <location filename="../src/aurclient.cpp" line="65"/>
         <source>The changes since the installed version could not be read from the history of this package. Read the full files below.</source>
-        <translation>无法从此软件包的历史记录中读取自安装版本以来的改动。请阅读下方的完整文件。</translation>
+        <translation>无法从此软件包的历史记录中读取已安装版本之后的改动。请阅读下方的完整文件。</translation>
     </message>
     <message>
         <location filename="../src/aurclient.cpp" line="329"/>
@@ -551,12 +551,12 @@
     <message>
         <location filename="../src/aurclient.cpp" line="694"/>
         <source>The dependencies of %1 are not known.</source>
-        <translation>未知 %1 的依赖关系。</translation>
+        <translation>%1 的依赖关系未知。</translation>
     </message>
     <message>
         <location filename="../src/aurclient.cpp" line="709"/>
         <source>%1 needs the AUR package %2, which was not reviewed and accepted.</source>
-        <translation>%1 需要 AUR 软件包 %2，但该软件包尚未经过审查并接受。</translation>
+        <translation>%1 需要 AUR 软件包 %2，但该软件包尚未经审查并接受。</translation>
     </message>
     <message>
         <location filename="../src/aurclient.cpp" line="716"/>
@@ -641,7 +641,7 @@
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="192"/>
         <source>Other AUR packages are needed and are built first: %1. You will review each of them before anything is built.</source>
-        <translation>还需要其他 AUR 软件包，它们会先被构建：%1。在开始构建之前，您将逐一审查它们。</translation>
+        <translation>还需要其他 AUR 软件包，它们会先被构建：%1。在开始构建之前，您将逐一审查。</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="204"/>
@@ -681,12 +681,12 @@
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="251"/>
         <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the script as well.</source>
-        <translation>自动检查标记了以下要点。它只了解常见手法，无法判断软件包是否安全，因此请同时阅读脚本。</translation>
+        <translation>自动检查标记了以下要点。它只识别常见手法，不能保证软件包是否安全，因此请同时阅读脚本。</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="252"/>
         <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the script.</source>
-        <translation>自动检查未发现异常。它只了解常见手法，无法判断软件包是否安全，因此仍请阅读脚本。</translation>
+        <translation>自动检查未发现异常。它只识别常见手法，不能保证软件包是否安全，因此仍请阅读脚本。</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="327"/>
@@ -696,7 +696,7 @@
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="353"/>
         <source>Downloads its sources from: %1</source>
-        <translation>从以下地址下载源：%1</translation>
+        <translation>从以下地址下载源码：%1</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="365"/>
@@ -897,7 +897,7 @@
     <message>
         <location filename="../src/backend.cpp" line="176"/>
         <source>The pacman databases are empty. Refresh them with a system update.</source>
-        <translation>pacman 数据库为空。请通过系统更新刷新它们。</translation>
+        <translation>pacman 数据库为空。请通过系统更新刷新。</translation>
     </message>
 </context>
 <context>
@@ -1068,7 +1068,7 @@
     <message>
         <location filename="../qml/DetailsPage.qml" line="92"/>
         <source>Installed size</source>
-        <translation>已安装大小</translation>
+        <translation>安装后大小</translation>
     </message>
     <message>
         <location filename="../qml/DetailsPage.qml" line="96"/>
@@ -1268,7 +1268,7 @@
         <location filename="../qml/FlatpakPage.qml" line="105"/>
         <source>Type in the search field to find one of %n Flatpak app(s).</source>
         <translation>
-            <numerusform>在搜索框中输入，以查找 %n 个 Flatpak 应用中的某一个。</numerusform>
+            <numerusform>在搜索框中输入，以查找 %n 个 Flatpak 应用中的一个。</numerusform>
         </translation>
     </message>
     <message>
@@ -1467,7 +1467,7 @@
     <message>
         <location filename="../qml/Main.qml" line="488"/>
         <source>Interrupting it could leave the system in a broken state. The window can be closed once it has finished.</source>
-        <translation>中断操作可能会使系统处于损坏状态。操作完成后即可关闭窗口。</translation>
+        <translation>中断操作可能会损坏系统。操作完成后即可关闭窗口。</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="496"/>
@@ -1668,7 +1668,7 @@
     <message>
         <location filename="../src/transaction.cpp" line="99"/>
         <source>The app will be removed, and with it the runtimes that no other app needs. Its data in your home directory is kept.</source>
-        <translation>将卸载该应用，同时移除没有其他应用需要的运行时。您主目录中的数据会保留。</translation>
+        <translation>将卸载该应用，同时移除其他应用已不需要的运行时。您主目录中的数据会保留。</translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="100"/>
@@ -1764,7 +1764,7 @@
     <message>
         <location filename="../src/transaction.cpp" line="340"/>
         <source>Needed by: %1</source>
-        <translation>被以下软件包需要：%1</translation>
+        <translation>%1 被以下软件包需要：</translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="342"/>
@@ -1774,7 +1774,7 @@
     <message>
         <location filename="../src/transaction.cpp" line="345"/>
         <source>Already installed and up to date.</source>
-        <translation>已安装且为最新版本。</translation>
+        <translation>已安装且最新。</translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="345"/>
@@ -1810,7 +1810,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../qml/TransactionDialog.qml" line="58"/>
         <source>Working out what will change…</source>
-        <translation>正在计算将要发生的更改…</translation>
+        <translation>正在计算变更内容…</translation>
     </message>
     <message>
         <location filename="../qml/TransactionDialog.qml" line="92"/>
@@ -1994,7 +1994,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="88"/>
         <source>These files hold your logins. Building or installing a package never needs them.</source>
-        <translation>这些文件保存着您的登录信息。构建或安装软件包从不需要它们。</translation>
+        <translation>这些文件保存着您的登录信息。构建或安装软件包绝对不需要它们。</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="91"/>
@@ -2084,7 +2084,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="124"/>
         <source>A setuid bit or capability lets the program act with more rights than the user who starts it.</source>
-        <translation>setuid 位或 capability 可让程序以高于启动它的用户的权限运行。</translation>
+        <translation>setuid 位或 capability 可让程序获得比启动者更高的权限。</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="127"/>
@@ -2169,7 +2169,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="610"/>
         <source>Builds whatever is in the repository at that moment</source>
-        <translation>构建仓库当时的内容</translation>
+        <translation>构建时直接取用仓库当前内容</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="611"/>
@@ -2264,7 +2264,7 @@ The operation failed (exit code %1).
         <location filename="../src/pkgscan.cpp" line="859"/>
         <source>It has %n vote(s). Problems in rarely used packages stay unnoticed for longer.</source>
         <translation>
-            <numerusform>它有 %n 票。很少使用的软件包中的问题会更久不被发现。</numerusform>
+            <numerusform>它有 %n 票。较冷门的软件包中的问题往往更晚才被发现。</numerusform>
         </translation>
     </message>
     <message>
