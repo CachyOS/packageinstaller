@@ -37,6 +37,11 @@ Flatpak apps and add AppImage files to the menu.
   when "Check for updates" is pressed; nothing is replaced without a click.
   Releases are not signed: the download is only compared with the size and
   checksum GitHub lists for it.
+  “From URL…” adds an AppImage from a direct HTTPS download link. The menu
+  entry remembers the original link. Update checks use the server's ETag or
+  last-modified date. If neither can be compared, “Check download…” downloads
+  the file on request and compares its SHA-256 with that of the installed
+  download. A changed file is installed only after you confirm the action.
 - **PKGBUILD check**: the review page marks lines a reviewer should look at
   (see below). It is a reading aid and never declares a package safe.
 - **Appearance**: the settings page switches between colour themes (four of our
@@ -125,7 +130,7 @@ the package database, so they are only done in the app.
 | `src/aurclient.*` | AUR RPC search, details and PKGBUILD download |
 | `src/flatpakclient.*` | Flatpak catalogue, installed apps and updates |
 | `src/appimageclient.*`, `src/appimagedesktop.*` | AppImage files: add, list, remove; menu entry rewriting |
-| `src/appimagesource.*` | AppImages from GitHub releases: links, release answers, which file to take |
+| `src/appimagesource.*` | AppImage sources: GitHub releases and direct download links |
 | `src/pkgscan.*` | static PKGBUILD and script check |
 | `src/scan/` | the `cachyos-pi-scan` command line tool |
 | `tests/` | unit tests for the check, the AppImage menu entries and `pkglist.yaml` |
