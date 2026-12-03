@@ -641,7 +641,7 @@
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="192"/>
         <source>Other AUR packages are needed and are built first: %1. You will review each of them before anything is built.</source>
-        <translation>还需要其他 AUR 软件包，它们会先被构建：%1。在开始构建之前，您将逐一审查。</translation>
+        <translation>还需要其他 AUR 软件包，它们会先被构建：%1。在开始构建之前，您将逐一审查它们。</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="204"/>
