@@ -167,6 +167,7 @@ set(PI_QML_FILES
     qml/Chip.qml
     qml/Dialog.qml
     qml/TransactionDialog.qml
+    qml/TransactionDock.qml
     qml/SourceCard.qml
     qml/SettingCard.qml
 )

@@ -114,6 +114,7 @@ class Backend : public QObject {
     void startupFileChanged();
     /// Something the user asked for could not be done, and `text` says why.
     void notice(const QString& text);
+    void infoNotice(const QString& text);
 
  private:
     void onLoaded(std::expected<catalog::LoadResult, QString> result);

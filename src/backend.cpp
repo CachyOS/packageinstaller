@@ -37,6 +37,12 @@ Backend::Backend(IconProvider* icons, QObject* parent)
             reload();
         }
     });
+    connect(&m_transaction, &Transaction::queued, this, [this](const QString& title) {
+        emit infoNotice(tr("Queued: %1").arg(title));
+    });
+    connect(&m_transaction, &Transaction::alreadyQueued, this, [this](const QString& title, bool running) {
+        emit infoNotice(running ? tr("%1 is already in progress.").arg(title) : tr("%1 is already queued.").arg(title));
+    });
     connect(&m_flatpak, &FlatpakClient::iconsLoaded, this, [this](const IconIndex& index) { m_icons->setIndex(index, true); });
     connect(&m_appImages, &AppImageClient::iconsLoaded, this, [this](const IconIndex& index) { m_icons->setAppImageIndex(index); });
     m_checkUpdates.setProcessEnvironment(plainEnvironment());
