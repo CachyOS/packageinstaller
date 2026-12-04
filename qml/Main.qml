@@ -156,7 +156,12 @@ ApplicationWindow {
         }
     }
 
-    Component.onCompleted: if (Backend.hasStartupFile) show("appimage")
+    // Typing works right away.
+    Component.onCompleted: {
+        if (Backend.hasStartupFile)
+            show("appimage")
+        search.forceActiveFocus()
+    }
 
     width: 1220
     height: 800
