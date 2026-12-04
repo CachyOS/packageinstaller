@@ -153,6 +153,7 @@ class FlatpakClient : public QObject {
     [[nodiscard]] QStringList cleanupArguments(const QString& key) const;
     [[nodiscard]] QString title(const QString& id) const;
     [[nodiscard]] QString installedTitle(const QString& key) const;
+    Q_INVOKABLE void launch(const QString& key) const;
 
  signals:
     void changed();

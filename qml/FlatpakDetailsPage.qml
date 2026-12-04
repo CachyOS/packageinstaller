@@ -49,12 +49,21 @@ ScrollPage {
             onClicked: Backend.updateFlatpaks()
         }
 
-        PillButton {
+        Row {
             visible: root.app.installed
-            implicitWidth: 150
-            tone: "danger"
-            text: qsTr("Remove")
-            onClicked: Backend.removeFlatpak(root.app.key)
+            spacing: 8
+
+            PillButton {
+                tone: "soft"
+                text: qsTr("Open")
+                onClicked: Backend.flatpak.launch(root.app.key)
+            }
+
+            PillButton {
+                tone: "danger"
+                text: qsTr("Remove")
+                onClicked: Backend.removeFlatpak(root.app.key)
+            }
         }
     }
 
