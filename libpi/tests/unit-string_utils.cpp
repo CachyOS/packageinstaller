@@ -31,6 +31,10 @@
 using namespace std::string_literals;
 using namespace std::string_view_literals;
 
+static_assert(pi::utils::view_or_empty(nullptr).empty());
+static_assert(pi::utils::view_or_empty("").empty());
+static_assert(pi::utils::view_or_empty("text") == "text"sv);
+
 static_assert(pi::utils::strip_trailing_slashes("/mnt/"sv) == "/mnt"sv);
 static_assert(pi::utils::strip_trailing_slashes("/mnt/boot//"sv) == "/mnt/boot"sv);
 static_assert(pi::utils::strip_trailing_slashes("/mnt"sv) == "/mnt"sv);

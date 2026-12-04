@@ -51,6 +51,11 @@ constexpr auto parse_decimal_exact(std::string_view str) noexcept -> std::option
 
 namespace pi::utils {
 
+/// Safe string view over null-terminated C string.
+[[nodiscard]] constexpr auto view_or_empty(const char* text) noexcept -> std::string_view {
+    return text == nullptr ? std::string_view{} : std::string_view{text};
+}
+
 /// @brief Split a string into multiple lines based on a delimiter.
 /// @param str The string to split.
 /// @param reverse Flag indicating whether to reverse the order of the

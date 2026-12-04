@@ -9,9 +9,9 @@ namespace pi::pacman_conf {
 
 struct Config {
     std::string db_path{"/var/lib/pacman/"};
-    std::vector<std::string> repos{};
-    std::vector<std::string> ignore_pkg{};
-    std::vector<std::string> ignore_group{};
+    std::vector<std::string> repos;
+    std::vector<std::string> ignore_pkg;
+    std::vector<std::string> ignore_group;
 };
 
 /// Reads the output of pacman-conf.
