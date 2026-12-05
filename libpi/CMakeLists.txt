@@ -15,6 +15,7 @@ add_library(pi STATIC
     include/pi/conf.hpp src/conf.cpp
     include/pi/error.hpp src/error.cpp
     include/pi/file_utils.hpp src/file_utils.cpp
+    include/pi/json.hpp src/json.cpp
     include/pi/pacman_conf.hpp src/pacman_conf.cpp
     include/pi/process.hpp src/process.cpp
     include/pi/ranges_utils.hpp
@@ -22,7 +23,7 @@ add_library(pi STATIC
 add_library(pi::pi ALIAS pi)
 target_include_directories(pi PUBLIC include)
 target_include_directories(pi PRIVATE src)
-target_link_libraries(pi PUBLIC pi::names fmt::fmt spdlog::spdlog PkgConfig::LIBALPM PRIVATE project_options project_warnings)
+target_link_libraries(pi PUBLIC pi::names fmt::fmt spdlog::spdlog rapidjson PkgConfig::LIBALPM PRIVATE project_options project_warnings)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
