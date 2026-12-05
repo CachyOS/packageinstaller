@@ -1,36 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "doctest_compatibility.h"
-
 #include "pi/alpm.hpp"
-#include "pi/file_utils.hpp"
-#include "pi/process.hpp"
-#include "test_temp_root.hpp"
+#include "test_alpm_db.hpp"
 
 #include <algorithm>
-#include <format>
-#include <vector>
+#include <map>
 #include <string>
-#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace {
 
-void add_package(const std::filesystem::path& database, std::string_view name, std::string_view version, std::string_view depends) {
-    const auto dir = database / std::format("{}-{}", name, version);
-    REQUIRE(pi::file_utils::create_directories(dir.native()));
-    REQUIRE(pi::file_utils::write_file((dir / "desc").native(),
-        std::format("%NAME%\n{}\n\n%VERSION%\n{}\n\n%DESC%\nThe {} package\n\n%URL%\nhttps://example.org/{}\n\n%LICENSE%\nGPL-3.0-or-later\n\n"
-                    "%DEPENDS%\n{}\n\n%SIZE%\n1024\n\n",
-            name, version, name, name, depends)));
-}
-
-auto make_db(const std::filesystem::path& root) -> pi::pacman_conf::Config {
-    const auto db = root / "db";
-    REQUIRE(pi::file_utils::create_directories((db / "local").native()));
-    REQUIRE(pi::file_utils::write_file((db / "local" / "ALPM_DB_VERSION").native(), "9\n"));
-    add_package(db / "local", "foo", "1.0-1", "bar>=1");
-    add_package(db / "local", "bar", "2.0-1", "glibc");
-    return {.db_path = db.native() + '/', .repos = {}, .ignore_pkg = {"bar"}, .ignore_group = {}};
-}
+struct InstalledDb : pi::tests::AlpmDb {
+    InstalledDb() {
+        local({.name = "foo", .version = "1.0-1", .description = "The foo package",
+            .url = "https://example.org/foo", .licenses = "GPL-3.0-or-later", .depends = "bar>=1", .install_size = 1024});
+        local({.name = "bar", .version = "2.0-1", .depends = "glibc"});
+        config.ignore_pkg = {"bar"};
+    }
+};
 
 }  // namespace
 
@@ -44,8 +31,8 @@ TEST_CASE("vercmp")
 
 TEST_CASE("for_each_package")
 {
-    const pi::tests::TempRoot root{"pi-alpm"};
-    const auto handle = pi::alpm::Handle::open(make_db(root.path()));
+    const InstalledDb db;
+    const auto handle = pi::alpm::Handle::open(db.config);
     REQUIRE(handle);
     std::vector<std::string> names;
     handle->for_each_package([&](const pi::alpm::PackageView& pkg) {
@@ -71,19 +58,10 @@ TEST_CASE("for_each_package")
 
 TEST_CASE("the first sync repository wins and foreign packages follow")
 {
-    const pi::tests::TempRoot root{"pi-alpm"};
-    auto config = make_db(root.path());
-    config.repos = {"preferred", "fallback"};
-    const auto sync = std::filesystem::path(config.db_path) / "sync";
-    REQUIRE(pi::file_utils::create_directories(sync.native()));
-    for (const auto& repo : config.repos) {
-        const auto dir = root.path() / repo;
-        const std::string version = repo == "preferred" ? "2-1" : "3-1";
-        add_package(dir, "foo", version, "bar");
-        REQUIRE(pi::utils::run({"tar", "-cf", (sync / (repo + ".db")).native(), "-C", dir.native(), "foo-" + version}).ok());
-    }
-
-    const auto handle = pi::alpm::Handle::open(config);
+    InstalledDb db;
+    db.repo("preferred", {{.name = "foo", .version = "2-1", .depends = "bar"}});
+    db.repo("fallback", {{.name = "foo", .version = "3-1", .depends = "bar"}});
+    const auto handle = pi::alpm::Handle::open(db.config);
     REQUIRE(handle);
     std::vector<std::string> names;
     handle->for_each_package([&](const pi::alpm::PackageView& pkg) {
@@ -100,15 +78,51 @@ TEST_CASE("the first sync repository wins and foreign packages follow")
     CHECK_EQ(names, std::vector<std::string>{"foo", "bar"});
 }
 
+TEST_CASE("catalog keeps the recorded install source independent of the sync winner") {
+    pi::tests::AlpmDb db;
+    db.local({.name = "moved", .installed_repo = "fallback"});
+    db.local({.name = "foreign", .installed_repo = "Retired-Repo"});
+    db.local({.name = "untagged"});
+    db.repo("preferred", {{.name = "moved"}, {.name = "untagged"}, {.name = "new"}});
+    db.repo("fallback", {{.name = "moved"}});
+
+    const auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    using Sources = std::map<std::string, std::pair<std::string, std::string>>;
+    Sources actual;
+    handle->for_each_package([&](const pi::alpm::PackageView& pkg) {
+        REQUIRE(actual.try_emplace(std::string{pkg.name}, pkg.repo, pkg.installed_repo).second);
+    });
+    Sources expected{{"moved", {"preferred", ""}}, {"foreign", {"local", ""}},
+        {"untagged", {"preferred", ""}}, {"new", {"preferred", ""}}};
+#if defined(PI_HAVE_ALPM_INSTALLED_DB) && PI_HAVE_ALPM_INSTALLED_DB
+    expected.at("moved").second   = "fallback";
+    expected.at("foreign").second = "Retired-Repo";
+#endif
+    CHECK_EQ(actual, expected);
+}
+
 TEST_CASE("TextList")
 {
     CHECK(pi::alpm::TextList<const char>{}.to<std::vector<std::string>>().empty());
+
+    std::vector<std::string> depends;
+    {
+        pi::tests::AlpmDb db;
+        db.local({.name = "app", .depends = "zlib>=1\nacl\nlibpng"});
+        const auto handle = pi::alpm::Handle::open(db.config);
+        REQUIRE(handle);
+        handle->for_each_package([&](const pi::alpm::PackageView& pkg) {
+            depends = pkg.depends.to<std::vector<std::string>>();
+        });
+    }
+    CHECK_EQ(depends, std::vector<std::string>{"zlib", "acl", "libpng"});
 }
 
 TEST_CASE("unsatisfied")
 {
-    const pi::tests::TempRoot root{"pi-alpm"};
-    const auto handle = pi::alpm::Handle::open(make_db(root.path()));
+    const InstalledDb db;
+    const auto handle = pi::alpm::Handle::open(db.config);
     REQUIRE(handle);
     const std::vector<std::string> depends{"foo", "bar>=2", "bar>=3", "nope"};
     CHECK_EQ(handle->unsatisfied(depends), std::vector<std::string>{"bar>=3", "nope"});

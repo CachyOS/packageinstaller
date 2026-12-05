@@ -5,6 +5,19 @@ set(CMAKE_AUTOMOC OFF)
 set(CMAKE_AUTOUIC OFF)
 set(CMAKE_AUTORCC OFF)
 
+include(CheckCXXSymbolExists)
+include(CMakePushCheckState)
+
+cmake_push_check_state(RESET)
+set(CMAKE_REQUIRED_LIBRARIES PkgConfig::LIBALPM)
+check_cxx_symbol_exists(alpm_option_get_physical_architectures "alpm.h" PI_HAVE_ALPM_PHYSICAL_ARCHS)
+check_cxx_symbol_exists(alpm_pkg_get_installed_db "alpm.h" PI_HAVE_ALPM_INSTALLED_DB)
+cmake_pop_check_state()
+
+add_compile_definitions(
+    $<$<BOOL:${PI_HAVE_ALPM_PHYSICAL_ARCHS}>:PI_HAVE_ALPM_PHYSICAL_ARCHS>
+    $<$<BOOL:${PI_HAVE_ALPM_INSTALLED_DB}>:PI_HAVE_ALPM_INSTALLED_DB>)
+
 # header-only
 add_library(pi_names INTERFACE include/pi/cctype_wrapper.hpp include/pi/names.hpp)
 add_library(pi::names ALIAS pi_names)
