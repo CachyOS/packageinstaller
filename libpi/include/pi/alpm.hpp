@@ -76,6 +76,8 @@ struct PackageView {
     bool upgradable{};
     /// Held back by IgnorePkg or IgnoreGroup.
     bool ignored{};
+    /// Recorded source of the installed version. Empty when unknown or uninstalled.
+    std::string_view installed_repo{};
 };
 
 /// A read-only libalpm handle.
