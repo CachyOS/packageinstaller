@@ -40,6 +40,13 @@ CPMAddPackage(
     GIT_TAG v1.17.0
     EXCLUDE_FROM_ALL YES
 )
+# header-only, its CMakeLists builds tests and examples
+CPMAddPackage(
+    NAME rapidjson
+    GITHUB_REPOSITORY Tencent/rapidjson
+    GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
+    DOWNLOAD_ONLY YES
+)
 # Only the header is used, its CMakeLists is too old for current CMake.
 CPMAddPackage(
     NAME backward
@@ -50,6 +57,9 @@ CPMAddPackage(
 
 # supress fmt&spdlog warnings
 set_target_properties(fmt spdlog PROPERTIES SYSTEM TRUE)
+
+add_library(rapidjson INTERFACE)
+target_include_directories(rapidjson SYSTEM INTERFACE "${rapidjson_SOURCE_DIR}/include")
 
 add_library(backward INTERFACE)
 target_include_directories(backward SYSTEM INTERFACE "${backward_SOURCE_DIR}")
