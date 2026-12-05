@@ -46,6 +46,8 @@ class Backend : public QObject {
     Q_PROPERTY(bool appImagesEnabled READ appImagesEnabled WRITE setAppImagesEnabled NOTIFY appImagesEnabledChanged FINAL)
     /// The app was started with an AppImage file to add.
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
+    /// The section the command line asked for ("updates"), or empty.
+    Q_PROPERTY(QString startupSection READ startupSection CONSTANT FINAL)
 
  public:
     explicit Backend(IconProvider* icons, QObject* parent = nullptr);
@@ -79,6 +81,8 @@ class Backend : public QObject {
     void setStartupFile(const QUrl& file) { m_startupFile = file; }
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
+    QString startupSection() const { return m_startupSection; }
+    void setStartupSection(const QString& section) { m_startupSection = section; }
 
     /// Re-reads the pacman databases and the AppStream catalog in the background.
     Q_INVOKABLE void reload();
@@ -153,5 +157,6 @@ class Backend : public QObject {
     bool m_flatpakEnabled  = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
+    QString m_startupSection;
     bool m_paruAvailable   = false;
 };
