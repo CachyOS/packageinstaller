@@ -19,7 +19,8 @@ add_library(pi STATIC
     include/pi/pacman_conf.hpp src/pacman_conf.cpp
     include/pi/process.hpp src/process.cpp
     include/pi/ranges_utils.hpp
-    include/pi/string_utils.hpp src/string_utils.cpp)
+    include/pi/string_utils.hpp src/string_utils.cpp
+    include/pi/update_notice.hpp src/update_notice.cpp)
 add_library(pi::pi ALIAS pi)
 target_include_directories(pi PUBLIC include)
 target_include_directories(pi PRIVATE src)
