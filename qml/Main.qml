@@ -464,7 +464,20 @@ ApplicationWindow {
         }
     }
 
-    TransactionDialog {}
+    TransactionDialog {
+        id: txDialog
+    }
+
+    TransactionDock {
+        id: txDock
+        visible: txDialog.minimized
+            && (Backend.transaction.state === Transaction.Running || Backend.transaction.state === Transaction.Finished)
+        width: Math.min(root.width - sidebar.width - 40, 380)
+        x: onLeft ? sidebar.width + 20 : root.width - width - 20
+        y: root.height - height - 20
+        z: 110
+        onExpandRequested: withLog => txDialog.expand(withLog)
+    }
 
     Dialog {
         id: quitDialog
@@ -502,7 +515,7 @@ ApplicationWindow {
     Popup {
         id: toast
         x: (root.width - width) / 2
-        y: root.height - height - 24
+        y: root.height - height - (txDock.visible && root.width < 1100 ? txDock.height + 36 : 24)
         width: Math.min(root.width - 80, 560)
         padding: 0
         background: null
@@ -521,6 +534,13 @@ ApplicationWindow {
     Connections {
         target: Backend
         function onNotice(text: string): void {
+            toastText.tone = Notice.Danger;
+            toastText.text = text;
+            toast.open();
+            toastTimer.restart();
+        }
+        function onInfoNotice(text: string): void {
+            toastText.tone = Notice.Info;
             toastText.text = text;
             toast.open();
             toastTimer.restart();

@@ -895,7 +895,22 @@
 <context>
     <name>Backend</name>
     <message>
-        <location filename="../src/backend.cpp" line="176"/>
+        <location filename="../src/backend.cpp" line="41"/>
+        <source>Queued: %1</source>
+        <translation>Kuyruğa eklendi: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="44"/>
+        <source>%1 is already in progress.</source>
+        <translation>%1 zaten devam ediyor.</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="44"/>
+        <source>%1 is already queued.</source>
+        <translation>%1 zaten kuyrukta.</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="181"/>
         <source>The pacman databases are empty. Refresh them with a system update.</source>
         <translation>Pacman veritabanları boş. Sistem güncellemesiyle tazeleyin.</translation>
     </message>
@@ -1701,6 +1716,20 @@
         <translation>paru, kaynakları indirecek, paketi kullanıcı hesabınızla derleyecek ve ardından bunları kurmak için izin isteyecektir. Bu işlem biraz zaman alabilir.</translation>
     </message>
     <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="84"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>%n paket yükle</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="90"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>%n paket kaldır</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location filename="../src/transaction.cpp" line="109"/>
         <source>%n package(s) will be removed:</source>
         <translation>
@@ -1859,9 +1888,103 @@ The operation failed (exit code %1).
         <translation>Dur</translation>
     </message>
     <message>
-        <location filename="../qml/TransactionDialog.qml" line="287"/>
+        <location filename="../qml/TransactionDialog.qml" line="283"/>
+        <source>Queued (%1)</source>
+        <translation>Kuyrukta (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="292"/>
+        <source>Clear</source>
+        <translation>Temizle</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="337"/>
+        <source>Remove from queue</source>
+        <translation>Kuyruktan çıkar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="375"/>
+        <source>Minimize</source>
+        <translation>Küçült</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="412"/>
+        <source>Continue queue</source>
+        <translation>Kuyruğa devam et</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="412"/>
         <source>Close</source>
         <translation>Kapat</translation>
+    </message>
+</context>
+<context>
+    <name>TransactionDock</name>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="125"/>
+        <source>Move to bottom right</source>
+        <translation>Sağ alta taşı</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="125"/>
+        <source>Move to bottom left</source>
+        <translation>Sol alta taşı</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="134"/>
+        <source>Expand</source>
+        <translation>Genişlet</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="144"/>
+        <location filename="../qml/TransactionDock.qml" line="295"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="188"/>
+        <source>Running…</source>
+        <translation>Çalışıyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="198"/>
+        <source>Done.</source>
+        <translation>Bitti.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="199"/>
+        <source>The operation did not complete.</source>
+        <translation>İşlem tamamlanamadı.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="226"/>
+        <source>Up next (%1)</source>
+        <translation>Sırada (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="261"/>
+        <source>Remove from queue</source>
+        <translation>Kuyruktan çıkar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="280"/>
+        <source>Details</source>
+        <translation>Ayrıntılar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="288"/>
+        <source>Stop build</source>
+        <translation>Derlemeyi durdur</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="288"/>
+        <source>Stop</source>
+        <translation>Durdur</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDock.qml" line="295"/>
+        <source>Continue queue</source>
+        <translation>Kuyruğa devam et</translation>
     </message>
 </context>
 <context>
