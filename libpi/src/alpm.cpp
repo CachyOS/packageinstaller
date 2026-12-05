@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pi/alpm.hpp"
 #include "alpm_compat.hpp"
+#include "alpm_depends.hpp"
 #include "pi/string_utils.hpp"
 
 #include <cstddef>  // for size_t
@@ -15,14 +16,40 @@
 
 #include <algorithm>   // for lower_bound, sort, stable_sort, unique
 #include <functional>  // for function_ref
+#include <iterator>    // for back_inserter
 #include <ranges>      // for ranges::*
 #include <vector>      // for vector
 
 namespace {
 
+using pi::pacman_conf::Config;
+
+struct StringOption final {
+    std::string_view name;
+    std::vector<std::string> Config::* values;
+    std::int32_t (*add)(alpm_handle_t*, const char*);
+};
+
+struct Candidate final {
+    std::string_view name;
+    std::size_t order{};
+    alpm_pkg_t* pkg{};
+    alpm_pkg_t* installed{};
+};
+
+constexpr StringOption kStringOptions[]{
+    {"IgnorePkg", &Config::ignore_pkg, alpm_option_add_ignorepkg},
+    {"IgnoreGroup", &Config::ignore_group, alpm_option_add_ignoregroup},
+    {"CacheDir", &Config::cache_dirs, alpm_option_add_cachedir},
+};
+
+auto option_error(alpm_handle_t* handle, std::string_view option, std::string_view value) -> std::unexpected<pi::Error> {
+    return pi::make_error(pi::ErrorCode::InvalidArgument, FMT_COMPILE("{} '{}': {}"), option, value, alpm_strerror(alpm_errno(handle)));
+}
+
 auto add_architecture(alpm_handle_t* handle, const char* arch) -> pi::Result<void> {
     if (alpm_option_add_architecture(handle, arch) != 0) {
-        return pi::make_error(pi::ErrorCode::InvalidArgument, FMT_COMPILE("Architecture '{}': {}"), arch, alpm_strerror(alpm_errno(handle)));
+        return option_error(handle, "Architecture", arch);
     }
     return {};
 }
@@ -75,12 +102,33 @@ auto configure_architectures(alpm_handle_t* handle, const std::vector<std::strin
     return {};
 }
 
-struct Candidate final {
-    std::string_view name;
-    std::size_t order{};
-    alpm_pkg_t* pkg{};
-    alpm_pkg_t* installed{};
-};
+auto configure_repositories(alpm_handle_t* handle, const Config& config) -> pi::Result<void> {
+    for (const auto& repo : config.repos) {
+        const auto usage = config.usage_for(repo);
+        if (!usage) {
+            return std::unexpected(usage.error());
+        }
+
+        auto* db = alpm_register_syncdb(handle, repo.c_str(), ALPM_SIG_USE_DEFAULT);
+        if (!db) {
+            return option_error(handle, "repository", repo);
+        }
+        if (alpm_db_set_usage(db, *usage) != 0) {
+            return option_error(handle, "Usage for repository", repo);
+        }
+    }
+
+    return {};
+}
+
+bool valid_assumption(const alpm_depend_t* dep) noexcept {
+    if (!dep || pi::alpm::detail::text_of(dep).empty()) {
+        return false;
+    }
+
+    return dep->mod == ALPM_DEP_MOD_ANY
+        || (dep->mod == ALPM_DEP_MOD_EQ && !pi::utils::view_or_empty(dep->version).empty());
+}
 
 auto view_of(alpm_pkg_t* pkg, std::string_view repo) noexcept -> pi::alpm::PackageView {
     return {
@@ -117,26 +165,45 @@ auto winners(const alpm_list_t* syncs) -> std::vector<Candidate> {
 
 namespace pi::alpm {
 
+auto Handle::open() noexcept -> Result<Handle> {
+    return pacman_conf::read_checked().and_then([](const auto& config) { return open(config); });
+}
+
 auto Handle::open(const pacman_conf::Config& config) noexcept -> Result<Handle> {
     alpm_errno_t err{};
-    Raw raw(alpm_initialize("/", config.db_path.c_str(), &err), &alpm_release);
+    Raw raw(alpm_initialize(config.root_dir.c_str(), config.db_path.c_str(), &err), &alpm_release);
     if (!raw) {
-        return std::unexpected(Error{.code = ErrorCode::FileIo, .context = alpm_strerror(err)});
+        return make_error(ErrorCode::FileIo, FMT_COMPILE("open {} (root {}): {}"),
+            config.db_path, config.root_dir, alpm_strerror(err));
     }
-    for (const auto& repo : config.repos) {
-        alpm_register_syncdb(raw.get(), repo.c_str(), ALPM_SIG_USE_DEFAULT);
+
+    if (auto result = configure_repositories(raw.get(), config); !result) {
+        return std::unexpected(result.error());
     }
 
     if (auto result = configure_architectures(raw.get(), config.architectures); !result) {
         return std::unexpected(result.error());
     }
-    // let libalpm match the names, patterns and groups the way pacman does
-    for (const auto& pattern : config.ignore_pkg) {
-        alpm_option_add_ignorepkg(raw.get(), pattern.c_str());
+
+    for (const auto& [name, values, add] : kStringOptions) {
+        for (const auto& value : config.*values) {
+            if (add(raw.get(), value.c_str()) != 0) {
+                return option_error(raw.get(), name, value);
+            }
+        }
     }
-    for (const auto& group : config.ignore_group) {
-        alpm_option_add_ignoregroup(raw.get(), group.c_str());
+
+    for (const auto& spec : config.assume_installed) {
+        const auto dep = detail::parse_dependency(spec);
+        if (!valid_assumption(dep.get())) {
+            return make_error(ErrorCode::InvalidArgument, FMT_COMPILE("invalid AssumeInstalled '{}'"), spec);
+        }
+
+        if (alpm_option_add_assumeinstalled(raw.get(), dep.get()) != 0) {
+            return option_error(raw.get(), "AssumeInstalled", spec);
+        }
     }
+
     return Handle{std::move(raw)};
 }
 
@@ -180,13 +247,30 @@ void Handle::for_each_package(std::function_ref<void(const PackageView&)> visit)
 
 auto Handle::unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string> {
     auto* handle    = m_raw.get();
-    auto* installed = alpm_db_get_pkgcache(alpm_get_localdb(handle));
+    auto* local     = alpm_get_localdb(handle);
+    auto* installed = alpm_db_get_pkgcache(local);
     auto* sync      = alpm_get_syncdbs(handle);
 
-    return depends | std::ranges::views::filter([&](const std::string& depend) {
-        return alpm_find_satisfier(installed, depend.c_str()) == nullptr
-            && alpm_find_dbs_satisfier(handle, sync, depend.c_str()) == nullptr;
-    }) | std::ranges::to<std::vector<std::string>>();
+    const auto satisfied = [&](const std::string& depend) {
+        if (depend.find_first_of("<>=") == std::string::npos && alpm_db_get_pkg(local, depend.c_str())) {
+            return true;
+        }
+
+        if (alpm_find_satisfier(installed, depend.c_str()) || alpm_find_dbs_satisfier(handle, sync, depend.c_str())) {
+            return true;
+        }
+
+        if (!alpm_option_get_assumeinstalled(handle)) {
+            return false;
+        }
+
+        const auto dep = detail::parse_dependency(depend);
+        return dep && detail::assumed_installed(handle, *dep);
+    };
+
+    std::vector<std::string> missing;
+    std::ranges::remove_copy_if(depends, std::back_inserter(missing), satisfied);
+    return missing;
 }
 
 auto vercmp(const char* lhs, const char* rhs) noexcept -> std::int32_t {

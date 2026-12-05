@@ -76,21 +76,24 @@ std::int32_t vercmp(const QString& a, const QString& b) {
 }
 
 auto unsatisfied(const QStringList& depends) -> QStringList {
-    const auto handle = pi::alpm::Handle::open(pi::pacman_conf::read());
+    const auto handle = pi::alpm::Handle::open();
     return handle ? qt_utils::to_qstring_list(handle->unsatisfied(qt_utils::to_std_strings(depends))) : depends;
 }
 
 auto load() -> std::expected<Databases, QString> {
-    const auto config = pi::pacman_conf::read();
-    const auto handle = pi::alpm::Handle::open(config);
+    const auto config = pi::pacman_conf::read_checked();
+    if (!config) {
+        return std::unexpected(openError(config.error()));
+    }
+    const auto handle = pi::alpm::Handle::open(*config);
     if (!handle) {
         return std::unexpected(openError(handle.error()));
     }
 
     Databases result{
         .packages = {},
-        .dbPath   = qt_utils::to_qstring(config.db_path),
-        .repos    = qt_utils::to_qstring_list(config.repos),
+        .dbPath   = qt_utils::to_qstring(config->db_path),
+        .repos    = qt_utils::to_qstring_list(config->repos),
     };
 
     Texts texts;
