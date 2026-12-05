@@ -103,15 +103,35 @@ auto configure_architectures(alpm_handle_t* handle, const std::vector<std::strin
 }
 
 auto configure_repositories(alpm_handle_t* handle, const Config& config) -> pi::Result<void> {
+    if (!config.gpg_dir.empty() && alpm_option_set_gpgdir(handle, config.gpg_dir.c_str()) != 0) {
+        return option_error(handle, "GPGDir", config.gpg_dir);
+    }
+
+    const auto default_siglevel = config.default_siglevel();
+    if (!default_siglevel) {
+        return std::unexpected(default_siglevel.error());
+    }
+    if (alpm_option_set_default_siglevel(handle, *default_siglevel) != 0) {
+        return pi::make_error(pi::ErrorCode::InvalidArgument, FMT_COMPILE("default SigLevel: {}"), alpm_strerror(alpm_errno(handle)));
+    }
+
     for (const auto& repo : config.repos) {
         const auto usage = config.usage_for(repo);
         if (!usage) {
             return std::unexpected(usage.error());
         }
 
-        auto* db = alpm_register_syncdb(handle, repo.c_str(), ALPM_SIG_USE_DEFAULT);
+        const auto siglevel = config.siglevel_for(repo);
+        if (!siglevel) {
+            return std::unexpected(siglevel.error());
+        }
+
+        auto* db = alpm_register_syncdb(handle, repo.c_str(), *siglevel);
         if (!db) {
             return option_error(handle, "repository", repo);
+        }
+        if (alpm_db_get_valid(db) != 0) {
+            return pi::make_error(pi::ErrorCode::FileIo, FMT_COMPILE("validate repository '{}': {}"), repo, alpm_strerror(alpm_errno(handle)));
         }
         if (alpm_db_set_usage(db, *usage) != 0) {
             return option_error(handle, "Usage for repository", repo);
