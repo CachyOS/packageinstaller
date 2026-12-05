@@ -42,10 +42,12 @@ Architecture = x86_64
 Architecture = x86_64_v3
 CacheDir = /cache one
 CacheDir = /cache2
+GPGDir = /key rings/pacman
 AssumeInstalled = sh=1.0
 AssumeInstalled = virtual
 [core]
 RootDir = /ignored
+GPGDir = /ignored
 HoldPkg = ignored
 )"sv;
 
@@ -69,6 +71,36 @@ Usage = All
 
 constexpr auto kIncludedRepository = R"([index]
 Usage = Search
+SigLevel = DatabaseOptional
+)"sv;
+
+constexpr auto kSignatureLevels = R"([options]
+SigLevel = TrustAll DatabaseOptional
+[inherit]
+[strict]
+SigLevel = Required
+SigLevel = PackageOptional DatabaseTrustedOnly
+[disabled]
+SigLevel = Never TrustedOnly
+[database]
+SigLevel = DatabaseRequired
+[optional]
+SigLevel = Optional TrustedOnly
+SigLevel = DatabaseTrustAll PackageNever
+[off]
+SigLevel = Required TrustedOnly Never
+)"sv;
+
+constexpr auto kInvalidGlobalSigLevel = R"([options]
+SigLevel = Optional DatabaseTrustOnly
+[core]
+SigLevel = Required
+)"sv;
+
+constexpr auto kInvalidRepoSigLevels = R"([core]
+SigLevel = PackageRequired Database
+[empty]
+SigLevel =
 )"sv;
 
 constexpr auto kConfigWithInclude = R"([options]
@@ -104,6 +136,7 @@ TEST_CASE("pacman_conf parse")
         CHECK_EQ(config.hold_pkg, std::vector<std::string>{"linux-*", "glibc", "pacman?"});
         CHECK_EQ(config.architectures, std::vector<std::string>{"x86_64", "x86_64_v3"});
         CHECK_EQ(config.cache_dirs, std::vector<std::string>{"/cache one", "/cache2"});
+        CHECK_EQ(config.gpg_dir, "/key rings/pacman");
         CHECK_EQ(config.assume_installed, std::vector<std::string>{"sh=1.0", "virtual"});
     }
     SECTION("a second options section still counts")
@@ -128,6 +161,47 @@ TEST_CASE("pacman_conf parse")
     }
 }
 
+TEST_CASE("pacman_conf resolves signature policy in directive order")
+{
+    constexpr int checks         = ALPM_SIG_PACKAGE | ALPM_SIG_DATABASE;
+    constexpr int package_trust  = ALPM_SIG_PACKAGE_MARGINAL_OK | ALPM_SIG_PACKAGE_UNKNOWN_OK;
+    constexpr int database_trust = ALPM_SIG_DATABASE_MARGINAL_OK | ALPM_SIG_DATABASE_UNKNOWN_OK;
+    const auto config            = pi::pacman_conf::parse(kSignatureLevels);
+    CHECK_EQ(config.default_siglevel().value(), checks | ALPM_SIG_DATABASE_OPTIONAL | package_trust | database_trust);
+    CHECK_EQ(config.siglevel_for("inherit").value(), ALPM_SIG_USE_DEFAULT);
+    CHECK_EQ(config.siglevel_for("strict").value(), checks | ALPM_SIG_PACKAGE_OPTIONAL | package_trust);
+    CHECK_EQ(config.siglevel_for("disabled").value(), ALPM_SIG_DATABASE_OPTIONAL);
+    CHECK_EQ(config.siglevel_for("database").value(), checks | package_trust | database_trust);
+    CHECK_EQ(config.siglevel_for("optional").value(),
+        ALPM_SIG_PACKAGE_OPTIONAL | ALPM_SIG_DATABASE | ALPM_SIG_DATABASE_OPTIONAL | database_trust);
+    CHECK_EQ(config.siglevel_for("off").value(), 0);
+}
+
+TEST_CASE("pacman_conf without a signature policy keeps libalpm defaults")
+{
+    pi::pacman_conf::Config config;
+    config.repo_siglevel["partial"] = {"DatabaseOptional"};
+    config.repo_siglevel["unset"]   = {};
+    CHECK_EQ(config.default_siglevel().value(), 0);
+    CHECK_EQ(config.siglevel_for("unknown").value(), ALPM_SIG_USE_DEFAULT);
+    CHECK_EQ(config.siglevel_for("unset").value(), ALPM_SIG_USE_DEFAULT);
+    CHECK_EQ(config.siglevel_for("partial").value(), ALPM_SIG_DATABASE | ALPM_SIG_DATABASE_OPTIONAL);
+}
+
+TEST_CASE("pacman_conf rejects invalid signature directives")
+{
+    const auto global = pi::pacman_conf::parse(kInvalidGlobalSigLevel);
+    const auto level  = global.default_siglevel();
+    REQUIRE_FALSE(level);
+    CHECK_EQ(level.error().code, pi::ErrorCode::InvalidArgument);
+    CHECK(level.error().context.contains("DatabaseTrustOnly"));
+    CHECK_FALSE(global.siglevel_for("core"));
+
+    const auto repos = pi::pacman_conf::parse(kInvalidRepoSigLevels);
+    CHECK_FALSE(repos.siglevel_for("core"));
+    CHECK_FALSE(repos.siglevel_for("empty"));
+}
+
 TEST_CASE("read_checked uses pacman-conf to resolve the requested file")
 {
     const pi::tests::TempRoot root{"pi-config"};
@@ -142,6 +216,8 @@ TEST_CASE("read_checked uses pacman-conf to resolve the requested file")
     CHECK_NE(config->architectures.front(), "auto");
     CHECK_EQ(config->repos, std::vector<std::string>{"index"});
     CHECK_EQ(config->usage_for("index").value(), ALPM_DB_USAGE_SEARCH);
+    CHECK_EQ(config->default_siglevel().value(), ALPM_SIG_PACKAGE | ALPM_SIG_DATABASE);
+    CHECK_EQ(config->siglevel_for("index").value(), ALPM_SIG_PACKAGE | ALPM_SIG_DATABASE | ALPM_SIG_DATABASE_OPTIONAL);
 }
 
 TEST_CASE("read_checked propagates pacman-conf errors")
