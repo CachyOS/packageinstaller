@@ -8,7 +8,21 @@
 #include <utility>
 #include <vector>
 
+using namespace std::string_view_literals;
+
 namespace {
+
+constexpr auto kDependencyLookupConfig = R"([search]
+Usage = Search
+[mixed]
+Usage = Install Sync
+Usage = Upgrade
+[default]
+)"sv;
+
+constexpr auto kUnknownUsageConfig = R"([core]
+Usage = Search Bogus
+)"sv;
 
 struct InstalledDb : pi::tests::AlpmDb {
     InstalledDb() {
@@ -23,7 +37,10 @@ struct InstalledDb : pi::tests::AlpmDb {
 
 TEST_CASE("vercmp")
 {
-    CHECK(pi::alpm::vercmp("1.0-1", "1.0-2") < 0);
+    CHECK(pi::alpm::vercmp("10", "10-1") == 0);
+    CHECK(pi::alpm::vercmp("10-2", "10") == 0);
+    CHECK(pi::alpm::vercmp("10-1", "10-2") < 0);
+    CHECK(pi::alpm::vercmp("1.9.3-2", "1.10.2-1") < 0);
     CHECK(pi::alpm::vercmp("1:0.1-1", "9.9-1") > 0);
     CHECK(pi::alpm::vercmp("1.0", "1.0") == 0);
     CHECK(pi::alpm::vercmp("1.0a", "1.0") < 0);
@@ -121,11 +138,23 @@ TEST_CASE("TextList")
 
 TEST_CASE("unsatisfied")
 {
-    const InstalledDb db;
+    InstalledDb db;
+    db.local({.name = "local-provider", .provides = "renderer"});
+    db.repo("extra", {{.name = "foo-alternative", .provides = "foo=2"}});
     const auto handle = pi::alpm::Handle::open(db.config);
     REQUIRE(handle);
-    const std::vector<std::string> depends{"foo", "bar>=2", "bar>=3", "nope"};
-    CHECK_EQ(handle->unsatisfied(depends), std::vector<std::string>{"bar>=3", "nope"});
+    const std::vector<std::string> depends{"bar", "bar>=2", "bar>=3", "foo>=2", "renderer", "renderer>=1", "nope"};
+    CHECK_EQ(handle->unsatisfied(depends), std::vector<std::string>{"bar>=3", "renderer>=1", "nope"});
+}
+
+TEST_CASE("unsatisfied honors AssumeInstalled versions")
+{
+    pi::tests::AlpmDb db;
+    db.config.assume_installed = {"virtual=2", "unversioned"};
+    const auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    const std::vector<std::string> depends{"virtual>=2", "virtual>2", "unversioned", "unversioned>=1"};
+    CHECK_EQ(handle->unsatisfied(depends), std::vector<std::string>{"virtual>2", "unversioned>=1"});
 }
 
 TEST_CASE("a database that cannot be opened")
@@ -133,4 +162,70 @@ TEST_CASE("a database that cannot be opened")
     const auto handle = pi::alpm::Handle::open({.db_path = "relative/path", .repos = {}, .ignore_pkg = {}, .ignore_group = {}});
     REQUIRE_FALSE(handle);
     CHECK_FALSE(handle.error().context.empty());
+}
+
+TEST_CASE("repository usage limits dependency resolution to install-enabled databases")
+{
+    pi::tests::AlpmDb db;
+    db.repo("search", {{.name = "search-pkg"}});
+    db.repo("mixed", {{.name = "mixed-pkg"}});
+    db.repo("default", {{.name = "default-pkg"}});
+    auto config       = pi::pacman_conf::parse(kDependencyLookupConfig);
+    config.db_path    = db.config.db_path;
+    const auto handle = pi::alpm::Handle::open(config);
+    REQUIRE(handle);
+    const std::vector<std::string> deps{"search-pkg", "mixed-pkg", "default-pkg"};
+    CHECK_EQ(handle->unsatisfied(deps), std::vector<std::string>{"search-pkg"});
+}
+
+TEST_CASE("opening a config propagates invalid settings")
+{
+    pi::tests::AlpmDb db;
+    SECTION("unknown usage")
+    {
+        db.config         = pi::pacman_conf::parse(kUnknownUsageConfig);
+        db.config.db_path = db.root.path().native();
+        const auto handle = pi::alpm::Handle::open(db.config);
+        REQUIRE_FALSE(handle);
+        CHECK(handle.error().context.contains("Bogus"));
+    }
+    SECTION("invalid AssumeInstalled")
+    {
+        db.config.assume_installed = {"=1"};
+        const auto handle          = pi::alpm::Handle::open(db.config);
+        REQUIRE_FALSE(handle);
+        CHECK(handle.error().context.contains("AssumeInstalled"));
+    }
+    SECTION("missing RootDir")
+    {
+        db.config.root_dir = (db.root.path() / "missing").native();
+        CHECK_FALSE(pi::alpm::Handle::open(db.config));
+    }
+}
+
+TEST_CASE("failed repository registration")
+{
+    pi::tests::AlpmDb db;
+    db.config.repos   = {"extra", "extra"};
+    const auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE_FALSE(handle);
+    CHECK(handle.error().context.contains("extra"));
+}
+
+TEST_CASE("open accepts a fresh database directory")
+{
+    const pi::tests::TempRoot root{"pi-alpm"};
+    pi::pacman_conf::Config config;
+    config.db_path = root.path().native();
+    CHECK(pi::alpm::Handle::open(config));
+}
+
+TEST_CASE("checkupdates database follows local directory symlink")
+{
+    pi::tests::AlpmDb db;
+    const auto updates = db.root.path() / "updates";
+    REQUIRE(std::filesystem::create_directory(updates));
+    std::filesystem::create_directory_symlink("../local", updates / "local");
+    db.config.db_path = updates.native();
+    CHECK(pi::alpm::Handle::open(db.config));
 }

@@ -83,6 +83,9 @@ struct PackageView {
 /// A read-only libalpm handle.
 class Handle final {
  public:
+    /// Open the databases from the system pacman configuration.
+    [[nodiscard]] static auto open() noexcept -> Result<Handle>;
+
     /// Opens no lock. The error context from libalpm.
     [[nodiscard]] static auto open(const pacman_conf::Config& config) noexcept -> Result<Handle>;
 
@@ -90,7 +93,7 @@ class Handle final {
     /// The first repository wins. Foreign packages follow in local cache order.
     void for_each_package(std::function_ref<void(const PackageView&)> visit) const;
 
-    /// Dependency strings "foo>=1.2" that neither an installed nor a repository package satisfies.
+    /// Dependencies unresolved by installed packages, configured repositories or AssumeInstalled.
     [[nodiscard]] auto unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string>;
 
  private:
