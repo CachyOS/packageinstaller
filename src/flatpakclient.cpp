@@ -12,9 +12,11 @@
 #include <AppStreamQt/release.h>
 
 #include <QDateTime>
+#include <QDir>
 #include <QFileInfo>
 #include <QHash>
 #include <QPromise>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QtConcurrent/QtConcurrentRun>
@@ -452,4 +454,12 @@ QStringList FlatpakClient::cleanupArguments(const QString& key) const {
         return {};
     }
     return {u"uninstall"_s, u"--noninteractive"_s, u"--unused"_s, installationOption(copy->installation)};
+}
+
+void FlatpakClient::launch(const QString& key) const {
+    const auto* copy = findCopy(key);
+    if (copy == nullptr || m_state.program.isEmpty()) {
+        return;
+    }
+    QProcess::startDetached(m_state.program, {installationOption(copy->installation), u"run"_s, copy->ref}, QDir::homePath());
 }
