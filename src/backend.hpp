@@ -47,6 +47,8 @@ class Backend : public QObject {
     Q_PROPERTY(bool appImagesEnabled READ appImagesEnabled WRITE setAppImagesEnabled NOTIFY appImagesEnabledChanged FINAL)
     /// The app was started with an AppImage file to add.
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
+    /// The section the command line asked for ("updates"), or empty.
+    Q_PROPERTY(QString startupSection READ startupSection CONSTANT FINAL)
     Q_PROPERTY(QStringList selectedInstall READ selectedInstall NOTIFY selectionChanged FINAL)
     Q_PROPERTY(QStringList selectedRemove READ selectedRemove NOTIFY selectionChanged FINAL)
     /// AUR packages selected for building; each one is reviewed before it is built.
@@ -85,6 +87,8 @@ class Backend : public QObject {
     void setStartupFile(const QUrl& file) { m_startupFile = file; }
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
+    QString startupSection() const { return m_startupSection; }
+    void setStartupSection(const QString& section) { m_startupSection = section; }
 
     QStringList selectedInstall() const { return m_selection.install; }
     QStringList selectedRemove() const { return m_selection.remove; }
@@ -175,6 +179,7 @@ class Backend : public QObject {
     bool m_flatpakEnabled  = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
+    QString m_startupSection;
     PackageSelection m_selection;
     bool m_paruAvailable   = false;
 };

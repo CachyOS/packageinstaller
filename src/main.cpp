@@ -2,9 +2,10 @@
 #include "backend.hpp"
 #include "graphics.hpp"
 #include "iconprovider.hpp"
+#include "startup.hpp"
 
 #include <QApplication>
-#include <QFileInfo>
+#include <QCommandLineParser>
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
@@ -49,6 +50,13 @@ int main(int argc, char** argv) {
 
     initTranslations(app);
 
+    QCommandLineParser parser;
+    parser.addHelpOption();
+    parser.addVersionOption();
+    startup::declare(parser);
+    parser.process(app);
+    const auto request = startup::read(parser);
+
     // We enforce the custom UI style.
     QQuickStyle::setStyle(u"Basic"_s);
     graphics::selectBackend();
@@ -56,9 +64,8 @@ int main(int argc, char** argv) {
     auto* icons = new IconProvider;  // owned by the engine below
     Backend backend(icons);
     // "cachyos-pi some.AppImage" offers to add that file
-    if (const auto arguments = QCoreApplication::arguments(); arguments.size() > 1 && QFileInfo(arguments.at(1)).isFile()) {
-        backend.setStartupFile(QUrl::fromLocalFile(QFileInfo(arguments.at(1)).absoluteFilePath()));
-    }
+    backend.setStartupFile(request.file);
+    backend.setStartupSection(request.section);
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(u"pkgicon"_s, icons);
