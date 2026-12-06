@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QList>
 #include <QString>
 #include <QUrl>
@@ -9,12 +10,28 @@
 #include <compare>
 #include <optional>
 
-/// AppImages that come from the releases of a GitHub repository: reading the link the
-/// user gave and the answer of the GitHub API. Text handling only, nothing is fetched here.
+/// AppImages from GitHub releases or a direct download URL. Nothing is fetched here.
 namespace appimage {
 
-/// No release file larger than this is downloaded.
+/// No AppImage larger than this is downloaded.
 inline constexpr qint64 MAX_DOWNLOAD_BYTES = 4LL * 1024 * 1024 * 1024;
+
+/// A direct HTTPS link, with its query intact and its fragment removed.
+QUrl parseDownloadUrl(const QString& link);
+QString directSourceValue(const QUrl& url);
+QUrl directSourceFromValue(const QString& value);
+
+struct DownloadValidators {
+    QByteArray etag;  ///< fingerprint of the strong ETag and the resource that returned it
+    QDateTime lastModified;
+    bool operator==(const DownloadValidators&) const = default;
+};
+DownloadValidators downloadValidators(const QUrl& url, const QByteArray& etag, const QDateTime& lastModified);
+
+enum class DownloadChange { Unknown,
+    Same,
+    Changed };
+DownloadChange compareDownloads(const DownloadValidators& installed, const DownloadValidators& offered);
 
 /// A repository on github.com.
 struct Source {
