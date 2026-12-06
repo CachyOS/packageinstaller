@@ -18,8 +18,8 @@
     <name>AppImageClient</name>
     <message>
         <location filename="../src/appimageclient.cpp" line="345"/>
-        <source>Could not copy the file to %1.</source>
-        <translation>파일을 %1(으)로 복사할 수 없습니다.</translation>
+  <source>Could not copy the file to % 1. </source>
+    <translation>이곳에 파일을 복사하지 못했습니다: %1</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="350"/>
@@ -31,7 +31,7 @@
         <location filename="../src/appimageclient.cpp" line="353"/>
         <location filename="../src/appimageclient.cpp" line="357"/>
         <source>Could not copy the file to %1. Is there enough free space?</source>
-        <translation>파일을 %1(으)로 복사할 수 없습니다. 여유 공간이 충분한가요?</translation>
+        <translation>파일을 %1 이곳에 복사하지 못했습니다. 저장 공간이 충분한가요?</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="369"/>
@@ -47,7 +47,7 @@
         <location filename="../src/appimageclient.cpp" line="381"/>
         <location filename="../src/appimageclient.cpp" line="1220"/>
         <source>Another window of this app is adding or removing an AppImage. Try again when it has finished.</source>
-        <translation>이 앱의 다른 창에서 AppImage를 추가하거나 제거하는 중입니다. 끝난 뒤 다시 시도하세요.</translation>
+        <translation>이 앱의 다른 창에서 AppImage를 추가하거나 제거하는 중입니다. 끝나고 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="402"/>
@@ -57,17 +57,17 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="404"/>
         <source>The AppImage unpacks to more than 1 GiB before its name and icon can be read, so it was not added.</source>
-        <translation>이름과 아이콘을 읽기 전에 AppImage의 압축 해제 크기가 1 GiB를 넘어 추가하지 않았습니다.</translation>
+        <translation>AppImage의 압축 해제 크기가 1 GiB를 넘어 앱 아이콘과 이름이 추가되지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="426"/>
         <source>The AppImage could not be read. It may be damaged, or built for another kind of computer.</source>
-        <translation>AppImage를 읽을 수 없습니다. 손상되었거나 다른 종류의 컴퓨터용으로 빌드된 것일 수 있습니다.</translation>
+        <translation>AppImage를 읽을 수 없습니다. 손상되었거나 다른 종류의 컴퓨터에서 빌드된 것일 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="433"/>
         <source>The AppImage does not describe an application (no menu entry inside).</source>
-        <translation>이 AppImage는 애플리케이션을 설명하지 않습니다(내부에 메뉴 항목 없음).</translation>
+        <translation>이 AppImage는 애플리케이션이 아닌 것 같습니다(내부에 메뉴 항목 없음).</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="440"/>
@@ -77,7 +77,7 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="445"/>
         <source>%1 is one of your AppImages already.</source>
-        <translation>%1은(는) 이미 내 AppImage에 있습니다.</translation>
+        <translation>%1은(는) 이미 설치된 AppImage입니다.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="454"/>
@@ -2139,7 +2139,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="234"/>
         <source>Contains a long block of encoded data</source>
-        <translation>인코딩된 긴 데이터 블록이 있음</translation>
+        <translation>긴 데이터 블록이 인코딩 되어있음</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="235"/>
@@ -2159,12 +2159,12 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Download address is put together from variables</source>
-        <translation>다운로드 주소를 변수로 조합함</translation>
+        <translation>다운로드 주소를 변수로 합침</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Work out where this source really comes from.</source>
-        <translation>이 소스가 실제로 어디서 오는지 확인하세요.</translation>
+  < translation > 이 소스가 실제로 어디서 오는지 확인해 보세요.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="601"/>
@@ -2174,7 +2174,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="602"/>
         <source>Real projects publish their files under a name. %1 cannot be traced to anybody.</source>
-        <translation>정상적인 프로젝트는 이름(도메인)으로 파일을 게시합니다. %1은(는) 누구의 것인지 추적할 수 없습니다.</translation>
+        <translation>정상적인 프로젝트는 이름(도메인)으로 파일을 게시합니다. %1이(가) 누구의 것인지 추적할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="604"/>
