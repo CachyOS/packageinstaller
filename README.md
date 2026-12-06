@@ -51,6 +51,8 @@ Flatpak apps and add AppImage files to the menu.
   action and prompt: being allowed to install from the repositories does not
   allow installing a package file. pacman runs in a session of its own and is
   never interrupted.
+- **Command line**: `cachyos-pi --updates` opens the window on the updates
+  page, for an update notifier or a panel button to start it there.
 
 ## Screenshots
 
