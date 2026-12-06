@@ -97,4 +97,5 @@ Terminal=false
 Categories=System
 MimeType=application/vnd.appimage;application/x-iso9660-appimage;
 Keywords=store;software;app store;apps;packages;package manager;installer;install;applications;repository;
+Keywords[ja]=store;software;app store;apps;packages;package manager;installer;install;applications;repository;ソフトウェア;そふとうぇあ;アプリストア;あぷりすとあ;パッケージマネージャー;ぱっけーじまねーじゃー;インストーラー;いんすとーらー;インストール;いんすとーる;アプリケーション;あぷりけーしょん;リポジトリ;りぽじとり;
 Type=Application

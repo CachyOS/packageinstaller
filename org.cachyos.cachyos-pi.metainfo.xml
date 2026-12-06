@@ -25,15 +25,26 @@
       A small app store for CachyOS. Browse, install, remove and update packages from the
       CachyOS and Arch repositories, with icons and descriptions from the AppStream catalog.
     </p>
+    <p xml:lang="ja">
+      CachyOS 向けの軽量なアプリストアです。AppStream カタログのアイコンや説明文を参照しながら、
+      CachyOS および Arch リポジトリで配信されているパッケージの閲覧やインストール、削除、更新を行うことができます。
+    </p>
     <p>
       Packages from the Arch User Repository can be searched and built after opting in. The
       PKGBUILD and the scripts shipped with a package are shown before a build, and an
       automatic check marks the lines that deserve a closer look.
     </p>
+    <p xml:lang="ja">
+      Arch User Repository (AUR) のパッケージを検索してビルドすることができます (設定から有効にする必要があります)。
+      ビルド前には PKGBUILD や同梱スクリプトが表示され、確認すべき行が自動検証により強調表示されます。
+    </p>
     <ul>
       <li>Reads the package databases directly, nothing runs as root until you confirm</li>
+      <li xml:lang="ja">パッケージデータベースの直接読み取り (操作を確定するまで root 権限での実行なし)</li>
       <li>Shows what will be installed or removed before every operation</li>
+      <li xml:lang="ja">実行前にインストール･削除されるパッケージを一覧表示</li>
       <li>Lists updates for repository and AUR packages</li>
+      <li xml:lang="ja">リポジトリおよび AUR パッケージのアップデート一覧表示</li>
     </ul>
   </description>
   <url type="homepage">https://github.com/CachyOS/packageinstaller</url>
@@ -59,25 +70,33 @@
     <release version="2.0.2" date="2026-11-27" type="development">
       <description>
         <p>Bug fixes and new translations.</p>
+        <p xml:lang="ja">バグ修正と新しい翻訳の追加</p>
         <ul>
           <li>Offer the app in Open with for AppImage files</li>
+          <li xml:lang="ja">AppImage ファイルの「アプリで開く」メニューへの対応</li>
           <li>New Greek and Japanese translations</li>
+          <li xml:lang="ja">ギリシャ語と日本語の翻訳を追加</li>
           <li>Updated package list entries</li>
+          <li xml:lang="ja">パッケージリストの収録項目を更新</li>
         </ul>
       </description>
     </release>
     <release version="2.0.1" date="2026-11-24" type="development">
       <description>
         <p>Bug fixes and new translations.</p>
+        <p xml:lang="ja">バグ修正と新しい翻訳の追加</p>
         <ul>
           <li>Fix the missing title bar and window controls on GNOME</li>
+          <li xml:lang="ja">GNOME 環境でタイトルバーとウィンドウ操作ボタンが表示されない問題を修正</li>
           <li>New Catalan, Italian, Portuguese (Portugal), Spanish and Turkish translations</li>
+          <li xml:lang="ja">カタルーニャ語、イタリア語、ポルトガル語 (ポルトガル)、スペイン語、トルコ語の翻訳を追加</li>
         </ul>
       </description>
     </release>
     <release version="2.0.0" date="2026-11-12" type="development">
       <description>
         <p>Rewritten as a QML application with AUR support and a PKGBUILD check.</p>
+        <p xml:lang="ja">QML アプリケーションとして全面刷新し、AUR サポートと PKGBUILD チェック機能を追加</p>
       </description>
     </release>
   </releases>
