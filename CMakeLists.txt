@@ -115,7 +115,7 @@ target_link_libraries(pi-appimage PUBLIC Qt6::Core PRIVATE project_options proje
 ## GUI
 ##
 qt_add_executable(${PROJECT_NAME}
-    src/main.cpp src/files.hpp src/process.hpp src/qt_utils.hpp src/memory.hpp
+    src/main.cpp src/startup.hpp src/files.hpp src/process.hpp src/qt_utils.hpp src/memory.hpp
     src/alpmdb.hpp src/alpmdb.cpp
     src/catalog.hpp src/catalog.cpp
     src/packagelist.hpp src/packagelist.cpp
@@ -297,6 +297,11 @@ if(BUILD_TESTING)
     qt_add_executable(test-appimage tests/test_appimage.cpp)
     target_link_libraries(test-appimage PRIVATE pi-appimage project_options Qt6::Test)
     add_test(NAME appimage COMMAND test-appimage)
+
+    qt_add_executable(test-startup tests/test_startup.cpp src/startup.hpp)
+    target_include_directories(test-startup PRIVATE src)
+    target_link_libraries(test-startup PRIVATE project_options project_warnings Qt6::Test)
+    add_test(NAME startup COMMAND test-startup)
 
     qt_add_executable(test-icontheme tests/test_icontheme.cpp src/icontheme.hpp src/icontheme.cpp)
     target_include_directories(test-icontheme PRIVATE src)

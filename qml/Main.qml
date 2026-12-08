@@ -156,7 +156,12 @@ ApplicationWindow {
         }
     }
 
-    Component.onCompleted: if (Backend.hasStartupFile) show("appimage")
+    Component.onCompleted: {
+        if (Backend.hasStartupFile)
+            show("appimage");
+        else if (Backend.startupSection.length > 0)
+            show(Backend.startupSection);
+    }
 
     width: 1220
     height: 800
