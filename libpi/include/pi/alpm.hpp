@@ -5,14 +5,14 @@
 #include "pi/pacman_conf.hpp"
 #include "pi/string_utils.hpp"
 
-#include <cstdint>  // for int32_t, int64_t
+#include <cstdint>  // for int32_t, int64_t, uint8_t
 
 #include <functional>   // for function_ref, identity
 #include <memory>       // for unique_ptr
 #include <span>         // for span
 #include <string>       // for string
 #include <string_view>  // for string_view
-#include <utility>      // for move
+#include <utility>      // for move, pair
 #include <vector>       // for vector
 
 #include <alpm.h>
@@ -58,6 +58,15 @@ struct TextList {
     }
 };
 
+/// One optional dependency (`optdepends`) of a package, borrowed while Handle is open.
+struct OptionalDepView {
+    std::string_view name;
+    std::string_view package_name;
+    std::string_view description;
+    bool installed{};
+    bool available{};
+};
+
 struct PackageView {
     std::string_view name;
     /// In the sync databases, or the installed one for foreign packages.
@@ -80,6 +89,77 @@ struct PackageView {
     bool ignored{};
     /// Recorded source of the installed version. Empty when unknown or uninstalled.
     std::string_view installed_repo{};
+    /// Installed packages this uninstalled package conflicts with.
+    std::vector<std::string_view> conflicts_installed{};
+    /// True when every conflict in conflicts_installed is a drop-in variant swap.
+    bool replaces_installed{};
+    std::vector<OptionalDepView> opt_depends{};
+};
+
+enum class PlanOp : std::uint8_t {
+    Install,
+    Remove,
+    Upgrade,
+};
+
+struct OptionalCandidate {
+    std::string name{};
+    std::string description{};
+    bool companion{};
+
+    bool operator==(const OptionalCandidate&) const = default;
+};
+
+struct ConflictPair {
+    std::string incoming{};
+    std::string removing{};
+    std::string removing_version{};
+    bool drop_in{};
+
+    bool operator==(const ConflictPair&) const = default;
+};
+
+struct PlanItem {
+    std::string name{};
+    std::string version{};
+    /// Non-empty when upgrading an already-installed package.
+    std::string installed_version{};
+    bool requested{};
+    bool removing{};
+    bool conflict{};
+};
+
+enum class PlanErrorKind : std::uint8_t {
+    None,
+    NotFound,
+    NotInstalled,
+    RemoveBlocked,
+    ConflictBlocked,
+    MissingDeps,
+    ConflictingTargets,
+    AlpmError,
+};
+
+struct PlanError {
+    PlanErrorKind kind{PlanErrorKind::None};
+    std::string target{};
+    std::string causing_incoming{};
+    std::string causing_removing{};
+    std::vector<std::string> dependents{};
+    /// (target, depstring) for MissingDeps, or (pkg1, pkg2) for ConflictingTargets.
+    std::vector<std::pair<std::string, std::string>> pairs{};
+    std::string detail{};
+
+    [[nodiscard]] explicit operator bool() const noexcept { return kind != PlanErrorKind::None; }
+};
+
+struct PlanResult {
+    std::vector<PlanItem> items{};
+    std::vector<ConflictPair> conflicts{};
+    std::vector<std::string> replaced{};
+    std::vector<std::string> added_optionals{};
+    std::int64_t download_size{};
+    PlanError error{};
 };
 
 /// A read-only libalpm handle.
@@ -97,6 +177,17 @@ class Handle final {
 
     /// Dependencies unresolved by installed packages, configured repositories or AssumeInstalled.
     [[nodiscard]] auto unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string>;
+
+    /// Unsatisfied optional add-ons (`companions` first, then `optdepends` of `targets`),
+    /// checked with `alpm_find_satisfier` against `localdb` (minus conflict removals) and
+    /// the base planned install set of `targets`.
+    [[nodiscard]] auto discover_optionals(std::span<const std::string> targets,
+        std::span<const std::string> companions = {}) const -> std::vector<OptionalCandidate>;
+
+    /// Lock-free dry-run transaction preparation to preview changes, conflicts, replacements,
+    /// and download sizes.
+    [[nodiscard]] auto plan(PlanOp op, std::span<const std::string> targets,
+        std::span<const std::string> optional_targets = {}) const -> PlanResult;
 
  private:
     using Raw = std::unique_ptr<alpm_handle_t, decltype(&alpm_release)>;
