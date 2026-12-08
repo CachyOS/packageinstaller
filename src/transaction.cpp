@@ -9,6 +9,7 @@
 #include <QGuiApplication>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QTimer>
 #include <QWindow>
 
 #include <csignal>
@@ -74,21 +75,44 @@ bool Transaction::isFlatpak() const {
     return std::ranges::contains(FLATPAK_KINDS, m_kind);
 }
 
-QString Transaction::title() const {
-    const auto target = m_targets.value(0);
-    switch (m_kind) {
+QString Transaction::titleFor(Kind kind, const QStringList& targets) {
+    const auto target = targets.value(0);
+    const auto count  = static_cast<int>(targets.size());
+    switch (kind) {
     case Install:
+        if (count > 2) {
+            return tr("Install %n package(s)", "", count);
+        }
+        return tr("Install %1").arg(count == 2 ? targets.join(u", "_s) : target);
     case FlatpakInstall: return tr("Install %1").arg(target);
     case Remove:
+        if (count > 2) {
+            return tr("Remove %n package(s)", "", count);
+        }
+        return tr("Remove %1").arg(count == 2 ? targets.join(u", "_s) : target);
     case FlatpakRemove: return tr("Remove %1").arg(target);
     case Upgrade: return tr("Update the system");
     case FlatpakUpdate: return tr("Update Flatpak apps");
     case FlatpakSetup: return tr("Add Flathub");
     case RateMirrors: return tr("Rank the mirrors");
     default:
-        return m_targets.size() > 1 ? tr("Build %n package(s) from the AUR", "", static_cast<int>(m_targets.size()))
-                                    : tr("Build %1 from the AUR").arg(target);
+        return count > 1 ? tr("Build %n package(s) from the AUR", "", count)
+                         : tr("Build %1 from the AUR").arg(target);
     }
+}
+
+QString Transaction::title() const {
+    return titleFor(m_kind, m_displayTargets.isEmpty() ? m_targets : m_displayTargets);
+}
+
+QList<QueuedEntry> Transaction::queue() const {
+    QList<QueuedEntry> entries;
+    entries.reserve(m_queue.size());
+    for (const auto& op : m_queue) {
+        const auto& names = op.displayTargets.isEmpty() ? op.targets : op.displayTargets;
+        entries << QueuedEntry{titleFor(op.kind, names), static_cast<int>(op.kind)};
+    }
+    return entries;
 }
 
 QString Transaction::summary() const {
@@ -181,20 +205,26 @@ void Transaction::appendLog(const QString& text) {
 
 void Transaction::prepare(Kind kind, const QStringList& targets) {
     // AUR packages are only built from reviewed checkouts, see prepareAur()
-    if (m_state != Idle || !std::ranges::contains(HELPER_KINDS, kind)) {
+    if (!std::ranges::contains(HELPER_KINDS, kind)) {
         return;
     }
-    m_program = u"pkexec"_s;
-    m_args    = {helperPath(), helperVerb(kind)};
+    QStringList args{helperPath(), helperVerb(kind)};
     if (plannable(kind)) {
-        m_args << targets;
+        args << targets;
     }
-    m_workingDirectory = u"/"_s;
-    begin(kind, targets);
+    enqueueOrStart(QueuedOp{
+        .kind             = kind,
+        .targets          = targets,
+        .displayTargets   = targets.isEmpty() ? QStringList{} : QStringList{targets.first()},
+        .program          = u"pkexec"_s,
+        .args             = std::move(args),
+        .cleanupArgs      = {},
+        .workingDirectory = u"/"_s,
+    });
 }
 
 void Transaction::prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory) {
-    if (m_state != Idle || names.isEmpty() || directories.isEmpty()) {
+    if (names.isEmpty() || directories.isEmpty()) {
         return;
     }
     // paru builds the checkouts that were reviewed in our own UI and nothing else: with
@@ -202,23 +232,96 @@ void Transaction::prepareAur(const QStringList& names, const QStringList& direct
     // come from the AUR, instead of downloading and building a recipe nobody looked at.
     // Its install steps go through our helper, under one polkit action that remembers
     // the authentication, so the password is asked for once and not once per step.
-    m_program = u"paru"_s;
-    m_args    = QStringList{u"-B"_s, u"-i"_s, u"--noconfirm"_s, u"--nosudoloop"_s, u"--sudo"_s, u"pkexec"_s,
-                   u"--sudoflags"_s, helperPath(), u"--mode=pkgbuilds"_s,
-                   u"--aururl"_s, u"http://127.0.0.1:1"_s, u"--aurrpcurl"_s, u"http://127.0.0.1:1/rpc"_s}
+    auto args = QStringList{u"-B"_s, u"-i"_s, u"--noconfirm"_s, u"--nosudoloop"_s, u"--sudo"_s, u"pkexec"_s,
+                    u"--sudoflags"_s, helperPath(), u"--mode=pkgbuilds"_s,
+                    u"--aururl"_s, u"http://127.0.0.1:1"_s, u"--aurrpcurl"_s, u"http://127.0.0.1:1/rpc"_s}
         + directories;
-    m_workingDirectory = workingDirectory;
-    begin(AurInstall, names);
+    enqueueOrStart(QueuedOp{
+        .kind             = AurInstall,
+        .targets          = names,
+        .displayTargets   = names,
+        .program          = u"paru"_s,
+        .args             = std::move(args),
+        .cleanupArgs      = {},
+        .workingDirectory = workingDirectory,
+    });
 }
 
 void Transaction::prepareFlatpak(Kind kind, const QStringList& names, const QStringList& arguments, const QStringList& cleanup) {
-    if (m_state != Idle || !std::ranges::contains(FLATPAK_KINDS, kind) || arguments.isEmpty()) {
+    if (!std::ranges::contains(FLATPAK_KINDS, kind) || arguments.isEmpty()) {
         return;
     }
-    m_program          = u"flatpak"_s;
-    m_args             = arguments;
-    m_workingDirectory = u"/"_s;
-    begin(kind, names);
+    enqueueOrStart(QueuedOp{
+        .kind             = kind,
+        .targets          = names,
+        .displayTargets   = names,
+        .program          = u"flatpak"_s,
+        .args             = arguments,
+        .cleanupArgs      = cleanup,
+        .workingDirectory = u"/"_s,
+    });
+}
+
+void Transaction::enqueueOrStart(QueuedOp op) {
+    if (m_state == Idle || (m_state == Finished && m_success && m_queue.isEmpty())) {
+        m_displayTargets   = std::move(op.displayTargets);
+        m_program          = std::move(op.program);
+        m_args             = std::move(op.args);
+        m_workingDirectory = std::move(op.workingDirectory);
+        const auto cleanup = std::move(op.cleanupArgs);
+        begin(op.kind, op.targets);
+        m_cleanupArgs = cleanup;
+        return;
+    }
+    const auto opTitle = titleFor(op.kind, op.displayTargets.isEmpty() ? op.targets : op.displayTargets);
+    const auto covers  = [](const QStringList& existing, const QStringList& incoming) {
+        return incoming.isEmpty() ? existing.isEmpty()
+                                   : std::ranges::all_of(incoming, [&](const QString& t) { return existing.contains(t); });
+    };
+    if (m_state != Finished && m_kind == op.kind && covers(m_targets, op.targets)) {
+        emit alreadyQueued(opTitle, true);
+        return;
+    }
+    if (std::ranges::any_of(m_queue, [&](const QueuedOp& existing) { return existing.kind == op.kind && covers(existing.targets, op.targets); })) {
+        emit alreadyQueued(opTitle, false);
+        return;
+    }
+    // Merge consecutive queued repo installs or removals into a single pacman transaction
+    // so they share one confirmation and one polkit authentication.
+    if (!m_queue.isEmpty() && plannable(op.kind) && m_queue.last().kind == op.kind) {
+        auto& batch = m_queue.last();
+        for (const auto& target : op.targets) {
+            if (!batch.targets.contains(target)) {
+                batch.targets << target;
+                batch.args << target;
+            }
+        }
+        for (const auto& name : op.displayTargets) {
+            if (!batch.displayTargets.contains(name)) {
+                batch.displayTargets << name;
+            }
+        }
+        emit queueChanged();
+        emit queued(opTitle);
+        return;
+    }
+    m_queue << std::move(op);
+    emit queueChanged();
+    emit queued(opTitle);
+}
+
+void Transaction::startNextQueued() {
+    if (m_queue.isEmpty()) {
+        return;
+    }
+    auto op = m_queue.takeFirst();
+    emit queueChanged();
+    m_displayTargets   = std::move(op.displayTargets);
+    m_program          = std::move(op.program);
+    m_args             = std::move(op.args);
+    m_workingDirectory = std::move(op.workingDirectory);
+    const auto cleanup = std::move(op.cleanupArgs);
+    begin(op.kind, op.targets);
     m_cleanupArgs = cleanup;
 }
 
@@ -393,7 +496,16 @@ void Transaction::finish(bool success) {
     emit finished(success);
     // the window may have been closed while the transaction kept the application alive
     if (QGuiApplication::quitOnLastWindowClosed() && std::ranges::none_of(QGuiApplication::topLevelWindows(), &QWindow::isVisible)) {
+        clearQueue();
         QCoreApplication::quit();
+        return;
+    }
+    if (success && !m_queue.isEmpty()) {
+        QTimer::singleShot(0, this, [this] {
+            if (m_state == Finished && m_success && !m_queue.isEmpty()) {
+                startNextQueued();
+            }
+        });
     }
 }
 
@@ -406,9 +518,19 @@ void Transaction::cancel() {
     case Planning:
         interrupt();
         m_process = nullptr;  // its finish is ignored, it cleans up after itself
-        setState(Idle);
+        if (!m_queue.isEmpty()) {
+            startNextQueued();
+        } else {
+            setState(Idle);
+        }
         break;
-    case Confirm: setState(Idle); break;
+    case Confirm:
+        if (!m_queue.isEmpty()) {
+            startNextQueued();
+        } else {
+            setState(Idle);
+        }
+        break;
     case Running:
         // Never interrupt pacman itself; only work done as the user can be stopped.
         if (cancellable()) {
@@ -421,6 +543,24 @@ void Transaction::cancel() {
 
 void Transaction::dismiss() {
     if (m_state == Finished) {
-        setState(Idle);
+        if (!m_queue.isEmpty()) {
+            startNextQueued();
+        } else {
+            setState(Idle);
+        }
+    }
+}
+
+void Transaction::removeQueued(int index) {
+    if (index >= 0 && index < m_queue.size()) {
+        m_queue.removeAt(index);
+        emit queueChanged();
+    }
+}
+
+void Transaction::clearQueue() {
+    if (!m_queue.isEmpty()) {
+        m_queue.clear();
+        emit queueChanged();
     }
 }

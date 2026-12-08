@@ -110,6 +110,22 @@
 <context>
     <name>Transaction</name>
     <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="84"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Install %n package</numerusform>
+            <numerusform>Install %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="90"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Remove %n package</numerusform>
+            <numerusform>Remove %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location filename="../src/transaction.cpp" line="89"/>
         <source>Build %n package(s) from the AUR</source>
         <translation>
