@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="ja">
+<TS version="2.1" language="ja_JP" sourcelanguage="en">
 <context>
     <name>AppCard</name>
     <message>
@@ -499,88 +499,88 @@
 <context>
     <name>AurClient</name>
     <message>
-        <location filename="../src/aurclient.cpp" line="65"/>
+        <location filename="../src/aurclient.cpp" line="73"/>
         <source>The changes since the installed version could not be read from the history of this package. Read the full files below.</source>
         <translation>インストール済みのバージョン以降の変更点は、このパッケージの履歴からは読み取れませんでした。以下のファイル全体を確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="329"/>
+        <location filename="../src/aurclient.cpp" line="346"/>
         <source>Could not reach the AUR: %1</source>
         <translation>AUR に接続できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="466"/>
+        <location filename="../src/aurclient.cpp" line="483"/>
         <source>The recipe of this package has not changed since version %1.</source>
         <translation>このパッケージのレシピは、バージョン %1 から変更されていません。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="528"/>
+        <location filename="../src/aurclient.cpp" line="545"/>
         <source>The installed version %1 is not in the history of this package, so the changes since cannot be shown. This is usual for packages that build the newest source code, whose names end in “-git”. Read the full files below.</source>
         <translation>インストールされているバージョン %1 は、このパッケージの履歴に含まれていないため、それ以降の変更内容を表示できません。これは、名前の末尾が「-git」となっているような、最新のソースコードからビルドされるパッケージでは普通のことです。以下のファイル全文を参照してください。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="545"/>
+        <location filename="../src/aurclient.cpp" line="562"/>
         <source>The changes since the installed version are too large to show here. Read the full files below.</source>
         <translation>インストール済みのバージョンからの変更点が多すぎるため、ここに表示できません。以下のファイル全体を確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="592"/>
+        <location filename="../src/aurclient.cpp" line="609"/>
         <source>The AUR could not be asked about dependencies, so nothing can be built right now.</source>
         <translation>AUR に依存パッケージを問い合わせることができなかったため、現時点では何もビルドできません。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="640"/>
+        <location filename="../src/aurclient.cpp" line="657"/>
         <source>These packages need more than %1 other AUR packages, which is too many to review here.</source>
         <translation>これらのパッケージは他にも %1 個の AUR パッケージを必要としますが、ここでレビューするには多すぎます。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="672"/>
+        <location filename="../src/aurclient.cpp" line="689"/>
         <source>%1 is not a package in the AUR.</source>
         <translation>%1 は AUR のパッケージではありません。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="673"/>
-        <location filename="../src/aurclient.cpp" line="697"/>
+        <location filename="../src/aurclient.cpp" line="690"/>
+        <location filename="../src/aurclient.cpp" line="714"/>
         <source>%1 needs %2, which is neither in the repositories nor a package in the AUR.</source>
         <translation>%1 は %2 を必要としますが、これはリポジトリにも AUR パッケージにも存在しません。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="690"/>
+        <location filename="../src/aurclient.cpp" line="707"/>
         <source>The dependencies are still being worked out.</source>
         <translation>依存パッケージを確認しているところです。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="694"/>
+        <location filename="../src/aurclient.cpp" line="711"/>
         <source>The dependencies of %1 are not known.</source>
         <translation>%1 の依存パッケージは不明です。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="709"/>
+        <location filename="../src/aurclient.cpp" line="726"/>
         <source>%1 needs the AUR package %2, which was not reviewed and accepted.</source>
         <translation>%1 は AUR パッケージ %2 を必要としますが、これはレビューと承認を得ていません。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="716"/>
+        <location filename="../src/aurclient.cpp" line="733"/>
         <source>%1 has to be reviewed again.</source>
         <translation>%1 は再度レビューする必要があります。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="748"/>
+        <location filename="../src/aurclient.cpp" line="765"/>
         <source>“%1” could not be checked</source>
         <translation>「%1」を確認できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="749"/>
+        <location filename="../src/aurclient.cpp" line="766"/>
         <source>This file is part of the package and may run on your machine, but it could not be loaded for review.</source>
         <translation>このファイルはパッケージの一部であり、あなたのマシンで実行できる場合がありますが、レビューのために読み込むことができませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="759"/>
+        <location filename="../src/aurclient.cpp" line="776"/>
         <source>The name is almost the same as “%1”</source>
         <translation>名前が「%1」とほぼ同じです</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="760"/>
+        <location filename="../src/aurclient.cpp" line="777"/>
         <source>“%1” is a package in the repositories. Make sure that this is not an imitation with a misspelled name.</source>
         <translation>「%1」はリポジトリのパッケージです。名前を似せた偽物でないことを確認してください。</translation>
     </message>
@@ -588,210 +588,235 @@
 <context>
     <name>AurDetailsPage</name>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="158"/>
+        <location filename="../qml/AurDetailsPage.qml" line="161"/>
         <source>Package %1 of %2</source>
         <translation>パッケージ %1/%2</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="165"/>
+        <location filename="../qml/AurDetailsPage.qml" line="168"/>
         <source>AUR page</source>
         <translation>AUR ページ</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="166"/>
+        <location filename="../qml/AurDetailsPage.qml" line="170"/>
         <source>Installed</source>
         <translation>インストール済み</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="167"/>
+        <location filename="../qml/AurDetailsPage.qml" line="171"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n 票</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="168"/>
+        <location filename="../qml/AurDetailsPage.qml" line="172"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → 最新のコミット</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="173"/>
         <source>orphaned</source>
         <translation>孤立</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="169"/>
+        <location filename="../qml/AurDetailsPage.qml" line="174"/>
         <source>revision %1</source>
         <translation>リビジョン %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="173"/>
+        <location filename="../qml/AurDetailsPage.qml" line="178"/>
         <source>Open from the repositories</source>
         <translation>リポジトリから開く</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="181"/>
+        <location filename="../qml/AurDetailsPage.qml" line="186"/>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="189"/>
+        <location filename="../qml/AurDetailsPage.qml" line="194"/>
         <source>%1 needs this package. It is built from the AUR as well, so it is reviewed like the others.</source>
         <translation>%1 はこのパッケージを必要とします。これも AUR からビルドされるため、他のパッケージと同じくレビューします。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="190"/>
+        <location filename="../qml/AurDetailsPage.qml" line="195"/>
         <source>Checking which other AUR packages are needed…</source>
         <translation>他にどの AUR パッケージが必要か確認中…</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="192"/>
+        <location filename="../qml/AurDetailsPage.qml" line="197"/>
         <source>Other AUR packages are needed and are built first: %1. You will review each of them before anything is built.</source>
         <translation>必要な AUR パッケージが先にビルドされます: %1。ビルドを開始する前に、各パッケージをレビューします。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="204"/>
+        <location filename="../qml/AurDetailsPage.qml" line="209"/>
         <source>A package with this name is available in the repositories. Install that one instead.</source>
         <translation>この名前のパッケージはリポジトリに存在します。代わりにそれをインストールしてください。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="210"/>
+        <location filename="../qml/AurDetailsPage.qml" line="215"/>
         <source>Install “paru” to build AUR packages.</source>
         <translation>AUR パッケージをビルドするには、「paru」をインストールしてください。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="211"/>
+        <location filename="../qml/AurDetailsPage.qml" line="216"/>
         <source>This package is flagged as out of date by AUR users.</source>
         <translation>このパッケージは AUR ユーザーによって「古い」とフラグが立てられています。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="215"/>
+        <location filename="../qml/AurDetailsPage.qml" line="220"/>
         <source>Install paru</source>
         <translation>paru をインストール</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="228"/>
+        <location filename="../qml/AurDetailsPage.qml" line="233"/>
         <source>Depends on: %1</source>
         <translation>依存パッケージ: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="234"/>
+        <location filename="../qml/AurDetailsPage.qml" line="239"/>
         <source>Needed to build: %1</source>
         <translation>ビルドに必要なパッケージ: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="245"/>
+        <location filename="../qml/AurDetailsPage.qml" line="250"/>
         <source>Things to check</source>
         <translation>確認事項</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="251"/>
+        <location filename="../qml/AurDetailsPage.qml" line="257"/>
+        <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the changes as well.</source>
+        <translation>以下の項目は自動チェックによって確認されました。これは一般的な手口を検知するのみで、パッケージの安全性を保証するものではありません。そのため、変更内容も読んでください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="258"/>
         <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the script as well.</source>
         <translation>以下の項目は自動チェックによって確認されました。これは一般的な手口を検知するのみで、パッケージの安全性を保証するものではありません。スクリプトも確認してください。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="252"/>
+        <location filename="../qml/AurDetailsPage.qml" line="260"/>
+        <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the changes.</source>
+        <translation>自動チェックでは特に異常は見つかりませんでした。これは一般的な手口を検知するのみで、パッケージの安全性を保証するものではありません。そのため、変更内容を読んでください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="261"/>
         <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the script.</source>
         <translation>自動チェックでは特に異常は見つかりませんでした。これは一般的な手口を検知するのみで、パッケージの安全性を保証するものではありません。スクリプトも確認してください。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="327"/>
+        <location filename="../qml/AurDetailsPage.qml" line="336"/>
         <source>%1, line %2</source>
         <translation>%1, %2 行</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="353"/>
+        <location filename="../qml/AurDetailsPage.qml" line="362"/>
         <source>Downloads its sources from: %1</source>
         <translation>ソースのダウンロード元: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="365"/>
+        <location filename="../qml/AurDetailsPage.qml" line="374"/>
         <source>Changes since version %1</source>
         <translation>バージョン %1 以降の変更点</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="366"/>
+        <location filename="../qml/AurDetailsPage.qml" line="375"/>
         <source>What changed in this package since the version you have installed. Only the recipe is compared: the source code it downloads can change without showing up here.</source>
         <translation>現在インストールされているバージョン以降の、このパッケージの変更点を表示します。比較されるのはレシピのみです。ダウンロードされるソースコードの変更点は表示しません。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="381"/>
+        <location filename="../qml/AurDetailsPage.qml" line="399"/>
+        <source>The whole script as it is now, for reference. Only the changes above are new since version %1.</source>
+        <translation>参考までに現在のスクリプト全体を表示します。バージョン %1 以降の新しい部分は、上記の変更点のみです。</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="400"/>
         <source>This script runs on your machine when the package is built. Read it before you continue.</source>
         <translation>このスクリプトはパッケージのビルド時にあなたのマシンで実行されます。続行する前に確認してください。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="395"/>
+        <location filename="../qml/AurDetailsPage.qml" line="414"/>
         <source>The PKGBUILD could not be loaded, so this package cannot be installed from here.</source>
         <translation>PKGBUILD を読み込めなかったため、このパッケージをここからインストールできません。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="411"/>
+        <location filename="../qml/AurDetailsPage.qml" line="430"/>
         <source>This script runs as administrator when the package is installed, updated or removed.</source>
         <translation>このスクリプトはパッケージのインストールやアップデートや削除を行うときに、管理者として実行されます。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="412"/>
+        <location filename="../qml/AurDetailsPage.qml" line="431"/>
         <source>This file is installed with the package and can start programs.</source>
         <translation>このファイルはパッケージとともにインストールされ、プログラムを起動することができます。</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="422"/>
+        <location filename="../qml/AurDetailsPage.qml" line="448"/>
+        <source>I have read the changes and trust them</source>
+        <translation>変更内容を読んだ上で、それらを信頼します</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="449"/>
         <source>I have read the PKGBUILD and the files above, and trust them</source>
         <translation>PKGBUILD と上記のファイルを読んだ上で、それらを信頼します</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="423"/>
+        <location filename="../qml/AurDetailsPage.qml" line="450"/>
         <source>I have read the PKGBUILD and trust it</source>
         <translation>PKGBUILD を読んだ上で、それを信頼します</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="466"/>
+        <location filename="../qml/AurDetailsPage.qml" line="493"/>
         <source>Next package</source>
         <translation>次のパッケージ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="467"/>
+        <location filename="../qml/AurDetailsPage.qml" line="494"/>
         <source>Build and update %n package(s)</source>
         <translation>
             <numerusform>%n 個のパッケージをビルドしてアップデート</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="468"/>
+        <location filename="../qml/AurDetailsPage.qml" line="495"/>
         <source>Build and install %n package(s)</source>
         <translation>
             <numerusform>%n 個のパッケージをビルドしてインストール</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="469"/>
+        <location filename="../qml/AurDetailsPage.qml" line="496"/>
         <source>Build and update</source>
         <translation>ビルドしてアップデート</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="470"/>
+        <location filename="../qml/AurDetailsPage.qml" line="497"/>
         <source>Rebuild and reinstall</source>
         <translation>再ビルドして再インストール</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="470"/>
+        <location filename="../qml/AurDetailsPage.qml" line="497"/>
         <source>Build and install</source>
         <translation>ビルドしてインストール</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="479"/>
+        <location filename="../qml/AurDetailsPage.qml" line="506"/>
         <source>Skip this package</source>
         <translation>このパッケージをスキップ</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="480"/>
+        <location filename="../qml/AurDetailsPage.qml" line="507"/>
         <source>Skip</source>
         <translation>スキップ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="481"/>
+        <location filename="../qml/AurDetailsPage.qml" line="508"/>
         <source>Skip and update %n package(s)</source>
         <translation>
             <numerusform>%n 個のパッケージをスキップしてアップデート</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="482"/>
+        <location filename="../qml/AurDetailsPage.qml" line="509"/>
         <source>Skip and install %n package(s)</source>
         <translation>
             <numerusform>%n 個のパッケージをスキップしてインストールする</numerusform>
@@ -847,48 +872,58 @@
     </message>
     <message>
         <location filename="../qml/AurPage.qml" line="73"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → 最新のコミット</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="75"/>
         <source>Installed</source>
         <translation>インストール済み</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="74"/>
+        <location filename="../qml/AurPage.qml" line="76"/>
         <source>In the repositories</source>
         <translation>リポジトリ内で</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="75"/>
+        <location filename="../qml/AurPage.qml" line="77"/>
         <source>Out of date</source>
         <translation>古い</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurPage.qml" line="76"/>
+        <location filename="../qml/AurPage.qml" line="78"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n 票</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="80"/>
+        <location filename="../qml/AurPage.qml" line="82"/>
         <source>Version %1 is held back in pacman.conf</source>
         <translation>pacman.conf でバージョン %1 が保留されています</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="81"/>
+        <location filename="../qml/AurPage.qml" line="83"/>
+        <source>Update from %1 to the newest commit of its source</source>
+        <translation>%1 をそのソースの最新コミットに更新する</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="84"/>
         <source>Update from %1 to %2</source>
         <translation>%1 から %2 へアップデート</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="91"/>
+        <location filename="../qml/AurPage.qml" line="94"/>
         <source>Looking up your AUR packages…</source>
         <translation>AUR パッケージを確認しています…</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="94"/>
+        <location filename="../qml/AurPage.qml" line="97"/>
         <source>Type in the search field to find AUR packages.</source>
         <translation>検索欄に入力して、AUR パッケージを検索します。</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="95"/>
+        <location filename="../qml/AurPage.qml" line="98"/>
         <source>No AUR packages match “%1”.</source>
         <translation>「%1」に一致する AUR パッケージはありません。</translation>
     </message>
@@ -1926,7 +1961,7 @@ The operation failed (exit code %1).
 <context>
     <name>alpmdb</name>
     <message>
-        <location filename="../src/alpmdb.cpp" line="34"/>
+        <location filename="../src/alpmdb.cpp" line="68"/>
         <source>Failed to open the pacman database: %1</source>
         <translation>pacman データベースを開くのに失敗しました: %1</translation>
     </message>
@@ -1934,343 +1969,343 @@ The operation failed (exit code %1).
 <context>
     <name>pkgscan</name>
     <message>
-        <location filename="../src/pkgscan.cpp" line="66"/>
+        <location filename="../src/pkgscan.cpp" line="67"/>
         <source>Downloads a script and runs it directly</source>
         <translation>スクリプトをダウンロードして直接実行</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="67"/>
+        <location filename="../src/pkgscan.cpp" line="68"/>
         <source>The downloaded code is executed without being stored or verified, so it can change at any time.</source>
         <translation>ダウンロードされたコードは保存や検証なしに実行されるため、いつでも変更される可能性があります。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="70"/>
+        <location filename="../src/pkgscan.cpp" line="71"/>
         <source>Downloads something outside the source list</source>
         <translation>ソースリストに含まれないものをダウンロード</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="71"/>
+        <location filename="../src/pkgscan.cpp" line="72"/>
         <source>Only files listed in source=() are checked against a checksum. This download is not.</source>
         <translation>source=() に記載されているファイルのみがチェックサムで確認されます。このダウンロードは対象外です。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="74"/>
+        <location filename="../src/pkgscan.cpp" line="75"/>
         <source>Decodes hidden text and runs it</source>
         <translation>隠しテキストをデコードして実行</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="75"/>
+        <location filename="../src/pkgscan.cpp" line="76"/>
         <source>Encoding a command before running it has no purpose other than hiding what it does.</source>
         <translation>実行前にコマンドをエンコードする行為には、内容を隠蔽する以外の目的はありません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="78"/>
+        <location filename="../src/pkgscan.cpp" line="79"/>
         <source>Decodes encoded data</source>
         <translation>エンコードされたデータをデコード</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="79"/>
+        <location filename="../src/pkgscan.cpp" line="80"/>
         <source>Check what the decoded data is and what happens with it.</source>
         <translation>デコードされたデータが何か、それによって何が起きるかを確認します。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="82"/>
+        <location filename="../src/pkgscan.cpp" line="83"/>
         <source>Opens a network connection from the shell</source>
         <translation>シェルからネットワーク接続を開く</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="83"/>
+        <location filename="../src/pkgscan.cpp" line="84"/>
         <source>This is how remote-control backdoors are started. A build or install script has no reason to do this.</source>
         <translation>これはリモートコントロールのバックドアを開始する手法です。ビルドやインストールのスクリプトがこれを行う理由はありません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="87"/>
+        <location filename="../src/pkgscan.cpp" line="88"/>
         <source>Accesses keys, passwords or browser data</source>
         <translation>キー、パスワード、ブラウザデータにアクセスします</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="88"/>
+        <location filename="../src/pkgscan.cpp" line="89"/>
         <source>These files hold your logins. Building or installing a package never needs them.</source>
         <translation>これらのファイルにはログイン情報が入っています。パッケージのビルドやインストールに、これらが必要になることはありません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="91"/>
+        <location filename="../src/pkgscan.cpp" line="92"/>
         <source>Changes who may become administrator</source>
         <translation>管理者になれる人を変更します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="92"/>
+        <location filename="../src/pkgscan.cpp" line="93"/>
         <source>Editing sudo, polkit, PAM or the library preload list can give lasting, silent root access.</source>
         <translation>sudo、polkit、PAM、ライブラリのプリロードリストを編集することで、永続的かつ隠密なルートアクセス権を得ることができます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="95"/>
+        <location filename="../src/pkgscan.cpp" line="96"/>
         <source>Deletes a whole directory tree</source>
         <translation>ディレクトリツリー全体を削除します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="96"/>
+        <location filename="../src/pkgscan.cpp" line="97"/>
         <source>This removes the root or home directory.</source>
         <translation>これはルートディレクトリまたはホームディレクトリを削除します。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="99"/>
+        <location filename="../src/pkgscan.cpp" line="100"/>
         <source>Contains text hidden as escape codes</source>
         <translation>エスケープコードとして隠されたテキストがあります</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="100"/>
+        <location filename="../src/pkgscan.cpp" line="101"/>
         <source>Readable scripts do not need to spell out text byte by byte.</source>
         <translation>読みやすいスクリプトでは、テキストをバイトごとに記述する必要はありません</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="103"/>
+        <location filename="../src/pkgscan.cpp" line="104"/>
         <source>Runs text that is put together at run time</source>
         <translation>実行時にまとめられたテキストを実行します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="104"/>
+        <location filename="../src/pkgscan.cpp" line="105"/>
         <source>With eval the command that really runs is not visible in the script. Check where its input comes from.</source>
         <translation>eval を使うと、実際に実行されるコマンドがスクリプト内では見えません。その入力がどこから来るかを確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="107"/>
+        <location filename="../src/pkgscan.cpp" line="108"/>
         <source>Asks for administrator rights while building</source>
         <translation>ビルド時に管理者権限を要求します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="108"/>
+        <location filename="../src/pkgscan.cpp" line="109"/>
         <source>A build runs as your user and must not need root.</source>
         <translation>ビルドはユーザーとして実行するもので、root を必要としてはいけません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="111"/>
+        <location filename="../src/pkgscan.cpp" line="112"/>
         <source>Touches a home directory</source>
         <translation>ホームディレクトリにアクセスします</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="112"/>
+        <location filename="../src/pkgscan.cpp" line="113"/>
         <source>Packages install into system directories. Check what is read from or written to the home directory.</source>
         <translation>パッケージはシステムディレクトリにインストールされます。ホームディレクトリに対してどのような読み書きが行われるかを確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="115"/>
+        <location filename="../src/pkgscan.cpp" line="116"/>
         <source>Sets something up to run automatically</source>
         <translation>自動的に実行するよう何かを設定します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="116"/>
+        <location filename="../src/pkgscan.cpp" line="117"/>
         <source>Cron jobs, autostart entries and shell start-up files keep running after the installation.</source>
         <translation>Cron ジョブ、自動起動の項目、シェルの起動ファイルは、インストール後も実行され続けます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="119"/>
+        <location filename="../src/pkgscan.cpp" line="120"/>
         <source>Enables or starts a service</source>
         <translation>サービスを有効化または開始します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="120"/>
+        <location filename="../src/pkgscan.cpp" line="121"/>
         <source>Packages should leave it to you to enable their services.</source>
         <translation>パッケージはサービスを有効にするかをあなたに委ねるべきです。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="123"/>
+        <location filename="../src/pkgscan.cpp" line="124"/>
         <source>Gives a program elevated rights</source>
         <translation>昇格された権限をプログラムに付与します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="124"/>
+        <location filename="../src/pkgscan.cpp" line="125"/>
         <source>A setuid bit or capability lets the program act with more rights than the user who starts it.</source>
         <translation>setuid ビットやケーパビリティは、起動したユーザーよりも大きな権限でプログラムを動作させます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="127"/>
+        <location filename="../src/pkgscan.cpp" line="128"/>
         <source>Turns off the check of the server&apos;s identity</source>
         <translation>サーバーの身元確認を無効にします</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="128"/>
+        <location filename="../src/pkgscan.cpp" line="129"/>
         <source>Without certificate checks anybody on the network can replace the download.</source>
         <translation>証明書を確認しないと、ネットワークの誰もがダウンロード対象を差し替えられます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="131"/>
+        <location filename="../src/pkgscan.cpp" line="132"/>
         <source>Changes the system while building</source>
         <translation>ビルド中にシステムを変更します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="132"/>
+        <location filename="../src/pkgscan.cpp" line="133"/>
         <source>A build only creates files inside its own directory.</source>
         <translation>ビルドは自身のディレクトリ内でのみファイルを作成するものです。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="135"/>
+        <location filename="../src/pkgscan.cpp" line="136"/>
         <source>Runs an inline script in another language</source>
         <translation>別の言語のインラインスクリプトを実行します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="136"/>
+        <location filename="../src/pkgscan.cpp" line="137"/>
         <source>Read the embedded code as carefully as the rest.</source>
         <translation>埋め込まれたコードも他の部分と同様に注意深く確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="233"/>
+        <location filename="../src/pkgscan.cpp" line="234"/>
         <source>Contains a long block of encoded data</source>
         <translation>エンコード済みデータの長いブロックが含まれています</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="234"/>
+        <location filename="../src/pkgscan.cpp" line="235"/>
         <source>Encoded blocks can hide a program or script. Check what it is decoded into.</source>
         <translation>エンコード済みブロックには、プログラムやスクリプトが隠されている可能性があります。デコードすると何になるのかを確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="442"/>
+        <location filename="../src/pkgscan.cpp" line="443"/>
         <source>The PKGBUILD downloads something .SRCINFO does not list</source>
         <translation>PKGBUILD が .SRCINFO に記載されていない何かをダウンロードします</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="443"/>
+        <location filename="../src/pkgscan.cpp" line="444"/>
         <source>The AUR shows the sources from .SRCINFO, but makepkg downloads what the PKGBUILD says.</source>
         <translation>AUR は .SRCINFO のソース情報を表示しますが、makepkg は PKGBUILD で指定されたものをダウンロードします。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="594"/>
+        <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Download address is put together from variables</source>
         <translation>ダウンロードアドレスが変数から構成されています</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="594"/>
+        <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Work out where this source really comes from.</source>
         <translation>このソースが本当はどこから来るのかを確認してください。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="600"/>
+        <location filename="../src/pkgscan.cpp" line="601"/>
         <source>Downloads from a bare IP address</source>
         <translation>IP アドレスのみによるダウンロードです</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="601"/>
+        <location filename="../src/pkgscan.cpp" line="602"/>
         <source>Real projects publish their files under a name. %1 cannot be traced to anybody.</source>
         <translation>現実のプロジェクトでは何らかの名前でファイルが公開されます。%1 は誰にも追跡できません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="603"/>
+        <location filename="../src/pkgscan.cpp" line="604"/>
         <source>Downloads from a file-sharing, paste or link-shortening service</source>
         <translation>ファイル共有、ペースト、リンク短縮サービスからのダウンロードです</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="604"/>
+        <location filename="../src/pkgscan.cpp" line="605"/>
         <source>Anybody can upload to %1 anonymously and replace the file later.</source>
         <translation>誰でも匿名で %1 にファイルをアップロードし、後からそのファイルを置き換えることができます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="610"/>
+        <location filename="../src/pkgscan.cpp" line="611"/>
         <source>Builds whatever is in the repository at that moment</source>
         <translation>この時点のリポジトリにあるものを何でもビルドします</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="611"/>
+        <location filename="../src/pkgscan.cpp" line="612"/>
         <source>The source is not pinned to a commit or tag, so the code can differ from what the maintainer tested.</source>
         <translation>ソースが特定のコミットやタグに固定されていないため、コードがメンテナのテストしたものと異なる可能性があります。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="625"/>
+        <location filename="../src/pkgscan.cpp" line="626"/>
         <source>Download is not verified</source>
         <translation>ダウンロードが検証されていません</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="626"/>
+        <location filename="../src/pkgscan.cpp" line="627"/>
         <source>This file has no checksum and is fetched without encryption, so anybody on the network can replace it.</source>
         <translation>このファイルにはチェックサムがなく、暗号化もされずに取得されるため、ネットワークの誰でもファイルを差し替えることができます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="627"/>
+        <location filename="../src/pkgscan.cpp" line="628"/>
         <source>This file has no checksum (SKIP), so whatever the server sends is accepted.</source>
         <translation>このファイルにはチェックサムがないため（SKIP）、サーバーが送るものを何でも受け入れます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="629"/>
+        <location filename="../src/pkgscan.cpp" line="630"/>
         <source>Download is only verified with an outdated checksum</source>
         <translation>ダウンロードが古いチェックサムでのみ検証されています</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="630"/>
+        <location filename="../src/pkgscan.cpp" line="631"/>
         <source>MD5 and SHA-1 can be forged. Current packages use SHA-256 or BLAKE2.</source>
         <translation>MD5 や SHA-1 は偽造可能です。現在のパッケージは SHA-256 や BLAKE2 を使用しています。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="800"/>
+        <location filename="../src/pkgscan.cpp" line="801"/>
         <source>Runs a command as soon as the PKGBUILD is read</source>
         <translation>PKGBUILD が読み込まれるとすぐにコマンドを実行します</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="801"/>
+        <location filename="../src/pkgscan.cpp" line="802"/>
         <source>Code outside of the build functions already runs when package information is generated, before anything is built.</source>
         <translation>ビルド関数外のコードは、ビルドが始まる前の、パッケージ情報が生成される段階ですでに実行されます。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="812"/>
+        <location filename="../src/pkgscan.cpp" line="813"/>
         <source>Writes outside the package directory</source>
         <translation>パッケージディレクトリの外部に書き込みます</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="813"/>
+        <location filename="../src/pkgscan.cpp" line="814"/>
         <source>A build may only create files below $pkgdir and $srcdir. This line changes the running system directly.</source>
         <translation>ビルドは $pkgdir や $srcdir 以下のファイルのみを作成できます。この行は実行中のシステムを直接変更します。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="842"/>
+        <location filename="../src/pkgscan.cpp" line="843"/>
         <source>Nobody maintains this package</source>
         <translation>このパッケージは誰も保守していません</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="843"/>
+        <location filename="../src/pkgscan.cpp" line="844"/>
         <source>Orphaned packages can be adopted by anyone, and nobody is watching for problems.</source>
         <translation>孤立したパッケージは誰でも引き受けることができ、問題を監視する人は誰もいません。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="845"/>
+        <location filename="../src/pkgscan.cpp" line="846"/>
         <source>The maintainer has changed</source>
         <translation>メンテナーが変更されています</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="846"/>
+        <location filename="../src/pkgscan.cpp" line="847"/>
         <source>Submitted by %1, now maintained by %2. Taking over an abandoned package is a known way to slip in malware.</source>
         <translation>%1 によって投稿され、現在は %2 が保守しています。放置されたパッケージを引き継ぐことは、マルウェアを紛れ込ませるための常套手段です。</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="849"/>
+        <location filename="../src/pkgscan.cpp" line="850"/>
         <source>This package is very new</source>
         <translation>このパッケージはとても新しいです</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="850"/>
+        <location filename="../src/pkgscan.cpp" line="851"/>
         <source>It was first submitted %n day(s) ago, so few people have looked at it.</source>
         <translation>
             <numerusform>最初に投稿されたのが %n 日前なので、これを見た人はほとんどいません。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="854"/>
+        <location filename="../src/pkgscan.cpp" line="855"/>
         <source>The last change is %n hour(s) old. Malicious updates are usually found and removed within days.</source>
         <translation>
             <numerusform>最後の変更から %n 時間経過しています。悪意のあるアップデートは、通常だと数日以内に発見され、削除されます。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="859"/>
+        <location filename="../src/pkgscan.cpp" line="860"/>
         <source>It has %n vote(s). Problems in rarely used packages stay unnoticed for longer.</source>
         <translation>
             <numerusform>投票数が %n 票です。あまり使われていないパッケージの問題は、長い間気づかれにくい。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="853"/>
+        <location filename="../src/pkgscan.cpp" line="854"/>
         <source>This package changed very recently</source>
         <translation>このパッケージはごく最近変更されました</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="858"/>
+        <location filename="../src/pkgscan.cpp" line="859"/>
         <source>Hardly anybody uses this package</source>
         <translation>このパッケージを使っている人はほとんどいません</translation>
     </message>
