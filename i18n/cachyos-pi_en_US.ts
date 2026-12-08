@@ -38,6 +38,16 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <location filename="../qml/SettingsPage.qml" line="60"/>
+        <source>Language</source>
+        <translation>Language</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="69"/>
+        <source>Follow the system</source>
+        <translation>Follow the system</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsPage.qml" line="61"/>
         <source>Colours</source>
         <translation>Colors</translation>
