@@ -30,7 +30,7 @@ Dialog {
                 root.optionalsInitialized = false
             } else if (root.phase === Transaction.Confirm) {
                 root.showLog = false
-                middleScroll.contentY = 0
+                confirmScroll.contentY = 0
                 if (!root.optionalsInitialized) {
                     root.optionalsExpanded = root.tx.hasPrecheckedOptionals
                     root.optionalsInitialized = true
@@ -64,428 +64,425 @@ Dialog {
             elide: Text.ElideRight
         }
 
+        Row {
+            id: planning
+            visible: root.phase === Transaction.Planning
+            spacing: 12
+
+            BusyIndicator {
+                width: 28
+                height: 28
+                running: planning.visible
+            }
+
+            Muted {
+                anchors.verticalCenter: planning.verticalCenter
+                text: qsTr("Working out what will change…")
+                font.pixelSize: Look.fontBody
+            }
+        }
+
         Flickable {
-            id: middleScroll
+            id: confirmScroll
 
             readonly property real availableHeight: Math.max(120,
-                root.maxHeight - 2 * root.padding - titleHeading.height - buttonRow.height - 2 * body.spacing)
+                root.maxHeight - 2 * root.padding - titleHeading.height - buttonRow.height - 2 * body.spacing
+                - (progressArea.visible ? progressArea.height + body.spacing : 0))
 
+            visible: root.phase === Transaction.Confirm
             width: body.width
-            height: Math.min(middleContent.height, availableHeight)
-            contentHeight: middleContent.height
+            height: Math.min(confirm.height, availableHeight)
+            contentHeight: confirm.height
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
-                policy: middleScroll.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                policy: confirmScroll.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
             }
 
             Column {
-                id: middleContent
-                width: middleScroll.width
-                spacing: 16
+                id: confirm
+                width: confirmScroll.width
+                spacing: 12
 
-                Row {
-                    id: planning
-                    visible: root.phase === Transaction.Planning
-                    spacing: 12
+                // pacman can be verbose; never let the message push the buttons off the window
+                Flickable {
+                    visible: root.hasPlanError
+                    width: confirm.width
+                    height: Math.min(planError.implicitHeight, 220)
+                    contentHeight: planError.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
 
-                    BusyIndicator {
-                        width: 28
-                        height: 28
-                        running: planning.visible
-                    }
+                    ScrollBar.vertical: ScrollBar {}
 
-                    Muted {
-                        anchors.verticalCenter: planning.verticalCenter
-                        text: qsTr("Working out what will change…")
-                        font.pixelSize: Look.fontBody
+                    PlainText {
+                        id: planError
+                        width: confirm.width - Look.gutter
+                        text: root.tx.planError
+                        color: Look.danger
+                        wrapMode: Text.WordWrap
                     }
                 }
 
+                Notice {
+                    visible: !root.hasPlanError && root.tx.hasConflicts
+                    width: confirm.width
+                    tone: root.tx.destructiveConflict ? Notice.Danger : Notice.Warning
+                    text: root.tx.conflictNotice
+                }
+
+                Muted {
+                    visible: !root.hasPlanError
+                    width: confirm.width
+                    text: root.awaitsNotice ? qsTr("Looking for an update notice…") : root.tx.summary
+                    font.pixelSize: Look.fontBody
+                    wrapMode: Text.WordWrap
+                }
+
                 Column {
-                    id: confirm
-                    visible: root.phase === Transaction.Confirm
-                    width: middleContent.width
+                    visible: root.upgrade && !root.hasPlanError
+                    width: confirm.width
                     spacing: 12
 
-                    // pacman can be verbose; never let the message push the buttons off the window
-                    Flickable {
-                        visible: root.hasPlanError
+                    UpdateNoticeBox {
                         width: confirm.width
-                        height: Math.min(planError.implicitHeight, 220)
-                        contentHeight: planError.implicitHeight
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-
-                        ScrollBar.vertical: ScrollBar {}
-
-                        PlainText {
-                            id: planError
-                            width: confirm.width - Look.gutter
-                            text: root.tx.planError
-                            color: Look.danger
-                            wrapMode: Text.WordWrap
-                        }
+                        maxHeight: 260
                     }
 
                     Notice {
-                        visible: !root.hasPlanError && root.tx.hasConflicts
+                        visible: !root.awaitsNotice && Backend.updateNotice.failed
                         width: confirm.width
-                        tone: root.tx.destructiveConflict ? Notice.Danger : Notice.Warning
-                        text: root.tx.conflictNotice
+                        text: qsTr("The update notices could not be checked. If CachyOS published one, it will only appear in the details of this update.")
                     }
+                }
 
-                    Muted {
-                        visible: !root.hasPlanError
-                        width: confirm.width
-                        text: root.awaitsNotice ? qsTr("Looking for an update notice…") : root.tx.summary
-                        font.pixelSize: Look.fontBody
-                        wrapMode: Text.WordWrap
-                    }
+                ListView {
+                    visible: count > 0
+                    width: confirm.width
+                    height: Math.min(contentHeight, root.optionalsExpanded && root.tx.optionalCount > 0 ? 160 : 240)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root.tx.plan
 
-                    Column {
-                        visible: root.upgrade && !root.hasPlanError
-                        width: confirm.width
-                        spacing: 12
+                    ScrollBar.vertical: ScrollBar {}
 
-                        UpdateNoticeBox {
-                            width: confirm.width
-                            maxHeight: 260
+                    delegate: Item {
+                        id: planRow
+
+                        required property planEntry modelData
+
+                        width: ListView.view.width
+                        height: 30
+
+                        PlainText {
+                            anchors.left: planRow.left
+                            anchors.right: planVersion.left
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: planRow.verticalCenter
+                            text: planRow.modelData.name
+                            color: planRow.modelData.removing && planRow.modelData.conflict ? Look.danger : Look.text
+                            font.weight: planRow.modelData.requested ? Font.DemiBold : Font.Normal
+                            elide: Text.ElideRight
                         }
 
-                        Notice {
-                            visible: !root.awaitsNotice && Backend.updateNotice.failed
-                            width: confirm.width
-                            text: qsTr("The update notices could not be checked. If CachyOS published one, it will only appear in the details of this update.")
-                        }
-                    }
-
-                    ListView {
-                        visible: count > 0
-                        width: confirm.width
-                        height: Math.min(contentHeight, root.optionalsExpanded && root.tx.optionalCount > 0 ? 160 : 240)
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-                        model: root.tx.plan
-
-                        ScrollBar.vertical: ScrollBar {}
-
-                        delegate: Item {
-                            id: planRow
-
-                            required property planEntry modelData
-
-                            width: ListView.view.width
-                            height: 30
-
-                            PlainText {
-                                anchors.left: planRow.left
-                                anchors.right: planVersion.left
-                                anchors.rightMargin: 12
-                                anchors.verticalCenter: planRow.verticalCenter
-                                text: planRow.modelData.name
-                                color: planRow.modelData.removing && planRow.modelData.conflict ? Look.danger : Look.text
-                                font.weight: planRow.modelData.requested ? Font.DemiBold : Font.Normal
-                                elide: Text.ElideRight
-                            }
-
-                            Muted {
-                                id: planVersion
-                                anchors.right: planBadge.visible ? planBadge.left : planRow.right
-                                anchors.rightMargin: planBadge.visible ? 10 : 14
-                                anchors.verticalCenter: planRow.verticalCenter
-                                text: planRow.modelData.version
-                            }
-
-                            Pill {
-                                id: planBadge
-                                visible: root.tx.mixedPlan && (planRow.modelData.removing || planRow.modelData.requested)
-                                anchors.right: planRow.right
-                                anchors.rightMargin: 14
-                                anchors.verticalCenter: planRow.verticalCenter
-                                text: planRow.modelData.removing
-                                    ? (planRow.modelData.conflict ? qsTr("Remove") : qsTr("Replaced"))
-                                    : (root.upgrade ? qsTr("Update") : qsTr("Install"))
-                                color: planRow.modelData.removing
-                                    ? (planRow.modelData.conflict ? Look.dangerSoft : Look.surfaceAlt)
-                                    : Look.accentSoft
-                                ink: planRow.modelData.removing
-                                    ? (planRow.modelData.conflict ? Look.danger : Look.textMuted)
-                                    : Look.accent
-                            }
-                        }
-                    }
-
-                    Column {
-                        visible: root.tx.optionalCount > 0
-                        width: confirm.width
-                        spacing: 8
-
-                        AbstractButton {
-                            id: optHeader
-                            width: confirm.width
-                            height: 38
-                            Accessible.role: Accessible.Button
-                            Accessible.name: optHeaderLabel.text
-                            onClicked: root.optionalsExpanded = !root.optionalsExpanded
-
-                            HoverHandler {
-                                cursorShape: Qt.PointingHandCursor
-                            }
-
-                            background: Rectangle {
-                                radius: Look.radiusSmall
-                                color: optHeader.hovered ? Look.surfaceHover : Look.surfaceAlt
-                                border.width: optHeader.visualFocus ? 2 : 1
-                                border.color: optHeader.visualFocus ? Look.accent : Look.border
-                            }
-
-                            Row {
-                                anchors.left: parent.left
-                                anchors.leftMargin: 12
-                                anchors.right: optBusy.left
-                                anchors.rightMargin: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 8
-
-                                Glyph {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    size: 14
-                                    color: Look.textMuted
-                                    path: root.optionalsExpanded ? "M6 9l6 6 6-6" : "M9 6l6 6-6 6"
-                                }
-
-                                PlainText {
-                                    id: optHeaderLabel
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - 22
-                                    text: root.tx.selectedOptionalCount > 0
-                                        ? qsTr("Optional add-ons (%1 of %2 selected)").arg(root.tx.selectedOptionalCount).arg(root.tx.optionalCount)
-                                        : qsTr("Optional add-ons (%1 available)").arg(root.tx.optionalCount)
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            BusyIndicator {
-                                id: optBusy
-                                anchors.right: parent.right
-                                anchors.rightMargin: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 16
-                                height: 16
-                                visible: root.tx.replanning
-                                running: visible
-                            }
+                        Muted {
+                            id: planVersion
+                            anchors.right: planBadge.visible ? planBadge.left : planRow.right
+                            anchors.rightMargin: planBadge.visible ? 10 : 14
+                            anchors.verticalCenter: planRow.verticalCenter
+                            text: planRow.modelData.version
                         }
 
-                        Card {
-                            visible: root.optionalsExpanded
-                            width: confirm.width
-                            height: Math.min(optionalsList.contentHeight + 8, 184)
-                            radius: Look.radiusSmall
-
-                            ListView {
-                                id: optionalsList
-                                anchors.fill: parent
-                                anchors.margins: 4
-                                clip: true
-                                boundsBehavior: Flickable.StopAtBounds
-                                model: root.tx.optionals
-
-                                ScrollBar.vertical: ScrollBar {}
-
-                                delegate: AbstractButton {
-                                    id: optRow
-
-                                    required property optionalCandidate modelData
-                                    readonly property bool selected: root.tx.selectedOptionals.includes(modelData.name)
-
-                                    width: ListView.view.width
-                                    height: modelData.description.length > 0 ? 48 : 34
-                                    Accessible.role: Accessible.CheckBox
-                                    Accessible.name: modelData.name
-                                    Accessible.checkable: true
-                                    Accessible.checked: optRow.selected
-                                    onClicked: root.tx.toggleOptional(modelData.name)
-
-                                    HoverHandler {
-                                        cursorShape: Qt.PointingHandCursor
-                                    }
-
-                                    background: Rectangle {
-                                        radius: Look.radiusSmall - 2
-                                        color: optRow.hovered ? Look.surfaceHover : "transparent"
-                                        border.width: optRow.visualFocus ? 1 : 0
-                                        border.color: Look.accent
-                                    }
-
-                                    Rectangle {
-                                        id: optBox
-                                        x: 10
-                                        y: optRow.modelData.description.length > 0 ? 10 : (optRow.height - height) / 2
-                                        width: 18
-                                        height: 18
-                                        radius: 4
-                                        color: optRow.selected ? Look.accent : Look.surface
-                                        border.width: optRow.selected ? 0 : 1
-                                        border.color: Look.textMuted
-
-                                        Glyph {
-                                            anchors.centerIn: parent
-                                            visible: optRow.selected
-                                            size: 14
-                                            strokeWidth: 2.6
-                                            color: Look.onAccent
-                                            path: "M5 12.5l4.5 4.5L19 7"
-                                        }
-                                    }
-
-                                    Column {
-                                        anchors.left: optBox.right
-                                        anchors.leftMargin: 10
-                                        anchors.right: optRow.right
-                                        anchors.rightMargin: 12
-                                        anchors.verticalCenter: optRow.verticalCenter
-                                        spacing: 2
-
-                                        Row {
-                                            id: optNameRow
-                                            width: parent.width
-                                            spacing: 8
-
-                                            PlainText {
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                width: Math.min(implicitWidth, optNameRow.width - (optRecPill.visible ? optRecPill.width + 8 : 0))
-                                                text: optRow.modelData.name
-                                                font.weight: Font.DemiBold
-                                                elide: Text.ElideRight
-                                            }
-
-                                            Pill {
-                                                id: optRecPill
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                visible: optRow.modelData.companion
-                                                text: qsTr("Recommended")
-                                                color: Look.accentSoft
-                                                ink: Look.accent
-                                            }
-                                        }
-
-                                        Muted {
-                                            visible: optRow.modelData.description.length > 0
-                                            width: parent.width
-                                            text: optRow.modelData.description
-                                            font.pixelSize: Look.fontSmall
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                }
-                            }
+                        Pill {
+                            id: planBadge
+                            visible: root.tx.mixedPlan && (planRow.modelData.removing || planRow.modelData.requested)
+                            anchors.right: planRow.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: planRow.verticalCenter
+                            text: planRow.modelData.removing
+                                ? (planRow.modelData.conflict ? qsTr("Remove") : qsTr("Replaced"))
+                                : (root.upgrade ? qsTr("Update") : qsTr("Install"))
+                            color: planRow.modelData.removing
+                                ? (planRow.modelData.conflict ? Look.dangerSoft : Look.surfaceAlt)
+                                : Look.accentSoft
+                            ink: planRow.modelData.removing
+                                ? (planRow.modelData.conflict ? Look.danger : Look.textMuted)
+                                : Look.accent
                         }
                     }
                 }
 
                 Column {
-                    id: progressArea
-                    visible: root.phase === Transaction.Running || root.phase === Transaction.Finished
-                    width: middleContent.width
-                    spacing: 12
+                    visible: root.tx.optionalCount > 0
+                    width: confirm.width
+                    spacing: 8
 
-                    ProgressBar {
-                        id: progress
-                        visible: root.phase === Transaction.Running
-                        width: progressArea.width
-                        indeterminate: true
+                    AbstractButton {
+                        id: optHeader
+                        width: confirm.width
+                        height: 38
+                        Accessible.role: Accessible.Button
+                        Accessible.name: optHeaderLabel.text
+                        onClicked: root.optionalsExpanded = !root.optionalsExpanded
 
-                        background: Rectangle {
-                            implicitHeight: 6
-                            radius: 3
-                            color: Look.surfaceAlt
+                        HoverHandler {
+                            cursorShape: Qt.PointingHandCursor
                         }
 
-                        contentItem: Item {
-                            implicitHeight: 6
+                        background: Rectangle {
+                            radius: Look.radiusSmall
+                            color: optHeader.hovered ? Look.surfaceHover : Look.surfaceAlt
+                            border.width: optHeader.visualFocus ? 2 : 1
+                            border.color: optHeader.visualFocus ? Look.accent : Look.border
+                        }
+
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.right: optBusy.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 8
+
+                            Glyph {
+                                anchors.verticalCenter: parent.verticalCenter
+                                size: 14
+                                color: Look.textMuted
+                                path: root.optionalsExpanded ? "M6 9l6 6 6-6" : "M9 6l6 6-6 6"
+                            }
+
+                            PlainText {
+                                id: optHeaderLabel
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 22
+                                text: root.tx.selectedOptionalCount > 0
+                                    ? qsTr("Optional add-ons (%1 of %2 selected)").arg(root.tx.selectedOptionalCount).arg(root.tx.optionalCount)
+                                    : qsTr("Optional add-ons (%1 available)").arg(root.tx.optionalCount)
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        BusyIndicator {
+                            id: optBusy
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 16
+                            height: 16
+                            visible: root.tx.replanning
+                            running: visible
+                        }
+                    }
+
+                    Card {
+                        visible: root.optionalsExpanded
+                        width: confirm.width
+                        height: Math.min(optionalsList.contentHeight + 8, 184)
+                        radius: Look.radiusSmall
+
+                        ListView {
+                            id: optionalsList
+                            anchors.fill: parent
+                            anchors.margins: 4
                             clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: root.tx.optionals
 
-                            Rectangle {
-                                width: progress.width * 0.3
-                                height: 6
-                                radius: 3
-                                color: Look.accent
+                            ScrollBar.vertical: ScrollBar {}
 
-                                XAnimator on x {
-                                    from: -progress.width * 0.3
-                                    to: progress.width
-                                    duration: 1400
-                                    loops: Animation.Infinite
-                                    running: progress.visible
+                            delegate: AbstractButton {
+                                id: optRow
+
+                                required property optionalCandidate modelData
+                                readonly property bool selected: root.tx.selectedOptionals.includes(modelData.name)
+
+                                width: ListView.view.width
+                                height: modelData.description.length > 0 ? 48 : 34
+                                Accessible.role: Accessible.CheckBox
+                                Accessible.name: modelData.name
+                                Accessible.checkable: true
+                                Accessible.checked: optRow.selected
+                                onClicked: root.tx.toggleOptional(modelData.name)
+
+                                HoverHandler {
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                background: Rectangle {
+                                    radius: Look.radiusSmall - 2
+                                    color: optRow.hovered ? Look.surfaceHover : "transparent"
+                                    border.width: optRow.visualFocus ? 1 : 0
+                                    border.color: Look.accent
+                                }
+
+                                Rectangle {
+                                    id: optBox
+                                    x: 10
+                                    y: optRow.modelData.description.length > 0 ? 10 : (optRow.height - height) / 2
+                                    width: 18
+                                    height: 18
+                                    radius: 4
+                                    color: optRow.selected ? Look.accent : Look.surface
+                                    border.width: optRow.selected ? 0 : 1
+                                    border.color: Look.textMuted
+
+                                    Glyph {
+                                        anchors.centerIn: parent
+                                        visible: optRow.selected
+                                        size: 14
+                                        strokeWidth: 2.6
+                                        color: Look.onAccent
+                                        path: "M5 12.5l4.5 4.5L19 7"
+                                    }
+                                }
+
+                                Column {
+                                    anchors.left: optBox.right
+                                    anchors.leftMargin: 10
+                                    anchors.right: optRow.right
+                                    anchors.rightMargin: 12
+                                    anchors.verticalCenter: optRow.verticalCenter
+                                    spacing: 2
+
+                                    Row {
+                                        id: optNameRow
+                                        width: parent.width
+                                        spacing: 8
+
+                                        PlainText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.min(implicitWidth, optNameRow.width - (optRecPill.visible ? optRecPill.width + 8 : 0))
+                                            text: optRow.modelData.name
+                                            font.weight: Font.DemiBold
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Pill {
+                                            id: optRecPill
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: optRow.modelData.companion
+                                            text: qsTr("Recommended")
+                                            color: Look.accentSoft
+                                            ink: Look.accent
+                                        }
+                                    }
+
+                                    Muted {
+                                        visible: optRow.modelData.description.length > 0
+                                        width: parent.width
+                                        text: optRow.modelData.description
+                                        font.pixelSize: Look.fontSmall
+                                        elide: Text.ElideRight
+                                    }
                                 }
                             }
                         }
                     }
+                }
+            }
+        }
 
-                    PlainText {
-                        visible: root.phase === Transaction.Finished
-                        width: progressArea.width
-                        text: root.tx.success ? qsTr("Done.")
-                            : root.tx.failureReason.length > 0 ? root.tx.failureReason : qsTr("The operation did not complete.")
-                        wrapMode: Text.WordWrap
-                        color: root.tx.success ? Look.accent : Look.danger
-                        font.pixelSize: Look.fontTitle
-                        font.weight: Font.DemiBold
-                    }
+        Column {
+            id: progressArea
+            visible: root.phase === Transaction.Running || root.phase === Transaction.Finished
+                || (root.phase === Transaction.Confirm && root.showLog)
+            width: body.width
+            spacing: 12
 
-                    Muted {
-                        visible: root.phase === Transaction.Running
-                        width: progressArea.width
-                        text: root.tx.lastLine
-                        elide: Text.ElideRight
-                    }
+            ProgressBar {
+                id: progress
+                visible: root.phase === Transaction.Running
+                width: progressArea.width
+                indeterminate: true
+
+                background: Rectangle {
+                    implicitHeight: 6
+                    radius: 3
+                    color: Look.surfaceAlt
                 }
 
-                Rectangle {
-                    id: logBox
-                    // open by default only when the log is the sole explanation of a failure
-                    visible: (root.phase === Transaction.Running || root.phase === Transaction.Finished || root.phase === Transaction.Confirm)
-                        && (root.showLog || root.failedSilently)
-                    width: middleContent.width
-                    height: 240
-                    radius: Look.radiusSmall
-                    color: Look.window
-                    border.width: 1
-                    border.color: Look.border
+                contentItem: Item {
+                    implicitHeight: 6
+                    clip: true
 
-                    ListView {
-                        id: logView
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        leftMargin: 10
-                        rightMargin: 10
-                        topMargin: 10
-                        bottomMargin: 10
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-                        reuseItems: true
-                        model: root.tx.log
+                    Rectangle {
+                        width: progress.width * 0.3
+                        height: 6
+                        radius: 3
+                        color: Look.accent
 
-                        ScrollBar.vertical: ScrollBar {}
-
-                        delegate: PlainText {
-                            required property string display
-
-                            width: logView.width - 20
-                            text: display
-                            font.family: "monospace"
-                            font.pixelSize: Look.fontSmall
-                            wrapMode: Text.WrapAnywhere
+                        XAnimator on x {
+                            from: -progress.width * 0.3
+                            to: progress.width
+                            duration: 1400
+                            loops: Animation.Infinite
+                            running: progress.visible
                         }
-
-                        // rows get their text only after they are inserted, so wait until they are laid out
-                        onCountChanged: Qt.callLater(positionViewAtEnd)
                     }
+                }
+            }
+
+            PlainText {
+                visible: root.phase === Transaction.Finished
+                width: progressArea.width
+                text: root.tx.success ? qsTr("Done.")
+                    : root.tx.failureReason.length > 0 ? root.tx.failureReason : qsTr("The operation did not complete.")
+                wrapMode: Text.WordWrap
+                color: root.tx.success ? Look.accent : Look.danger
+                font.pixelSize: Look.fontTitle
+                font.weight: Font.DemiBold
+            }
+
+            Muted {
+                visible: root.phase === Transaction.Running
+                width: progressArea.width
+                text: root.tx.lastLine
+                elide: Text.ElideRight
+            }
+
+            Rectangle {
+                id: logBox
+                // open by default only when the log is the sole explanation of a failure
+                visible: root.showLog || root.failedSilently
+                width: progressArea.width
+                height: Math.min(240, Math.max(120,
+                    root.maxHeight - 2 * root.padding - titleHeading.height - buttonRow.height
+                    - (root.phase === Transaction.Confirm ? 170 : 110)))
+                radius: Look.radiusSmall
+                color: Look.window
+                border.width: 1
+                border.color: Look.border
+
+                ListView {
+                    id: logView
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    leftMargin: 10
+                    rightMargin: 10
+                    topMargin: 10
+                    bottomMargin: 10
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    reuseItems: true
+                    model: root.tx.log
+
+                    ScrollBar.vertical: ScrollBar {}
+
+                    delegate: PlainText {
+                        required property string display
+
+                        width: logView.width - 20
+                        text: display
+                        font.family: "monospace"
+                        font.pixelSize: Look.fontSmall
+                        wrapMode: Text.WrapAnywhere
+                    }
+
+                    // rows get their text only after they are inserted, so wait until they are laid out
+                    onCountChanged: Qt.callLater(positionViewAtEnd)
                 }
             }
         }

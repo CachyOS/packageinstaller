@@ -16,13 +16,8 @@ namespace {
 
 bool writeExecutable(const QString& path, const QByteArray& content) {
     QFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) {
-        return false;
-    }
-    if (file.write(content) < 0) {
-        return false;
-    }
-    return file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    return file.open(QIODevice::WriteOnly) && file.write(content) >= 0
+        && file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
 }
 
 QString readText(const QString& path) {
@@ -32,9 +27,25 @@ QString readText(const QString& path) {
 
 void touch(const QString& path) {
     QFile file(path);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.close();
-    }
+    QVERIFY(file.open(QIODevice::WriteOnly));
+}
+
+PlanEntry addEntry(const QString& name, const QString& ver = u"1.0-1"_s, bool requested = true) {
+    return {.name = name, .version = ver, .requested = requested};
+}
+
+PlanEntry conflictEntry(const QString& name, const QString& ver = u"1.0-1"_s) {
+    return {.name = name, .version = ver, .requested = true, .removing = true, .conflict = true};
+}
+
+alpmdb::PlanResult makePlan(QList<PlanEntry> items, std::vector<alpmdb::ConflictPair> conflicts = {},
+    QStringList addedOptionals = {}, qint64 downloadSize = 1024) {
+    return {
+        .items          = std::move(items),
+        .conflicts      = std::move(conflicts),
+        .addedOptionals = std::move(addedOptionals),
+        .downloadSize   = downloadSize,
+    };
 }
 
 }  // namespace
@@ -87,23 +98,17 @@ class TestTransaction : public QObject {
         QStringList seenTargets;
 
         Transaction tx;
-        tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) {
-            return QList<alpmdb::OptionalCandidate>{};
-        });
+        tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) { return QList<OptionalCandidate>{}; });
         tx.setPlanner([&](alpmdb::PlanOp op, const QStringList& targets, const QString&, const QStringList&) {
             {
                 QMutexLocker lock(&mu);
                 seenOp      = op;
                 seenTargets = targets;
             }
-            return alpmdb::PlanResult{
-                .items = {
-                    {.name = u"wine"_s, .version = u"11.22-1"_s, .requested = true, .removing = true, .conflict = true},
-                    {.name = u"wine-staging"_s, .version = u"11.22-1"_s, .requested = true},
-                },
-                .conflicts    = {{.incoming = u"wine-staging"_s, .removing = u"wine"_s, .removingVersion = u"11.22-1"_s, .dropIn = true}},
-                .downloadSize = 4096,
-            };
+            return makePlan(
+                {conflictEntry(u"wine"_s, u"11.22-1"_s), addEntry(u"wine-staging"_s, u"11.22-1"_s)},
+                {{.incoming = "wine-staging", .removing = "wine", .removing_version = "11.22-1", .drop_in = true}},
+                {}, 4096);
         });
 
         tx.prepare(Transaction::Install, {u"wine-staging"_s});
@@ -143,7 +148,7 @@ class TestTransaction : public QObject {
                 discTargets    = targets;
                 discCompanions = companions;
             }
-            return QList<alpmdb::OptionalCandidate>{
+            return QList<OptionalCandidate>{
                 {.name = u"vivaldi-ffmpeg-codecs"_s, .description = u"Proprietary media codecs"_s, .companion = true},
                 {.name = u"conflict-addon"_s, .description = u"Alternative media plugin"_s, .companion = false},
             };
@@ -155,26 +160,15 @@ class TestTransaction : public QObject {
                 lastTargets = targets;
             }
             if (optionals.contains(u"conflict-addon"_s)) {
-                return alpmdb::PlanResult{
-                    .items = {
-                        {.name = u"legacy-addon"_s, .version = u"1.0-1"_s, .requested = true, .removing = true, .conflict = true},
-                        {.name = u"vivaldi"_s, .version = u"7.0-1"_s, .requested = true},
-                        {.name = u"conflict-addon"_s, .version = u"2.0-1"_s, .requested = true},
-                        {.name = u"vivaldi-ffmpeg-codecs"_s, .version = u"130-1"_s, .requested = true},
-                    },
-                    .conflicts      = {{.incoming = u"conflict-addon"_s, .removing = u"legacy-addon"_s, .removingVersion = u"1.0-1"_s, .dropIn = true}},
-                    .addedOptionals = optionals,
-                    .downloadSize   = 6144,
-                };
+                return makePlan(
+                    {conflictEntry(u"legacy-addon"_s), addEntry(u"vivaldi"_s, u"7.0-1"_s),
+                        addEntry(u"conflict-addon"_s, u"2.0-1"_s), addEntry(u"vivaldi-ffmpeg-codecs"_s, u"130-1"_s)},
+                    {{.incoming = "conflict-addon", .removing = "legacy-addon", .removing_version = "1.0-1", .drop_in = true}},
+                    optionals, 6144);
             }
-            return alpmdb::PlanResult{
-                .items = {
-                    {.name = u"vivaldi"_s, .version = u"7.0-1"_s, .requested = true},
-                    {.name = u"vivaldi-ffmpeg-codecs"_s, .version = u"130-1"_s, .requested = true},
-                },
-                .addedOptionals = optionals,
-                .downloadSize   = 2048,
-            };
+            return makePlan(
+                {addEntry(u"vivaldi"_s, u"7.0-1"_s), addEntry(u"vivaldi-ffmpeg-codecs"_s, u"130-1"_s)},
+                {}, optionals, 2048);
         });
 
         tx.prepareInstall({u"vivaldi"_s}, {u"vivaldi-ffmpeg-codecs"_s});
@@ -193,7 +187,7 @@ class TestTransaction : public QObject {
         QCOMPARE(tx.confirmLabel(), u"Install"_s);
         QCOMPARE(tx.planCount(), 2);
 
-        // Toggling an optional updates selectedOptionals without changing optionals (keeps ListView scroll/focus).
+        // Toggling updates selectedOptionals without changing optionals (keeps ListView scroll/focus).
         QSignalSpy optionalsSpy(&tx, &Transaction::optionalsChanged);
         QSignalSpy selectedSpy(&tx, &Transaction::selectedOptionalsChanged);
 
@@ -230,14 +224,9 @@ class TestTransaction : public QObject {
 
     void installAddonDirectlyUsesAsdeps() {
         Transaction tx;
-        tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) {
-            return QList<alpmdb::OptionalCandidate>{};
-        });
+        tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) { return QList<OptionalCandidate>{}; });
         tx.setPlanner([](alpmdb::PlanOp, const QStringList& targets, const QString&, const QStringList&) {
-            return alpmdb::PlanResult{
-                .items        = {{.name = targets.value(0), .version = u"1.0-1"_s, .requested = true}},
-                .downloadSize = 512,
-            };
+            return makePlan({addEntry(targets.value(0))}, {}, {}, 512);
         });
 
         tx.prepareInstall({u"yt-dlp"_s}, {}, true);
@@ -258,20 +247,14 @@ class TestTransaction : public QObject {
 
         Transaction tx;
         tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) {
-            return QList<alpmdb::OptionalCandidate>{
-                {.name = u"addon-a"_s, .description = u"Desc"_s, .companion = false},
-            };
+            return QList<OptionalCandidate>{{.name = u"addon-a"_s, .description = u"Desc"_s}};
         });
         tx.setPlanner([&](alpmdb::PlanOp, const QStringList&, const QString&, const QStringList& opts) {
             if (gateNextPlan) {
                 enteredReplan.release();
                 releaseReplan.acquire();
             }
-            alpmdb::PlanResult res;
-            res.items.push_back({.name = u"app"_s, .version = u"1.0-1"_s, .requested = true, .removing = false, .conflict = false});
-            res.addedOptionals = opts;
-            res.downloadSize   = 1024;
-            return res;
+            return makePlan({addEntry(u"app"_s)}, {}, opts);
         });
 
         tx.prepareInstall({u"app"_s});
@@ -306,20 +289,12 @@ class TestTransaction : public QObject {
             if (targets.contains(u"slow-pkg"_s)) {
                 firstStarted.release();
                 releaseFirst.acquire();
-                return QList<alpmdb::OptionalCandidate>{
-                    {.name = u"slow-opt"_s, .description = u"Stale"_s, .companion = true},
-                };
+                return QList<OptionalCandidate>{{.name = u"slow-opt"_s, .description = u"Stale"_s, .companion = true}};
             }
-            return QList<alpmdb::OptionalCandidate>{
-                {.name = u"fast-opt"_s, .description = u"Fresh"_s, .companion = false},
-            };
+            return QList<OptionalCandidate>{{.name = u"fast-opt"_s, .description = u"Fresh"_s}};
         });
         tx.setPlanner([](alpmdb::PlanOp, const QStringList& targets, const QString&, const QStringList& opts) {
-            return alpmdb::PlanResult{
-                .items          = {{.name = targets.value(0), .version = u"1.0-1"_s, .requested = true}},
-                .addedOptionals = opts,
-                .downloadSize   = 100,
-            };
+            return makePlan({addEntry(targets.value(0))}, {}, opts, 100);
         });
 
         tx.prepareInstall({u"slow-pkg"_s});
@@ -345,28 +320,16 @@ class TestTransaction : public QObject {
         int planCalls = 0;
         Transaction tx;
         tx.setOptionalDiscoverer([](const QStringList&, const QStringList&, const QString&) {
-            return QList<alpmdb::OptionalCandidate>{
-                {.name = u"my-addon"_s, .description = u"Addon"_s, .companion = true},
-            };
+            return QList<OptionalCandidate>{{.name = u"my-addon"_s, .description = u"Addon"_s, .companion = true}};
         });
         tx.setPlanner([&](alpmdb::PlanOp, const QStringList&, const QString&, const QStringList& opts) {
-            ++planCalls;
-            if (planCalls == 1) {
-                return alpmdb::PlanResult{
-                    .items          = {{.name = u"app"_s, .version = u"1.0-1"_s, .requested = true}},
-                    .addedOptionals = opts,
-                    .downloadSize   = 1024,
-                };
+            if (++planCalls == 1) {
+                return makePlan({addEntry(u"app"_s)}, {}, opts);
             }
-            return alpmdb::PlanResult{
-                .items = {
-                    {.name = u"jack2"_s, .version = u"1.9.22-1"_s, .requested = true, .removing = true, .conflict = true},
-                    {.name = u"app"_s, .version = u"1.0-1"_s, .requested = true},
-                },
-                .conflicts      = {{.incoming = u"pipewire-jack"_s, .removing = u"jack2"_s, .removingVersion = u"1.9.22-1"_s, .dropIn = true}},
-                .addedOptionals = opts,
-                .downloadSize   = 2048,
-            };
+            return makePlan(
+                {conflictEntry(u"jack2"_s, u"1.9.22-1"_s), addEntry(u"app"_s)},
+                {{.incoming = "pipewire-jack", .removing = "jack2", .removing_version = "1.9.22-1", .drop_in = true}},
+                opts, 2048);
         });
 
         tx.prepareInstall({u"app"_s}, {u"my-addon"_s});
@@ -405,19 +368,12 @@ class TestTransaction : public QObject {
                 callNum = static_cast<int>(seenOps.size());
             }
             if (callNum == 1) {
-                return alpmdb::PlanResult{
-                    .items        = {{.name = u"foo"_s, .version = u"1.0 -> 1.1"_s}},
-                    .downloadSize = 1024,
-                };
+                return makePlan({addEntry(u"foo"_s, u"1.0 -> 1.1"_s, false)});
             }
-            return alpmdb::PlanResult{
-                .items = {
-                    {.name = u"jack2"_s, .version = u"1.9.22-1"_s, .requested = true, .removing = true, .conflict = true},
-                    {.name = u"pipewire-jack"_s, .version = u"1:1.2.7-1"_s, .requested = true},
-                },
-                .conflicts    = {{.incoming = u"pipewire-jack"_s, .removing = u"jack2"_s, .removingVersion = u"1.9.22-1"_s, .dropIn = true}},
-                .downloadSize = 2048,
-            };
+            return makePlan(
+                {conflictEntry(u"jack2"_s, u"1.9.22-1"_s), addEntry(u"pipewire-jack"_s, u"1:1.2.7-1"_s)},
+                {{.incoming = "pipewire-jack", .removing = "jack2", .removing_version = "1.9.22-1", .drop_in = true}},
+                {}, 2048);
         });
 
         tx.prepare(Transaction::Upgrade, {}, u"/tmp/cached-sync"_s);
@@ -436,8 +392,7 @@ class TestTransaction : public QObject {
         QVERIFY(tx.hasConflicts());
         QCOMPARE(tx.confirmLabel(), u"Replace and update"_s);
 
-        // M3: Make the second run fail for a non-conflict reason (mirror 404). It must NOT
-        // blame the failure on the first run's conflict lines still present in m_log.
+        // Retry fails for a non-conflict reason (mirror 404); must NOT blame earlier conflict lines in m_log.
         touch(m_failFlag);
         tx.confirm();
         QVERIFY(doneSpy.wait(5000));
@@ -454,32 +409,19 @@ class TestTransaction : public QObject {
         int calls = 0;
         Transaction tx;
         tx.setPlanner([&](alpmdb::PlanOp, const QStringList&, const QString&, const QStringList&) {
-            ++calls;
-            if (calls == 1) {
-                // Cached checkupdates DB only knew about conflict A (jack2).
-                return alpmdb::PlanResult{
-                    .items = {
-                        {.name = u"jack2"_s, .version = u"1.9.22-1"_s, .requested = true, .removing = true, .conflict = true},
-                        {.name = u"pipewire-jack"_s, .version = u"1:1.2.7-1"_s, .requested = true},
-                    },
-                    .conflicts    = {{.incoming = u"pipewire-jack"_s, .removing = u"jack2"_s, .removingVersion = u"1.9.22-1"_s, .dropIn = true}},
-                    .downloadSize = 1024,
-                };
+            if (++calls == 1) {
+                return makePlan(
+                    {conflictEntry(u"jack2"_s, u"1.9.22-1"_s), addEntry(u"pipewire-jack"_s, u"1:1.2.7-1"_s)},
+                    {{.incoming = "pipewire-jack", .removing = "jack2", .removing_version = "1.9.22-1", .drop_in = true}});
             }
-            // Refreshed /var/lib/pacman/sync ALSO has an unseen conflict B (extra-old).
-            return alpmdb::PlanResult{
-                .items = {
-                    {.name = u"jack2"_s, .version = u"1.9.22-1"_s, .requested = true, .removing = true, .conflict = true},
-                    {.name = u"extra-old"_s, .version = u"1.0-1"_s, .requested = true, .removing = true, .conflict = true},
-                    {.name = u"pipewire-jack"_s, .version = u"1:1.2.7-1"_s, .requested = true},
-                    {.name = u"extra-new"_s, .version = u"2.0-1"_s, .requested = true},
+            return makePlan(
+                {conflictEntry(u"jack2"_s, u"1.9.22-1"_s), conflictEntry(u"extra-old"_s),
+                    addEntry(u"pipewire-jack"_s, u"1:1.2.7-1"_s), addEntry(u"extra-new"_s, u"2.0-1"_s)},
+                {
+                    {.incoming = "pipewire-jack", .removing = "jack2", .removing_version = "1.9.22-1", .drop_in = true},
+                    {.incoming = "extra-new", .removing = "extra-old", .removing_version = "1.0-1", .drop_in = false},
                 },
-                .conflicts = {
-                    {.incoming = u"pipewire-jack"_s, .removing = u"jack2"_s, .removingVersion = u"1.9.22-1"_s, .dropIn = true},
-                    {.incoming = u"extra-new"_s, .removing = u"extra-old"_s, .removingVersion = u"1.0-1"_s, .dropIn = false},
-                },
-                .downloadSize = 2048,
-            };
+                {}, 2048);
         });
 
         tx.prepare(Transaction::Upgrade, {}, u"/tmp/cached-sync"_s);
@@ -489,8 +431,7 @@ class TestTransaction : public QObject {
         QSignalSpy doneSpy(&tx, &Transaction::finished);
         tx.confirm();
 
-        // First attempt ran without --replace, caught the conflict, saw 'extra-old' was NOT approved,
-        // and stopped back in Confirm so the user sees both conflicts before --replace is used.
+        // First attempt ran without --replace, caught unseen 'extra-old', and stopped back in Confirm.
         QTRY_VERIFY(calls == 2 && tx.state() == Transaction::Confirm);
         QCOMPARE(doneSpy.count(), 0);
         QVERIFY(tx.destructiveConflict());

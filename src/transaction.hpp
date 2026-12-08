@@ -82,7 +82,7 @@ class Transaction : public QObject {
     QString summary() const;
     QString confirmLabel() const;
     QString conflictNotice() const;
-    bool hasConflicts() const { return !m_conflicts.isEmpty(); }
+    bool hasConflicts() const { return !m_conflicts.empty(); }
     bool destructiveConflict() const { return m_destructiveConflict; }
     bool mixedPlan() const;
     QList<PlanEntry> plan() const { return m_plan; }
@@ -178,7 +178,7 @@ class Transaction : public QObject {
     QList<PlanEntry> m_plan;
     QList<OptionalCandidate> m_optionals;
     QStringList m_selectedOptionals;
-    QList<alpmdb::ConflictPair> m_conflicts;
+    std::vector<alpmdb::ConflictPair> m_conflicts;
     QStringList m_addedOptionals;
     QStringList m_approvedRemovals;
     QString m_planError;

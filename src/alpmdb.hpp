@@ -145,17 +145,11 @@ std::expected<Databases, QString> load();
 
 using PlanOp            = pi::alpm::PlanOp;
 using OptionalCandidate = ::OptionalCandidate;
-
-struct ConflictPair {
-    QString incoming{};
-    QString removing{};
-    QString removingVersion{};
-    bool dropIn = false;
-};
+using ConflictPair      = pi::alpm::ConflictPair;
 
 struct PlanResult {
     QList<PlanEntry> items{};
-    QList<ConflictPair> conflicts{};
+    std::vector<ConflictPair> conflicts{};
     QStringList replaced{};
     QStringList addedOptionals{};
     qint64 downloadSize = 0;
