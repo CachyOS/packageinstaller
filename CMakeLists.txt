@@ -224,7 +224,7 @@ set_source_files_properties(${pi_sources} TARGET_DIRECTORY ${PROJECT_NAME} PROPE
 ## Privileged helper: the only thing that runs as root (through pkexec).
 ##
 add_executable(cachyos-pi-helper src/helper/main.cpp src/helper/shared.hpp)
-target_link_libraries(cachyos-pi-helper PRIVATE pi::names project_options project_warnings)
+target_link_libraries(cachyos-pi-helper PRIVATE pi::pi project_options project_warnings)
 
 ##
 ## Install
@@ -284,7 +284,7 @@ if(BUILD_TESTING)
 
     add_executable(cachyos-pi-helper-test src/helper/main.cpp)
     target_compile_definitions(cachyos-pi-helper-test PRIVATE PI_HELPER_TESTING)
-    target_link_libraries(cachyos-pi-helper-test PRIVATE pi::names project_options project_warnings)
+    target_link_libraries(cachyos-pi-helper-test PRIVATE pi::pi project_options project_warnings)
 
     qt_add_executable(test-helper tests/test_helper.cpp)
     target_compile_definitions(test-helper PRIVATE
