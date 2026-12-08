@@ -145,6 +145,7 @@ struct PlanError {
     std::string target{};
     std::string causing_incoming{};
     std::string causing_removing{};
+    std::vector<std::string> blocked_removals{};
     std::vector<std::string> dependents{};
     /// (target, depstring) for MissingDeps, or (pkg1, pkg2) for ConflictingTargets.
     std::vector<std::pair<std::string, std::string>> pairs{};

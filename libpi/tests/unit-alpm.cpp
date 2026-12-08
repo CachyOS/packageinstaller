@@ -427,11 +427,13 @@ TEST_CASE("plan handles conflicts, replacements, removals, and optional targets"
         pi::tests::AlpmDb db;
         db.local({.name = "wine", .version = "11.22-1"});
         db.local({.name = "winetricks", .depends = "wine"});
+        db.local({.name = "unrelated"});
         const auto handle = pi::alpm::Handle::open(db.config);
         REQUIRE(handle);
-        const std::vector<std::string> targets{"wine"};
+        const std::vector<std::string> targets{"unrelated", "wine"};
         const auto res = handle->plan(pi::alpm::PlanOp::Remove, targets);
         CHECK_EQ(res.error.kind, pi::alpm::PlanErrorKind::RemoveBlocked);
+        CHECK_EQ(res.error.blocked_removals, std::vector<std::string>{"wine"});
         CHECK_EQ(res.error.dependents, std::vector<std::string>{"winetricks"});
     }
     SECTION("optional targets and mutual conflict")

@@ -461,7 +461,11 @@ auto build_prepare_error(alpm_handle_t* handle, pi::alpm::PlanOp op, std::span<c
             }
             const std::string target_name{view_or_empty(miss->target)};
             if (miss->causingpkg != nullptr || op == pi::alpm::PlanOp::Remove) {
-                if (miss->causingpkg != nullptr && out.causing_removing.empty()) {
+                if (op == pi::alpm::PlanOp::Remove) {
+                    if (miss->causingpkg != nullptr && !std::ranges::contains(out.blocked_removals, miss->causingpkg)) {
+                        out.blocked_removals.emplace_back(miss->causingpkg);
+                    }
+                } else if (out.causing_removing.empty()) {
                     const auto causing = view_or_empty(miss->causingpkg);
                     if (const auto* match = pi::utils::find_if_ptr(ctx.conflicts, [&](const auto& c) {
                             return c.removing == causing || c.incoming == causing;

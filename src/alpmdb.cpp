@@ -114,10 +114,13 @@ auto formatPlanError(pi::alpm::PlanOp op, const QStringList& targets, const pi::
         return QCoreApplication::translate("Transaction", "Package “%1” is not installed.")
             .arg(qt_utils::to_qstring(error.target));
     case pi::alpm::PlanErrorKind::RemoveBlocked: {
-        const auto total = static_cast<int>(deps.size());
-        const auto shown = deps.mid(0, 8).join(u", "_s);
-        return QCoreApplication::translate("Transaction", "%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total)
-                   .arg(targets.join(u", "_s))
+        const auto total   = static_cast<int>(deps.size());
+        const auto shown   = deps.mid(0, 8).join(u", "_s);
+        const auto blocked = error.blocked_removals.empty() ? targets : qt_utils::to_qstring_list(error.blocked_removals);
+        return (blocked.size() > 1
+                ? QCoreApplication::translate("Transaction", "%1 cannot be removed: %n installed package(s) depend on them.", nullptr, total)
+                : QCoreApplication::translate("Transaction", "%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total))
+                   .arg(blocked.join(u", "_s))
             + u'\n'
             + (total > 8 ? QCoreApplication::translate("Transaction", "Among them: %1, …").arg(shown)
                          : QCoreApplication::translate("Transaction", "Needed by: %1").arg(shown));
