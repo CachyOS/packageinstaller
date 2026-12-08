@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "alpmdb.hpp"
+
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
@@ -8,27 +10,16 @@
 #include <QStringListModel>
 #include <QtQml/qqmlregistration.h>
 
-/// One package that a planned repository operation installs or removes.
-struct PlanEntry {
-    Q_GADGET
-    QML_VALUE_TYPE(planEntry)
-    Q_PROPERTY(QString name MEMBER name FINAL)
-    Q_PROPERTY(QString version MEMBER version FINAL)
-    Q_PROPERTY(bool requested MEMBER requested FINAL)
+#include <cstdint>
+#include <functional>
 
- public:
-    QString name;
-    QString version;
-    bool requested = false;  ///< one of the targets rather than a dependency
-};
-
-/// One operation on the system, most of them on packages: plan (unprivileged `pacman --print`), confirm, run.
+/// One operation on the system, most of them on packages: plan (lock-free libalpm), confirm, run.
 ///
 /// Repository operations and the mirror ranking run through the pkexec helper; AUR installs are
 /// delegated to paru, which runs as the user and elevates through the helper too.
 /// Flatpak operations run the flatpak command as the user.
 ///
-/// pacman is never interrupted once it runs. Only work done as the user (planning, paru
+/// pacman is never interrupted once it runs. Only work done as the user (paru
 /// builds, flatpak) can be stopped, the way Ctrl+C in a terminal stops it: SIGINT to its
 /// own process group. The helper puts pacman in a session of its own, out of that reach.
 class Transaction : public QObject {
@@ -40,10 +31,20 @@ class Transaction : public QObject {
     Q_PROPERTY(QString title READ title NOTIFY stateChanged FINAL)
     /// What will happen, shown before it is confirmed.
     Q_PROPERTY(QString summary READ summary NOTIFY planChanged FINAL)
-    Q_PROPERTY(QString confirmLabel READ confirmLabel NOTIFY stateChanged FINAL)
+    Q_PROPERTY(QString confirmLabel READ confirmLabel NOTIFY planChanged FINAL)
+    Q_PROPERTY(QString conflictNotice READ conflictNotice NOTIFY planChanged FINAL)
+    Q_PROPERTY(bool hasConflicts READ hasConflicts NOTIFY planChanged FINAL)
+    Q_PROPERTY(bool destructiveConflict READ destructiveConflict NOTIFY planChanged FINAL)
+    Q_PROPERTY(bool mixedPlan READ mixedPlan NOTIFY planChanged FINAL)
     Q_PROPERTY(QList<PlanEntry> plan READ plan NOTIFY planChanged FINAL)
     Q_PROPERTY(int planCount READ planCount NOTIFY planChanged FINAL)
     Q_PROPERTY(QString planError READ planError NOTIFY planChanged FINAL)
+    Q_PROPERTY(QList<OptionalCandidate> optionals READ optionals NOTIFY optionalsChanged FINAL)
+    Q_PROPERTY(QStringList selectedOptionals READ selectedOptionals NOTIFY selectedOptionalsChanged FINAL)
+    Q_PROPERTY(int optionalCount READ optionalCount NOTIFY optionalsChanged FINAL)
+    Q_PROPERTY(int selectedOptionalCount READ selectedOptionalCount NOTIFY selectedOptionalsChanged FINAL)
+    Q_PROPERTY(bool hasPrecheckedOptionals READ hasPrecheckedOptionals NOTIFY optionalsChanged FINAL)
+    Q_PROPERTY(bool replanning READ replanning NOTIFY replanningChanged FINAL)
     Q_PROPERTY(QAbstractItemModel* log READ log CONSTANT FINAL)
     Q_PROPERTY(QString lastLine READ lastLine NOTIFY lastLineChanged FINAL)
     Q_PROPERTY(bool success READ success NOTIFY stateChanged FINAL)
@@ -69,6 +70,9 @@ class Transaction : public QObject {
         RateMirrors };
     Q_ENUM(Kind)
 
+    using Planner            = std::function<alpmdb::PlanResult(alpmdb::PlanOp, const QStringList&, const QString&, const QStringList&)>;
+    using OptionalDiscoverer = std::function<QList<alpmdb::OptionalCandidate>(const QStringList&, const QStringList&, const QString&)>;
+
     explicit Transaction(QObject* parent = nullptr);
     ~Transaction() override;
 
@@ -77,9 +81,19 @@ class Transaction : public QObject {
     QString title() const;
     QString summary() const;
     QString confirmLabel() const;
+    QString conflictNotice() const;
+    bool hasConflicts() const { return !m_conflicts.empty(); }
+    bool destructiveConflict() const { return m_destructiveConflict; }
+    bool mixedPlan() const;
     QList<PlanEntry> plan() const { return m_plan; }
     int planCount() const { return static_cast<int>(m_plan.size()); }
     QString planError() const { return m_planError; }
+    QList<OptionalCandidate> optionals() const { return m_optionals; }
+    QStringList selectedOptionals() const { return m_selectedOptionals; }
+    int optionalCount() const { return static_cast<int>(m_optionals.size()); }
+    int selectedOptionalCount() const { return static_cast<int>(m_selectedOptionals.size()); }
+    bool hasPrecheckedOptionals() const;
+    bool replanning() const { return m_replanning; }
     /// The output, one row per line ("display" role), capped to the last MAX_LOG_LINES.
     QAbstractItemModel* log() { return &m_log; }
     QString lastLine() const { return m_lastLine; }
@@ -92,7 +106,11 @@ class Transaction : public QObject {
     bool cancellable() const { return m_state == Running && (m_kind == AurInstall || isFlatpak()); }
 
     /// Starts a new operation and computes what it would do. Ignored while one is active.
-    Q_INVOKABLE void prepare(Kind kind, const QStringList& targets);
+    Q_INVOKABLE void prepare(Kind kind, const QStringList& targets, const QString& syncedDbPath = {});
+    /// Starts an install with optional curated companions pre-selected (`asDeps` marks targets `--asdeps`).
+    void prepareInstall(const QStringList& targets, const QStringList& companions = {}, bool asDeps = false);
+    /// Toggles an optional add-on during Confirm and re-plans live.
+    Q_INVOKABLE void toggleOptional(const QString& name);
     /// Builds reviewed AUR checkouts. `directories` hold the PKGBUILDs of `names`;
     /// `workingDirectory` must be empty, paru also looks for PKGBUILDs below it.
     void prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory);
@@ -106,41 +124,74 @@ class Transaction : public QObject {
     /// Returns to Idle after the result has been shown.
     Q_INVOKABLE void dismiss();
 
+#ifdef PI_TRANSACTION_TESTING
+    void setPlanner(Planner planner) { m_planner = std::move(planner); }
+    void setOptionalDiscoverer(OptionalDiscoverer discoverer) { m_discoverer = std::move(discoverer); }
+#endif
+
     static constexpr qsizetype MAX_LOG_LINES = 5000;
 
  signals:
     void stateChanged();
     void planChanged();
+    void optionalsChanged();
+    void selectedOptionalsChanged();
+    void replanningChanged();
     void lastLineChanged();
     void finished(bool success);
 
  private:
     /// The root helper. An uninstalled build uses the one next to it.
     static QString helperPath();
+    static QString pkexecProgram();
+    QStringList conflictRemovals() const;
+    QStringList buildHelperArgs(bool replace) const;
     void setState(State state);
+    void setReplanning(bool replanning);
+    void beginHelper(Kind kind, const QStringList& targets, const QStringList& companions, bool asDeps, const QString& syncedDbPath);
     void begin(Kind kind, const QStringList& targets);
+    void startInitialInstallPlanning();
+    void startPlanning(const QString& dbPathOverride);
+    void applyPlanResult(alpmdb::PlanResult result);
     void launch(const QString& program, const QStringList& args, const QString& workingDirectory,
         const QProcessEnvironment& env = QProcessEnvironment::systemEnvironment());
     void interrupt();
     void appendLog(const QString& text);
-    void onPlanFinished(const QByteArray& output, int exitCode, QProcess::ExitStatus status);
+    void onPlanFinished(alpmdb::PlanResult result);
+    void onReplanFinished(alpmdb::PlanResult result);
     void onRunFinished(int exitCode, QProcess::ExitStatus status);
     void finish(bool success);
     bool usesHelper() const;
 
+    Planner m_planner;
+    OptionalDiscoverer m_discoverer;
     QPointer<QProcess> m_process;  ///< released, never destroyed, while it runs
     State m_state = Idle;
     Kind m_kind   = Install;
     QStringList m_targets;
+    QStringList m_companions;
+    QString m_syncedDbPath;
     QString m_program;
     QStringList m_args;
     QStringList m_cleanupArgs;  ///< a run of `m_program` after the main one, if not empty
     QString m_workingDirectory;
     QList<PlanEntry> m_plan;
+    QList<OptionalCandidate> m_optionals;
+    QStringList m_selectedOptionals;
+    std::vector<alpmdb::ConflictPair> m_conflicts;
+    QStringList m_addedOptionals;
+    QStringList m_approvedRemovals;
     QString m_planError;
-    qint64 m_downloadSize = 0;
-    bool m_cleaning       = false;  ///< the cleanup run is the one that is running
+    qint64 m_downloadSize      = 0;
+    bool m_installAsDeps       = false;
+    bool m_destructiveConflict = false;
+    bool m_approvedDestructive = false;
+    bool m_replaceConfirmed    = false;
+    bool m_midRunConflict      = false;
+    bool m_replanning          = false;
+    bool m_cleaning            = false;  ///< the cleanup run is the one that is running
     QStringListModel m_log;
+    QStringList m_runLines;  ///< lines emitted by the currently active process run only
     QStringDecoder m_decoder{QStringDecoder::Utf8};
     QString m_partial;  ///< the line being written, before its '\n'
     QString m_lastLine;
@@ -148,4 +199,5 @@ class Transaction : public QObject {
     QString m_failureReason;
     bool m_success                = false;
     bool m_quitOnLastWindowClosed = true;
+    std::uint64_t m_generation    = 0;
 };

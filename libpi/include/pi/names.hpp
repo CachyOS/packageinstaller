@@ -6,6 +6,7 @@
 #include <cstddef>  // for size_t
 
 #include <algorithm>    // for all_of
+#include <optional>     // for optional
 #include <string>       // for string
 #include <string_view>  // for string_view
 
@@ -57,6 +58,19 @@ inline constexpr std::size_t kGithubRepoMax  = 100;
         return is_package_name(target);
     }
     return is_package_name(target.substr(0, slash)) && is_package_name(target.substr(slash + 1));
+}
+
+/// Extracts `name` from a pacman `name-pkgver-pkgrel` entry (local DB directory or conflict token).
+[[nodiscard]] constexpr auto strip_pkg_version(std::string_view name_ver) noexcept -> std::optional<std::string_view> {
+    const auto rel_dash = name_ver.rfind('-');
+    if (rel_dash == std::string_view::npos || rel_dash == 0 || rel_dash + 1 >= name_ver.size()) {
+        return std::nullopt;
+    }
+    const auto ver_dash = name_ver.rfind('-', rel_dash - 1);
+    if (ver_dash == std::string_view::npos || ver_dash == 0 || ver_dash + 1 >= rel_dash) {
+        return std::nullopt;
+    }
+    return name_ver.substr(0, ver_dash);
 }
 
 /// A GitHub user or organisation.

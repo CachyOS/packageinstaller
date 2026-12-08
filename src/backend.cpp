@@ -6,12 +6,16 @@
 #include "memory.hpp"
 #include "process.hpp"
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QtConcurrent/QtConcurrentRun>
+
+#include <algorithm>
+#include <ranges>
 
 using namespace Qt::StringLiterals;
 
@@ -39,7 +43,26 @@ Backend::Backend(IconProvider* icons, QObject* parent)
     });
     connect(&m_flatpak, &FlatpakClient::iconsLoaded, this, [this](const IconIndex& index) { m_icons->setIndex(index, true); });
     connect(&m_appImages, &AppImageClient::iconsLoaded, this, [this](const IconIndex& index) { m_icons->setAppImageIndex(index); });
-    m_checkUpdates.setProcessEnvironment(plainEnvironment());
+
+    const auto cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QDir().mkpath(cacheDir);
+    auto lock = std::make_unique<QLockFile>(cacheDir + u"/checkupdates-db.lock"_s);
+    lock->setStaleLockTime(0);
+    if (lock->tryLock(0)) {
+        m_checkUpdatesLock   = std::move(lock);
+        m_checkUpdatesDbPath = cacheDir + u"/checkupdates-db"_s;
+        QDir().mkpath(m_checkUpdatesDbPath);
+    } else {
+        m_checkUpdatesTempDb = std::make_unique<QTemporaryDir>();
+        if (m_checkUpdatesTempDb->isValid()) {
+            m_checkUpdatesDbPath = m_checkUpdatesTempDb->path();
+        }
+    }
+    auto env = plainEnvironment();
+    if (!m_checkUpdatesDbPath.isEmpty()) {
+        env.insert(u"CHECKUPDATES_DB"_s, m_checkUpdatesDbPath);
+    }
+    m_checkUpdates.setProcessEnvironment(env);
     connect(&m_checkUpdates, &QProcess::finished, this, &Backend::onUpdatesChecked);
 
     // A transaction touches the database many times; reload once things have settled,
@@ -291,6 +314,7 @@ void Backend::onUpdatesChecked(int exitCode, QProcess::ExitStatus status) {
     if (status != QProcess::NormalExit || (exitCode != 0 && exitCode != 2) || m_loading) {
         return;
     }
+    m_hasSyncedDb = !m_checkUpdatesDbPath.isEmpty();
     QHash<QString, QString> versions;
     for (const auto& line : QString::fromUtf8(m_checkUpdates.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts)) {
         // "name 1.0-1 -> 1.1-1"
@@ -309,14 +333,45 @@ Package Backend::package(const QString& name) const {
     return pkg == nullptr ? Package{} : *pkg;
 }
 
-void Backend::install(const QString& name) {
-    QStringList targets{name};
-    for (const auto& companion : m_curatedList.companions.value(name)) {
-        if (const auto* pkg = m_list.find(companion); pkg != nullptr && !pkg->foreign() && !pkg->installed()) {
-            targets << companion;
-        }
+QList<OptionalDep> Backend::optionalAddOns(const QString& name) const {
+    const auto* pkg = m_list.find(name);
+    if (pkg == nullptr) {
+        return {};
     }
-    m_transaction.prepare(Transaction::Install, targets);
+    auto out = m_curatedList.companions.value(name)
+        | std::views::transform([this](const QString& companion) { return m_list.find(companion); })
+        | std::views::filter([pkg](const Package* compPkg) {
+              return compPkg != nullptr && !compPkg->foreign()
+                  && std::ranges::none_of(pkg->optDepends, [&](const OptionalDep& opt) {
+                         return opt.packageName == compPkg->name || opt.name == compPkg->name;
+                     });
+          })
+        | std::views::transform([](const Package* compPkg) {
+              return OptionalDep{
+                  .name        = compPkg->name,
+                  .packageName = compPkg->name,
+                  .description = compPkg->description,
+                  .installed   = compPkg->installed(),
+                  .available   = true,
+              };
+          })
+        | std::ranges::to<QList>();
+    out.append(pkg->optDepends);
+    return out;
+}
+
+void Backend::install(const QString& name) {
+    const auto companions = m_curatedList.companions.value(name)
+        | std::views::filter([this](const QString& companion) {
+              const auto* pkg = m_list.find(companion);
+              return pkg != nullptr && !pkg->foreign() && !pkg->installed();
+          })
+        | std::ranges::to<QStringList>();
+    m_transaction.prepareInstall({name}, companions);
+}
+
+void Backend::installAddon(const QString& name) {
+    m_transaction.prepareInstall({name}, {}, true);
 }
 
 void Backend::remove(const QString& name) {
@@ -326,7 +381,8 @@ void Backend::remove(const QString& name) {
 void Backend::upgradeAll() {
     // a notice may have been published since the last look; the dialog waits for the answer
     m_updateNotice.check();
-    m_transaction.prepare(Transaction::Upgrade, {});
+    const auto syncedDb = (!m_checkingUpdates && m_hasSyncedDb) ? m_checkUpdatesDbPath : QString();
+    m_transaction.prepare(Transaction::Upgrade, {}, syncedDb);
 }
 
 bool Backend::canRateMirrors() const {
