@@ -308,4 +308,15 @@ if(BUILD_TESTING)
     target_link_libraries(test-wheelscroll PRIVATE project_options project_warnings Qt6::Test Qt6::Qml Qt6::Quick)
     add_test(NAME wheelscroll COMMAND test-wheelscroll)
     set_tests_properties(wheelscroll PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+    qt_add_executable(test-transaction tests/test_transaction.cpp
+        src/alpmdb.hpp src/alpmdb.cpp
+        src/transaction.hpp src/transaction.cpp)
+    target_compile_definitions(test-transaction PRIVATE
+        PI_HELPER_PATH="${PI_HELPER_DIR}/cachyos-pi-helper"
+        PI_TRANSACTION_TESTING)
+    target_include_directories(test-transaction PRIVATE src)
+    target_link_libraries(test-transaction PRIVATE project_options project_warnings pi::pi
+        Qt6::Test Qt6::Gui Qt6::Qml Qt6::Concurrent)
+    add_test(NAME transaction COMMAND test-transaction)
 endif()
