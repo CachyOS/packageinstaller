@@ -224,7 +224,7 @@ auto plan(PlanOp op, const QStringList& targets, const QString& dbPathOverride,
         return {.error = openError(handle.error())};
     }
 
-    const auto raw = handle->plan(op, qt_utils::to_std_strings(targets), qt_utils::to_std_strings(optionalTargets));
+    auto raw = handle->plan(op, qt_utils::to_std_strings(targets), qt_utils::to_std_strings(optionalTargets));
     if (raw.error) {
         return {.error = formatPlanError(op, targets, raw.error)};
     }
@@ -242,16 +242,7 @@ auto plan(PlanOp op, const QStringList& targets, const QString& dbPathOverride,
                   };
               })
             | std::ranges::to<QList>(),
-        .conflicts = raw.conflicts
-            | std::views::transform([](const pi::alpm::ConflictPair& c) {
-                  return ConflictPair{
-                      .incoming        = qt_utils::to_qstring(c.incoming),
-                      .removing        = qt_utils::to_qstring(c.removing),
-                      .removingVersion = qt_utils::to_qstring(c.removing_version),
-                      .dropIn          = c.drop_in,
-                  };
-              })
-            | std::ranges::to<QList>(),
+        .conflicts      = std::move(raw.conflicts),
         .replaced       = qt_utils::to_qstring_list(raw.replaced),
         .addedOptionals = qt_utils::to_qstring_list(raw.added_optionals),
         .downloadSize   = raw.download_size,

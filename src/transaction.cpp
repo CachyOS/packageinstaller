@@ -124,9 +124,7 @@ bool Transaction::hasPrecheckedOptionals() const {
 }
 
 QStringList Transaction::conflictRemovals() const {
-    auto removing = m_conflicts
-        | std::views::transform(&alpmdb::ConflictPair::removing)
-        | std::ranges::to<QStringList>();
+    auto removing = qt_utils::to_qstring_list(m_conflicts | std::views::transform(&alpmdb::ConflictPair::removing));
     removing.removeDuplicates();
     return removing;
 }
@@ -217,23 +215,25 @@ QString Transaction::confirmLabel() const {
 }
 
 QString Transaction::conflictNotice() const {
-    if (m_conflicts.isEmpty()) {
+    if (m_conflicts.empty()) {
         return {};
     }
     if (m_conflicts.size() == 1) {
-        const auto& c = m_conflicts.front();
+        const auto& c       = m_conflicts.front();
+        const auto incoming = qt_utils::to_qstring(c.incoming);
+        const auto removing = qt_utils::to_qstring(c.removing);
         if (m_midRunConflict) {
             return m_destructiveConflict
                 ? tr("A conflict was found in the refreshed repositories: “%1” conflicts with installed “%2”. Continuing will remove “%2”.")
-                      .arg(c.incoming, c.removing)
+                      .arg(incoming, removing)
                 : tr("A conflict was found in the refreshed repositories: “%1” conflicts with installed “%2”. Continuing will replace “%2”.")
-                      .arg(c.incoming, c.removing);
+                      .arg(incoming, removing);
         }
         return m_destructiveConflict
             ? tr("“%1” conflicts with “%2”, which is currently installed. Continuing will remove “%2”.")
-                  .arg(c.incoming, c.removing)
+                  .arg(incoming, removing)
             : tr("“%1” conflicts with “%2”, which is currently installed. Continuing will replace “%2”.")
-                  .arg(c.incoming, c.removing);
+                  .arg(incoming, removing);
     }
     const auto removing = conflictRemovals();
     return tr("This operation conflicts with %n installed package(s) (%1). Continuing will remove them.", "",
@@ -506,7 +506,7 @@ void Transaction::applyPlanResult(alpmdb::PlanResult result) {
     m_conflicts           = std::move(result.conflicts);
     m_addedOptionals      = std::move(result.addedOptionals);
     m_downloadSize        = result.downloadSize;
-    m_destructiveConflict = std::ranges::any_of(m_conflicts, [](const auto& c) { return !c.dropIn; });
+    m_destructiveConflict = std::ranges::any_of(m_conflicts, [](const auto& c) { return !c.drop_in; });
 }
 
 void Transaction::launch(const QString& program, const QStringList& args, const QString& workingDirectory, const QProcessEnvironment& env) {
@@ -567,7 +567,7 @@ void Transaction::onPlanFinished(alpmdb::PlanResult result) {
             finish(false);
             return;
         }
-        if (m_conflicts.isEmpty()) {
+        if (m_conflicts.empty()) {
             m_failureReason = tr("Could not finish because of conflicting packages.");
             emit planChanged();
             finish(false);
@@ -584,7 +584,7 @@ void Transaction::onPlanFinished(alpmdb::PlanResult result) {
     }
 
     if (usesHelper()) {
-        m_args = buildHelperArgs(!m_conflicts.isEmpty());
+        m_args = buildHelperArgs(!m_conflicts.empty());
     }
     emit planChanged();
     setState(Confirm);
@@ -594,7 +594,7 @@ void Transaction::onPlanFinished(alpmdb::PlanResult result) {
     if (m_midRunConflict && m_kind == Upgrade && !m_approvedRemovals.isEmpty()) {
         const bool allApproved = (!m_destructiveConflict || m_approvedDestructive)
             && std::ranges::all_of(m_conflicts, [&](const auto& c) {
-                   return m_approvedRemovals.contains(c.removing);
+                   return m_approvedRemovals.contains(qt_utils::to_qstring(c.removing));
                });
         m_approvedRemovals.clear();
         if (allApproved) {
@@ -614,7 +614,7 @@ void Transaction::onReplanFinished(alpmdb::PlanResult result) {
         m_planError = tr("Already installed and up to date.");
     }
     if (usesHelper()) {
-        m_args = buildHelperArgs(!m_conflicts.isEmpty());
+        m_args = buildHelperArgs(!m_conflicts.empty());
     }
     emit planChanged();
 }
@@ -626,7 +626,7 @@ void Transaction::confirm() {
     m_replaceConfirmed = usesHelper() && m_args.contains(u"--replace"_s);
     m_approvedRemovals.clear();
     m_approvedDestructive = false;
-    if (m_kind == Upgrade && !m_midRunConflict && !m_conflicts.isEmpty()) {
+    if (m_kind == Upgrade && !m_midRunConflict && !m_conflicts.empty()) {
         m_approvedDestructive = m_destructiveConflict;
         m_approvedRemovals    = conflictRemovals();
     }
