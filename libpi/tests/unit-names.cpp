@@ -209,8 +209,22 @@ TEST_CASE("safe_name")
     }
 }
 
+TEST_CASE("strip_pkg_version")
+{
+    using pi::utils::strip_pkg_version;
+    CHECK_EQ(strip_pkg_version("bar-1.0-1"sv), "bar"sv);
+    CHECK_EQ(strip_pkg_version("pipewire-jack-1:1.2.7-1"sv), "pipewire-jack"sv);
+    CHECK_EQ(strip_pkg_version("long-installed-package-name-1.0.0-1"sv), "long-installed-package-name"sv);
+    CHECK_FALSE(strip_pkg_version("wine"sv).has_value());
+    CHECK_FALSE(strip_pkg_version("foo-1.0"sv).has_value());
+    CHECK_FALSE(strip_pkg_version("-1.0-1"sv).has_value());
+    CHECK_FALSE(strip_pkg_version("foo--1"sv).has_value());
+    CHECK_FALSE(strip_pkg_version("foo-1.0-"sv).has_value());
+}
+
 static_assert(is_repo_target("extra/firefox"));
 static_assert(pi::utils::is_github_owner("o"));
 static_assert(!pi::utils::is_github_repo(".."));
 static_assert(pi::utils::safe_name("a b") == "a_b");
 static_assert(!is_package_name("-x"));
+static_assert(pi::utils::strip_pkg_version("wine-11.22-1") == "wine");

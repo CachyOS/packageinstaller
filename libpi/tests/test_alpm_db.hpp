@@ -24,7 +24,10 @@ struct DbPackage {
     std::string_view url{};
     std::string_view licenses{};
     std::string_view depends{};
+    std::string_view optdepends{};
     std::string_view provides{};
+    std::string_view conflicts{};
+    std::string_view replaces{};
     std::int32_t download_size{1024};
     std::int32_t install_size{4096};
     std::int64_t install_date{};
@@ -89,7 +92,10 @@ struct AlpmDb {
         section("URL", pkg.url);
         section("LICENSE", pkg.licenses);
         section("DEPENDS", pkg.depends);
+        section("OPTDEPENDS", pkg.optdepends);
         section("PROVIDES", pkg.provides);
+        section("CONFLICTS", pkg.conflicts);
+        section("REPLACES", pkg.replaces);
         REQUIRE(file_utils::create_directories(dir.native()));
         REQUIRE(file_utils::write_file((dir / "desc").native(), desc));
     }
