@@ -145,7 +145,7 @@
 <context>
     <name>Transaction</name>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="82"/>
+        <location filename="../src/transaction.cpp" line="139"/>
         <source>Install %n package(s)</source>
         <translation>
             <numerusform>Install %n package</numerusform>
@@ -153,7 +153,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="86"/>
+        <location filename="../src/transaction.cpp" line="143"/>
         <source>Remove %n package(s)</source>
         <translation>
             <numerusform>Remove %n package</numerusform>
@@ -161,7 +161,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="94"/>
+        <location filename="../src/transaction.cpp" line="151"/>
         <source>Build %n package(s) from the AUR</source>
         <translation>
             <numerusform>Build %n package from the AUR</numerusform>
@@ -169,7 +169,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="114"/>
+        <location filename="../src/transaction.cpp" line="173"/>
         <source>%n package(s) will be removed:</source>
         <translation>
             <numerusform>%n package will be removed:</numerusform>
@@ -177,7 +177,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="116"/>
+        <location filename="../src/transaction.cpp" line="190"/>
         <source>%n package(s) will be installed (%1 to download):</source>
         <translation>
             <numerusform>%n package will be installed (%1 to download):</numerusform>
@@ -185,7 +185,39 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="353"/>
+        <location filename="../src/transaction.cpp" line="189"/>
+        <source>%n package(s) will be installed (%1 to download), %2 removed:</source>
+        <translation>
+            <numerusform>%n package will be installed (%1 to download), %2 removed:</numerusform>
+            <numerusform>%n packages will be installed (%1 to download), %2 removed:</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="186"/>
+        <source>%n package(s) will be updated (%1 to download):</source>
+        <translation>
+            <numerusform>%n package will be updated (%1 to download):</numerusform>
+            <numerusform>%n packages will be updated (%1 to download):</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="185"/>
+        <source>%n package(s) will be updated (%1 to download), %2 removed:</source>
+        <translation>
+            <numerusform>%n package will be updated (%1 to download), %2 removed:</numerusform>
+            <numerusform>%n packages will be updated (%1 to download), %2 removed:</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="238"/>
+        <source>This operation conflicts with %n installed package(s) (%1). Continuing will remove them.</source>
+        <translation>
+            <numerusform>This operation conflicts with %n installed package (%1). Continuing will remove it.</numerusform>
+            <numerusform>This operation conflicts with %n installed packages (%1). Continuing will remove them.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/alpmdb.cpp" line="121"/>
         <source>%1 cannot be removed: %n installed package(s) depend on them.</source>
         <translation>
             <numerusform>%1 cannot be removed: %n installed package depends on them.</numerusform>
@@ -193,7 +225,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="354"/>
+        <location filename="../src/alpmdb.cpp" line="122"/>
         <source>%1 cannot be removed: %n installed package(s) depend on it.</source>
         <translation>
             <numerusform>%1 cannot be removed: %n installed package depends on it.</numerusform>
