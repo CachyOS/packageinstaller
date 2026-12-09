@@ -71,6 +71,31 @@ class TestPackageFilter : public QObject {
         QCOMPARE(m_filter.count(), 5);
     }
 
+    void searchHyphenatedName_data() {
+        QTest::addColumn<QString>("title");
+        QTest::newRow("ascii") << u"GPU decoder"_s;
+        QTest::newRow("localized") << u"GPU décodeur"_s;
+    }
+
+    void searchHyphenatedName() {
+        QFETCH(QString, title);
+        Package pkg;
+        pkg.name    = u"rocprof-trace-decoder"_s;
+        pkg.title   = title;
+        pkg.summary = u"Decoder for AMD GPU thread traces"_s;
+        m_model.replace([&] { m_list = PackageList({pkg}); });
+
+        const QStringList expected{pkg.name};
+        m_filter.setQuery(pkg.name);
+        QCOMPARE(shown(m_filter), expected);
+        m_filter.setQuery(u"rocprof trace decoder"_s);
+        QCOMPARE(shown(m_filter), expected);
+        m_filter.setQuery(u"TRACE DEC"_s);
+        QCOMPARE(shown(m_filter), expected);
+        m_filter.setQuery(u"thread traces"_s);
+        QCOMPARE(shown(m_filter), expected);
+    }
+
  private:
     PackageList m_list;
     PackageModel m_model{m_list};
