@@ -57,7 +57,7 @@
     <message>
         <location filename="../src/appimageclient.cpp" line="404"/>
         <source>The AppImage unpacks to more than 1 GiB before its name and icon can be read, so it was not added.</source>
-        <translation>Прежде чем удаётся прочитать имя и значок, AppImage распаковывается более чем в 1 ГиБ, поэтому он не был добавлен.</translation>
+        <translation>Чтобы прочитать имя и значок, AppImage пришлось бы распаковать более чем на 1 ГиБ, поэтому он не добавлен.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="426"/>
@@ -856,7 +856,7 @@
     <message>
         <location filename="../qml/AurPage.qml" line="71"/>
         <source>%1, held back</source>
-        <translation>%1, удерживается</translation>
+        <translation>%1, закреплена</translation>
     </message>
     <message>
         <location filename="../qml/AurPage.qml" line="73"/>
@@ -885,7 +885,7 @@
     <message>
         <location filename="../qml/AurPage.qml" line="80"/>
         <source>Version %1 is held back in pacman.conf</source>
-        <translation>Версия %1 удерживается в pacman.conf</translation>
+        <translation>Версия %1 закреплена в pacman.conf</translation>
     </message>
     <message>
         <location filename="../qml/AurPage.qml" line="81"/>
@@ -1159,12 +1159,12 @@
     <message>
         <location filename="../qml/FlatpakDetailsPage.qml" line="87"/>
         <source>Your user only</source>
-        <translation>Только для вас</translation>
+        <translation>Только вашей учётной записи</translation>
     </message>
     <message>
         <location filename="../qml/FlatpakDetailsPage.qml" line="88"/>
         <source>All users</source>
-        <translation>Все пользователи</translation>
+        <translation>Всех пользователей</translation>
     </message>
     <message>
         <location filename="../qml/FlatpakDetailsPage.qml" line="91"/>
@@ -1386,7 +1386,7 @@
         <location filename="../qml/Look.qml" line="271"/>
         <location filename="../qml/Look.qml" line="292"/>
         <source>Community palette by %1</source>
-        <translation>Палитра сообщества от %1</translation>
+        <translation>Палитра сообщества, автор: %1</translation>
     </message>
     <message>
         <location filename="../qml/Look.qml" line="382"/>
@@ -1396,7 +1396,7 @@
     <message>
         <location filename="../qml/Look.qml" line="382"/>
         <source>Check</source>
-        <translation>Проверить</translation>
+        <translation>Внимание</translation>
     </message>
     <message>
         <location filename="../qml/Look.qml" line="382"/>
@@ -1512,7 +1512,7 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="39"/>
         <source>Follow the desktop</source>
-        <translation>Как в окружении рабочего стола</translation>
+        <translation>Как в системе</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="40"/>
@@ -1582,7 +1582,7 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="170"/>
         <source>Rank the mirrors by speed</source>
-        <translation>Сортировка зеркал по скорости</translation>
+        <translation>Ранжирование зеркал по скорости</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="171"/>
@@ -1804,7 +1804,7 @@
     <message>
         <location filename="../src/transaction.cpp" line="345"/>
         <source>Already installed and up to date.</source>
-        <translation>Уже установлен, последняя версия.</translation>
+        <translation>Уже установлена последняя версия.</translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="345"/>
@@ -1957,7 +1957,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../qml/UpdatesPage.qml" line="70"/>
         <source>Your system is up to date.</source>
-        <translation>Система обновлена.</translation>
+        <translation>Система в актуальном состоянии.</translation>
     </message>
 </context>
 <context>
@@ -2038,7 +2038,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="93"/>
         <source>Editing sudo, polkit, PAM or the library preload list can give lasting, silent root access.</source>
-        <translation>Изменение sudo, polkit, PAM или списка предзагрузки библиотек может дать постоянный скрытый доступ root.</translation>
+        <translation>Изменение sudo, polkit, PAM или списка предзагрузки библиотек может дать постоянный скрытый root-доступ.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="96"/>
@@ -2193,12 +2193,12 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="604"/>
         <source>Downloads from a file-sharing, paste or link-shortening service</source>
-        <translation>Загружает с файлообменника, сервиса заметок или сокращателя ссылок</translation>
+        <translation>Загружает с файлообменника, сервиса вроде pastebin или сокращателя ссылок</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="605"/>
         <source>Anybody can upload to %1 anonymously and replace the file later.</source>
-        <translation>Любой может анонимно загрузить файл на %1 и позже заменить его.</translation>
+        <translation>Любой может анонимно выложить файл на %1 и позже заменить его.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="611"/>
@@ -2273,7 +2273,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="847"/>
         <source>Submitted by %1, now maintained by %2. Taking over an abandoned package is a known way to slip in malware.</source>
-        <translation>Отправлен %1, теперь сопровождается %2. Перехват заброшенного пакета является известным способом подсунуть вредоносный код.</translation>
+        <translation>Пакет отправил %1, а сопровождает теперь %2. Перехват заброшенного пакета — известный способ подсунуть вредоносный код.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="850"/>
