@@ -736,22 +736,24 @@ QString AurClient::blockedReason(const QStringList& names, bool verifyContents) 
     return {};
 }
 
-std::expected<QStringList, QString> AurClient::buildDirectories(const QStringList& names) const {
+std::expected<QString, QString> AurClient::prepareBuild(const QStringList& names) {
     if (auto reason = blockedReason(names, true); !reason.isEmpty()) {
         return std::unexpected(std::move(reason));
     }
-    QStringList directories;
-    for (const auto& name : names) {
-        directories << m_checkouts.value(m_pkgbaseOf.value(name)).directory;
-    }
-    directories.removeDuplicates();
-    return directories;
-}
-
-QString AurClient::buildWorkingDirectory() const {
-    const auto directory = m_cacheRoot + u"/empty"_s;
-    QDir(directory).removeRecursively();
+    // paru looks for "./name" in every recipe below the directory it runs in
+    const auto directory = u"%1/build-%2"_s.arg(m_cacheRoot).arg(++m_cloneCount);
     QDir().mkpath(directory);
+    for (const auto& name : names) {
+        auto& checkout    = m_checkouts[m_pkgbaseOf.value(name)];
+        const auto target = directory + u'/' + m_pkgbaseOf.value(name);
+        if (checkout.directory == target) {
+            continue;  // another package of the same recipe
+        }
+        if (!QDir().rename(checkout.directory, target)) {
+            return std::unexpected(tr("%1 has to be reviewed again.").arg(name));
+        }
+        checkout.directory = target;
+    }
     return directory;
 }
 

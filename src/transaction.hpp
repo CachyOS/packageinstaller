@@ -93,9 +93,9 @@ class Transaction : public QObject {
 
     /// Starts a new operation and computes what it would do. Ignored while one is active.
     Q_INVOKABLE void prepare(Kind kind, const QStringList& targets);
-    /// Builds reviewed AUR checkouts. `directories` hold the PKGBUILDs of `names`;
-    /// `workingDirectory` must be empty, paru also looks for PKGBUILDs below it.
-    void prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory);
+    /// Builds and installs `names` from the reviewed AUR checkouts in `directory`, which
+    /// must hold nothing else: paru looks for the PKGBUILDs below it.
+    void prepareAur(const QStringList& names, const QString& directory);
     /// Runs `flatpak` with `arguments`; `names` is what the dialog calls the operation.
     /// `cleanup` is a second run that follows a successful first one and may fail.
     void prepareFlatpak(Kind kind, const QStringList& names, const QStringList& arguments, const QStringList& cleanup = {});

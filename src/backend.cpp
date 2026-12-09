@@ -345,11 +345,11 @@ void Backend::installFromAur(const QString& name) {
 
 void Backend::installManyFromAur(const QStringList& names) {
     if (m_aurEnabled && m_paruAvailable && !names.isEmpty()) {
-        const auto directories = m_aur.buildDirectories(names);
-        if (!directories) {
-            emit notice(directories.error());
+        const auto directory = m_aur.prepareBuild(names);
+        if (!directory) {
+            emit notice(directory.error());
             return;
         }
-        m_transaction.prepareAur(names, *directories, m_aur.buildWorkingDirectory());
+        m_transaction.prepareAur(names, *directory);
     }
 }

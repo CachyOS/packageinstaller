@@ -193,21 +193,24 @@ void Transaction::prepare(Kind kind, const QStringList& targets) {
     begin(kind, targets);
 }
 
-void Transaction::prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory) {
-    if (m_state != Idle || names.isEmpty() || directories.isEmpty()) {
+void Transaction::prepareAur(const QStringList& names, const QString& directory) {
+    if (m_state != Idle || names.isEmpty() || directory.isEmpty()) {
         return;
     }
     // paru builds the checkouts that were reviewed in our own UI and nothing else: with
     // an AUR address that cannot be reached it stops when a dependency would have to
     // come from the AUR, instead of downloading and building a recipe nobody looked at.
+    // "./name" installs that package alone, -B every package that its recipe makes.
     // Its install steps go through our helper, under one polkit action that remembers
     // the authentication, so the password is asked for once and not once per step.
     m_program = u"paru"_s;
-    m_args    = QStringList{u"-B"_s, u"-i"_s, u"--noconfirm"_s, u"--nosudoloop"_s, u"--sudo"_s, u"pkexec"_s,
+    m_args    = QStringList{u"-S"_s, u"--noconfirm"_s, u"--nosudoloop"_s, u"--sudo"_s, u"pkexec"_s,
                    u"--sudoflags"_s, helperPath(), u"--mode=pkgbuilds"_s,
-                   u"--aururl"_s, u"http://127.0.0.1:1"_s, u"--aurrpcurl"_s, u"http://127.0.0.1:1/rpc"_s}
-        + directories;
-    m_workingDirectory = workingDirectory;
+                   u"--aururl"_s, u"http://127.0.0.1:1"_s, u"--aurrpcurl"_s, u"http://127.0.0.1:1/rpc"_s};
+    for (const auto& name : names) {
+        m_args << u"./"_s + name;
+    }
+    m_workingDirectory = directory;
     begin(AurInstall, names);
 }
 
