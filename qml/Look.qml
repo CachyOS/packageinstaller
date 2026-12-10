@@ -354,6 +354,10 @@ QtObject {
     /// room kept free for a vertical scroll bar
     readonly property int gutter: 12
     readonly property int textMaxWidth: 820
+    readonly property int selectionBarHeight: 62
+    readonly property int selectionBarMargin: 18
+    /// clearance kept at the bottom of scrollable views while the selection bar is shown
+    readonly property int selectionBarInset: selectionBarHeight + selectionBarMargin + 12
     readonly property color scrim: "#99000000"
 
     readonly property int fontCaption: 11

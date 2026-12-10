@@ -108,6 +108,33 @@
     </message>
 </context>
 <context>
+    <name>SelectionBar</name>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="30"/>
+        <source>%n package(s) selected</source>
+        <translation>
+            <numerusform>%n package selected</numerusform>
+            <numerusform>%n packages selected</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="62"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Remove %n package</numerusform>
+            <numerusform>Remove %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="70"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Install %n package</numerusform>
+            <numerusform>Install %n packages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Transaction</name>
     <message numerus="yes">
         <location filename="../src/transaction.cpp" line="82"/>

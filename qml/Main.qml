@@ -148,10 +148,11 @@ ApplicationWindow {
                 continue;
             const top = item.mapToItem(view.contentItem, 0, 0).y;
             const bottom = top + item.height;
+            const bottomPad = 16 + (Backend.selectedCount > 0 ? Look.selectionBarHeight + Look.selectionBarMargin : 0);
             if (top - 16 < view.contentY)
                 view.contentY = Math.max(view.originY, top - 16);
-            else if (bottom + 16 > view.contentY + view.height)
-                view.contentY = Math.min(view.originY + view.contentHeight - view.height, bottom + 16 - view.height);
+            else if (bottom + bottomPad > view.contentY + view.height)
+                view.contentY = Math.min(view.originY + view.contentHeight - view.height, bottom + bottomPad - view.height);
             return;
         }
     }
@@ -449,6 +450,15 @@ ApplicationWindow {
         }
     }
 
+    SelectionBar {
+        id: selectionBar
+        x: sidebar.width + (stack.width - width) / 2
+        y: root.height - height - Look.selectionBarMargin
+        width: Math.min(stack.width - 2 * Look.pagePadding, 680)
+        height: implicitHeight
+        z: 50
+    }
+
     // The back and forward buttons of a mouse, anywhere in the window. Other buttons pass
     // through, and a modal dialog covers this like everything else.
     MouseArea {
@@ -502,7 +512,7 @@ ApplicationWindow {
     Popup {
         id: toast
         x: (root.width - width) / 2
-        y: root.height - height - 24
+        y: root.height - height - (selectionBar.visible ? Look.selectionBarInset : 24)
         width: Math.min(root.width - 80, 560)
         padding: 0
         background: null
