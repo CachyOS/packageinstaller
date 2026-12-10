@@ -19,19 +19,19 @@
 #include "pi/file_utils.hpp"
 
 #include <cerrno>   // for errno
-#include <cstdio>   // for fopen, fread, feof, ferror, fclose, fileno
 #include <cstring>  // for strerror
 
 #include <fcntl.h>     // for open, O_*
 #include <sys/stat.h>  // for fstat
 #include <unistd.h>    // for close, read
 
-#include <algorithm>     // for min, max
+#include <algorithm>     // for min
 #include <filesystem>    // for create_directories, copy_file
 #include <fstream>       // for ifstream, ofstream
-#include <memory>        // for unique_ptr
+#include <limits>        // for numeric_limits
 #include <string>        // for getline
 #include <system_error>  // for error_code
+#include <utility>       // for move
 
 #include <fmt/compile.h>
 #include <fmt/format.h>
@@ -41,54 +41,119 @@ namespace fs = std::filesystem;
 
 namespace {
 
-struct FileCloser {
-    void operator()(std::FILE* file) const noexcept { std::fclose(file); }
+class InputFile final {
+ public:
+    explicit InputFile(std::string_view path, int flags = 0) noexcept
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): POSIX open with read-only flags.
+      : fd{::open(std::string{path}.c_str(), O_RDONLY | O_CLOEXEC | O_NOCTTY | flags)} { }
+    ~InputFile() {
+        if (fd >= 0) {
+            ::close(fd);
+        }
+    }
+
+    InputFile(const InputFile&)                    = delete;
+    auto operator=(const InputFile&) -> InputFile& = delete;
+    InputFile(InputFile&&)                         = delete;
+    auto operator=(InputFile&&) -> InputFile&      = delete;
+
+    const int fd;
 };
 
-struct FdCloser {
-    int fd;
-    ~FdCloser() { ::close(fd); }
+constexpr auto kUnlimited   = std::numeric_limits<std::size_t>::max();
+constexpr auto kBuffMaxRead = 8192;
+
+enum class ReadMode : std::uint8_t {
+    Whole,
+    Prefix,
 };
+
+// TODO(vnepogodin): that should be also part of gucc and shared system lib
+auto read_up_to(int fd, std::string_view path, std::size_t size_hint, std::size_t limit) noexcept -> pi::Result<std::string> {
+    std::string bytes;
+    auto target = std::min(size_hint, limit);
+    if (target < limit) {
+        // zero size hint can still use the inline
+        target = std::min(limit, std::max(target + 1, bytes.capacity()));
+    }
+    while (bytes.size() < limit) {
+        const auto offset = bytes.size();
+        if (offset == target) {
+            target += std::min<std::size_t>(kBuffMaxRead, limit - offset);
+        }
+
+        // fastpath
+        int error{};
+        bytes.resize_and_overwrite(target, [&](char* out, std::size_t) noexcept {
+            const auto got = ::read(fd, out + offset, target - offset);
+            if (got < 0) {
+                error = errno;
+                return offset;
+            }
+            return offset + static_cast<std::size_t>(got);
+        });
+        if (error == EINTR) {
+            continue;
+        }
+        if (error != 0) {
+            return pi::make_error(pi::ErrorCode::FileIo, FMT_COMPILE("failed to read {}: {}"), path, std::strerror(error));
+        }
+        if (bytes.size() == offset) {
+            break;
+        }
+    }
+    return bytes;
+}
+
+auto read_stream(int fd, std::string_view path, std::size_t size_hint, std::size_t limit, ReadMode mode) noexcept -> pi::Result<std::string> {
+    if (mode == ReadMode::Prefix || limit == kUnlimited) {
+        return read_up_to(fd, path, size_hint, limit);
+    }
+    if (size_hint <= limit) {
+        // procfs reports zero and ordinary files can grow..
+        auto bytes = read_up_to(fd, path, size_hint, limit + 1);
+        if (!bytes || bytes->size() <= limit) {
+            return bytes;
+        }
+    }
+    return pi::make_error(pi::ErrorCode::InvalidArgument, FMT_COMPILE("{} is larger than {} bytes"), path, limit);
+}
+
+auto read_regular(std::string_view path, std::size_t limit, pi::file_utils::Links links, ReadMode mode) noexcept -> pi::Result<std::string> {
+    // O_NONBLOCK lets us reject a FIFO without waiting for a writer.
+    const int flags = O_NONBLOCK | (links == pi::file_utils::Links::Refuse ? O_NOFOLLOW : 0);
+    const InputFile file{path, flags};
+    if (file.fd < 0) {
+        return pi::make_error(pi::ErrorCode::FileIo, FMT_COMPILE("failed to open {}: {}"), path, std::strerror(errno));
+    }
+    struct stat st{};
+    if (::fstat(file.fd, &st) != 0) {
+        return pi::make_error(pi::ErrorCode::FileIo, FMT_COMPILE("failed to stat {}: {}"), path, std::strerror(errno));
+    }
+    if (!S_ISREG(st.st_mode)) {
+        return pi::make_error(pi::ErrorCode::InvalidArgument, FMT_COMPILE("{} is not a regular file"), path);
+    }
+    return read_stream(file.fd, path, static_cast<std::size_t>(st.st_size), limit, mode);
+}
 
 }  // namespace
 
 namespace pi::file_utils {
 
 auto read_whole_file(std::string_view filepath) noexcept -> std::string {
-    const std::string path{filepath};
-    const std::unique_ptr<std::FILE, FileCloser> file{std::fopen(path.c_str(), "rb")};
-    if (!file) {
+    const InputFile file{filepath};
+    if (file.fd < 0) {
         spdlog::error("[READWHOLEFILE] '{}' read failed: {}", filepath, std::strerror(errno));
         return {};
     }
-
-    std::string content{};
-    const auto read_at = [&content, stream = file.get()](std::size_t offset, std::size_t count) noexcept {
-        std::size_t got{};
-        content.resize_and_overwrite(offset + count, [&](char* buf, std::size_t) noexcept {
-            got = std::fread(buf + offset, sizeof(char), count, stream);
-            return offset + got;
-        });
-        return got;
-    };
-
     struct stat st{};
-    const auto size = ::fstat(::fileno(file.get()), &st) == 0 && st.st_size > 0
-        ? static_cast<std::size_t>(st.st_size)
-        : 0;
-
-    // fast path
-    const auto got = size > 0 ? read_at(0, size) : 0;
-    // procfs reports size 0 and sysfs reports a page
-    if (size == 0 || (got < size && std::feof(file.get()) == 0 && std::ferror(file.get()) == 0)) {
-        constexpr std::size_t kChunk = 4096;
-        while (read_at(content.size(), kChunk) > 0) { }
-    }
-    if (std::ferror(file.get()) != 0) {
-        spdlog::error("[READWHOLEFILE] '{}' read failed: {}", filepath, std::strerror(errno));
+    const auto size = ::fstat(file.fd, &st) == 0 && st.st_size > 0 ? static_cast<std::size_t>(st.st_size) : 0;
+    auto bytes      = read_stream(file.fd, filepath, size, kUnlimited, ReadMode::Whole);
+    if (!bytes) {
+        spdlog::error("[READWHOLEFILE] {}", bytes.error().context);
         return {};
     }
-    return content;
+    return *std::move(bytes);
 }
 
 auto read_first_line(std::string_view filepath) noexcept -> std::string {
@@ -144,51 +209,11 @@ auto copy_file(std::string_view from, std::string_view to) noexcept -> Result<vo
 }
 
 auto read_whole_file(std::string_view filepath, std::size_t max_size, Links links) noexcept -> Result<std::string> {
-    // TODO(vnepogodin): that should be also part of gucc and shared system lib
+    return read_regular(filepath, max_size, links, ReadMode::Whole);
+}
 
-    const std::string path{filepath};
-    // O_NONBLOCK keeps a FIFO from hanging the open, regular files ignore it
-    const auto flags = O_RDONLY | O_CLOEXEC | O_NOCTTY | O_NONBLOCK | (links == Links::Refuse ? O_NOFOLLOW : 0);
-    const auto fd    = ::open(path.c_str(), flags);
-    if (fd < 0) {
-        return make_error(ErrorCode::FileIo, FMT_COMPILE("failed to open {}: {}"), filepath, std::strerror(errno));
-    }
-    const FdCloser closer{fd};
-
-    struct stat st{};
-    if (::fstat(fd, &st) != 0) {
-        return make_error(ErrorCode::FileIo, FMT_COMPILE("failed to stat {}: {}"), filepath, std::strerror(errno));
-    }
-    if (!S_ISREG(st.st_mode)) {
-        return make_error(ErrorCode::InvalidArgument, FMT_COMPILE("{} is not a regular file"), filepath);
-    }
-    const auto too_large = [&] {
-        return make_error(ErrorCode::InvalidArgument, FMT_COMPILE("{} is larger than {} bytes"), filepath, max_size);
-    };
-    if (static_cast<std::size_t>(st.st_size) > max_size) {
-        return too_large();
-    }
-
-    // the file can still grow after fstat
-    std::string content{};
-    auto count = static_cast<std::size_t>(st.st_size) + 1;
-    ::ssize_t got{};
-    do {
-        const auto offset = content.size();
-        content.resize_and_overwrite(offset + count, [&](char* buf, std::size_t) noexcept {
-            got = ::read(fd, buf + offset, count);
-            return offset + static_cast<std::size_t>(std::max<::ssize_t>(got, 0));
-        });
-        if (content.size() > max_size) {
-            return too_large();
-        }
-        count = std::min<std::size_t>(4096, max_size - content.size()) + 1;
-    } while (got > 0);
-
-    if (got < 0) {
-        return make_error(ErrorCode::FileIo, FMT_COMPILE("failed to read {}: {}"), filepath, std::strerror(errno));
-    }
-    return content;
+auto read_head(std::string_view filepath, std::size_t size, Links links) noexcept -> Result<std::string> {
+    return read_regular(filepath, size, links, ReadMode::Prefix);
 }
 
 }  // namespace pi::file_utils

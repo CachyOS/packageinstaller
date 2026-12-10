@@ -2,20 +2,17 @@
 #include "alpmdb.hpp"
 #include "qt_utils.hpp"
 
+#include "pi/alpm.hpp"
 #include "pi/pacman_conf.hpp"
 
+#include <string_view>
+#include <unordered_map>
+
 #include <QCoreApplication>
-#include <QHash>
-#include <QSet>
-
-#include <alpm.h>
-
-#include <functional>
-#include <memory>
 
 using namespace Qt::StringLiterals;
 
-QString Package::source() const {
+auto Package::source() const -> QString {
     if (foreign()) {
         return u"local"_s;
     }
@@ -24,135 +21,87 @@ QString Package::source() const {
 
 namespace {
 
-using Handle = std::unique_ptr<alpm_handle_t, decltype(&alpm_release)>;
+class Texts final {
+ public:
+    [[nodiscard]] static auto operator()(std::string_view text) -> QString { return qt_utils::to_qstring(text); }
 
-/// A handle with every sync repository registered, in pacman.conf order.
-std::expected<Handle, QString> open(const pi::pacman_conf::Config& config) {
-    alpm_errno_t err{};
-    Handle handle(alpm_initialize("/", config.db_path.c_str(), &err), &alpm_release);
-    if (!handle) {
-        return std::unexpected(QCoreApplication::translate("alpmdb", "Failed to open the pacman database: %1")
-                                   .arg(QString::fromUtf8(alpm_strerror(err))));
+    template <typename T>
+    [[nodiscard]] auto operator()(const pi::alpm::TextList<T>& texts) -> QStringList {
+        return texts.template to<QStringList>([this](std::string_view text) { return shared(text); });
     }
-    for (const auto& repo : config.repos) {
-        alpm_register_syncdb(handle.get(), repo.c_str(), ALPM_SIG_USE_DEFAULT);
-    }
-    // let libalpm match the names, patterns and groups the way pacman does
-    for (const auto& pattern : config.ignore_pkg) {
-        alpm_option_add_ignorepkg(handle.get(), pattern.c_str());
-    }
-    for (const auto& group : config.ignore_group) {
-        alpm_option_add_ignoregroup(handle.get(), group.c_str());
-    }
-    return handle;
-}
 
-/// Dependency and licence names repeat across thousands of packages; one copy of each is kept.
-using Interned = QSet<QString>;
-
-template <typename T, typename Proj = std::identity>
-QStringList toStringList(alpm_list_t* list, Interned& interned, Proj proj = {}) {
-    QStringList out;
-    out.reserve(static_cast<qsizetype>(alpm_list_count(list)));
-    for (auto* it = list; it != nullptr; it = alpm_list_next(it)) {
-        out << *interned.insert(QString::fromUtf8(std::invoke(proj, static_cast<T*>(it->data))));
+    // NOTE: hackish way to get around with allocations for UI
+    [[nodiscard]] auto shared(std::string_view text) -> QString {
+        // the views stay valid while the handle is open, which outlives this
+        const auto [it, added] = m_shared.try_emplace(text);
+        if (added) {
+            it->second = qt_utils::to_qstring(text);
+        }
+        return it->second;
     }
-    return out;
-}
 
-Package fromAlpm(alpm_pkg_t* pkg, const QString& repo, Interned& interned) {
+ private:
+    std::unordered_map<std::string_view, QString> m_shared;
+};
+
+auto toPackage(const pi::alpm::PackageView& pkg, Texts& texts) -> Package {
     Package p;
-    p.name         = QString::fromUtf8(alpm_pkg_get_name(pkg));
-    p.version      = QString::fromUtf8(alpm_pkg_get_version(pkg));
-    p.description  = QString::fromUtf8(alpm_pkg_get_desc(pkg));
-    p.url          = QString::fromUtf8(alpm_pkg_get_url(pkg));
-    p.repo         = repo;
-    p.licenses     = toStringList<const char>(alpm_pkg_get_licenses(pkg), interned);
-    p.depends      = toStringList<alpm_depend_t>(alpm_pkg_get_depends(pkg), interned, &alpm_depend_t::name);
-    p.installSize  = static_cast<qint64>(alpm_pkg_get_isize(pkg));
-    p.downloadSize = static_cast<qint64>(alpm_pkg_get_size(pkg));
-    p.title        = p.name;
-    p.summary      = p.description;
+    p.name             = texts(pkg.name);
+    p.version          = texts(pkg.version);
+    p.installedVersion = texts(pkg.installed_version);
+    p.description      = texts(pkg.description);
+    p.repo             = texts.shared(pkg.repo);
+    p.url              = texts(pkg.url);
+    p.licenses         = texts(pkg.licenses);
+    p.depends          = texts(pkg.depends);
+    p.installSize      = pkg.install_size;
+    p.downloadSize     = pkg.download_size;
+    p.installDate      = pkg.install_date;
+    p.upgradable       = pkg.upgradable;
+    p.ignored          = pkg.ignored;
+    p.title            = p.name;
+    p.summary          = p.description;
     return p;
+}
+
+auto openError(const pi::Error& error) -> QString {
+    return QCoreApplication::translate("alpmdb", "Failed to open the pacman database: %1").arg(qt_utils::to_qstring(error.context));
 }
 
 }  // namespace
 
 namespace alpmdb {
 
-int vercmp(const QString& a, const QString& b) {
-    return alpm_pkg_vercmp(a.toUtf8().constData(), b.toUtf8().constData());
+std::int32_t vercmp(const QString& a, const QString& b) {
+    return pi::alpm::vercmp(a.toUtf8().constData(), b.toUtf8().constData());
 }
 
-QStringList unsatisfied(const QStringList& depends) {
-    const auto handle = open(pi::pacman_conf::read());
+auto unsatisfied(const QStringList& depends) -> QStringList {
+    const auto handle = pi::alpm::Handle::open();
+    return handle ? qt_utils::to_qstring_list(handle->unsatisfied(qt_utils::to_std_strings(depends))) : depends;
+}
+
+auto load() -> std::expected<Databases, QString> {
+    const auto config = pi::pacman_conf::read_checked();
+    if (!config) {
+        return std::unexpected(openError(config.error()));
+    }
+    const auto handle = pi::alpm::Handle::open(*config);
     if (!handle) {
-        return depends;
-    }
-    auto* installed = alpm_db_get_pkgcache(alpm_get_localdb(handle->get()));
-    auto* sync      = alpm_get_syncdbs(handle->get());
-
-    QStringList out;
-    for (const auto& depend : depends) {
-        const auto text = depend.toUtf8();
-        if (alpm_find_satisfier(installed, text.constData()) == nullptr
-            && alpm_find_dbs_satisfier(handle->get(), sync, text.constData()) == nullptr) {
-            out << depend;
-        }
-    }
-    return out;
-}
-
-std::expected<Databases, QString> load() {
-    const auto config = pi::pacman_conf::read();
-    const auto opened = open(config);
-    if (!opened) {
-        return std::unexpected(opened.error());
-    }
-    auto* handle = opened->get();
-
-    Databases result{.packages = {},
-        .dbPath                = qt_utils::to_qstring(config.db_path),
-        .repos                 = qt_utils::to_qstring_list(config.repos)};
-    auto& packages = result.packages;
-    QHash<QString, qsizetype> index;
-    QList<alpm_pkg_t*> candidates;  // the repository package behind each entry
-    Interned interned;
-
-    for (auto* db = alpm_get_syncdbs(handle); db != nullptr; db = alpm_list_next(db)) {
-        auto* sync      = static_cast<alpm_db_t*>(db->data);
-        const auto repo = QString::fromUtf8(alpm_db_get_name(sync));
-        for (auto* it = alpm_db_get_pkgcache(sync); it != nullptr; it = alpm_list_next(it)) {
-            auto* pkg       = static_cast<alpm_pkg_t*>(it->data);
-            const auto name = QString::fromUtf8(alpm_pkg_get_name(pkg));
-            if (index.contains(name)) {
-                continue;  // an earlier repository wins
-            }
-            index.insert(name, packages.size());
-            packages << fromAlpm(pkg, repo, interned);
-            candidates << pkg;
-        }
+        return std::unexpected(openError(handle.error()));
     }
 
-    for (auto* it = alpm_db_get_pkgcache(alpm_get_localdb(handle)); it != nullptr; it = alpm_list_next(it)) {
-        auto* pkg          = static_cast<alpm_pkg_t*>(it->data);
-        const auto name    = QString::fromUtf8(alpm_pkg_get_name(pkg));
-        const auto version = QString::fromUtf8(alpm_pkg_get_version(pkg));
-        if (const auto found = index.constFind(name); found != index.cend()) {
-            auto& p            = packages[*found];
-            p.installedVersion = version;
-            // like pacman: held back when the installed package or its update is ignored,
-            // which matters when a new version joins an ignored group
-            p.ignored    = alpm_pkg_should_ignore(handle, pkg) != 0 || alpm_pkg_should_ignore(handle, candidates.at(*found)) != 0;
-            p.upgradable = !p.ignored && vercmp(version, p.version) < 0;
-        } else {
-            auto p             = fromAlpm(pkg, u"local"_s, interned);
-            p.installedVersion = version;
-            p.ignored          = alpm_pkg_should_ignore(handle, pkg) != 0;
-            packages << p;
-        }
-    }
-    packages.squeeze();
+    Databases result{
+        .packages = {},
+        .dbPath   = qt_utils::to_qstring(config->db_path),
+        .repos    = qt_utils::to_qstring_list(config->repos),
+    };
+
+    Texts texts;
+    handle->for_each_package([&](const pi::alpm::PackageView& pkg) {
+        result.packages.append(toPackage(pkg, texts));
+    });
+    result.packages.squeeze();
     return result;
 }
 

@@ -118,3 +118,53 @@ TEST_CASE("conf set_value")
         REQUIRE_EQ(set_value(conf, "Autologin"sv, "User"sv, "neo"sv), "[Other]\nUser=keep\n\n[Autologin]\nUser=neo\n");
     }
 }
+
+TEST_CASE("parse_groups")
+{
+    SECTION("desktop entry")
+    {
+        const auto groups = conf::parse_groups("# comment\nName=before any group\n[Desktop Entry]\r\nName = App \nName=Second\nExec=app %U\n=novalue\nnoequals\n\n[Desktop Action new]\nName=New\n"sv);
+        REQUIRE(groups.size() == 2);
+        CHECK(groups[0].name == "Desktop Entry");
+        CHECK(groups[0].value("Name"sv) == "App"sv);
+        CHECK(groups[0].value("Exec"sv) == "app %U"sv);
+        CHECK(groups[0].entries.size() == 2);
+        CHECK_FALSE(groups[0].value("noequals"sv));
+        CHECK(groups[1].value("Name"sv) == "New"sv);
+    }
+    SECTION("value keeps later separators")
+    {
+        const auto groups = conf::parse_groups("[a]\nExec=env A=1 app\n"sv);
+        CHECK(groups[0].value("Exec"sv) == "env A=1 app"sv);
+    }
+    SECTION("repeated group is dropped")
+    {
+        const auto groups = conf::parse_groups("[a]\nk=1\n[b]\n[a]\nk=2\nj=3\n"sv);
+        REQUIRE(groups.size() == 2);
+        CHECK(groups[0].value("k"sv) == "1"sv);
+        CHECK_FALSE(groups[0].value("j"sv));
+        CHECK(conf::find_group(groups, "b"sv) == &groups[1]);
+        CHECK(conf::find_group(groups, "c"sv) == nullptr);
+    }
+    SECTION("keys are case sensitive by default")
+    {
+        const auto groups = conf::parse_groups("[a]\nKey=1\n"sv);
+        CHECK_FALSE(groups[0].value("key"sv));
+    }
+    SECTION("configparser")
+    {
+        const auto groups = conf::parse_groups("[app.x]\nFile_Path : /a=b\n; comment\n  continued line\nother = 1\n"sv, conf::kConfigParser);
+        REQUIRE(groups.size() == 1);
+        CHECK(groups[0].value("file_path"sv) == "/a=b"sv);
+        CHECK(groups[0].value("other"sv) == "1"sv);
+        CHECK(groups[0].entries.size() == 2);
+    }
+    SECTION("empty and hostile")
+    {
+        CHECK(conf::parse_groups(""sv).empty());
+        CHECK(conf::parse_groups("no groups=here\n"sv).empty());
+        CHECK(conf::parse_groups("["sv).empty());
+        CHECK(conf::parse_groups("[]\nk=v"sv).at(0).name.empty());
+        CHECK(conf::parse_groups("[a]\nk=v\0w\n"sv).at(0).value("k"sv)->size() == 3);
+    }
+}

@@ -59,6 +59,9 @@ auto rewrite_lines(std::string_view filepath, Fn&& fn) noexcept -> Result<void> 
 
 [[nodiscard]] auto read_whole_file(std::string_view filepath, std::size_t max_size, Links links) noexcept -> Result<std::string>;
 
+/// The first @p size bytes of a regular file, fewer when it is shorter.
+[[nodiscard]] auto read_head(std::string_view filepath, std::size_t size, Links links) noexcept -> Result<std::string>;
+
 }  // namespace pi::file_utils
 
 #endif  // FILE_UTILS_HPP
