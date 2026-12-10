@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "updatenotice.hpp"
+#include "qt_utils.hpp"
 
 #include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkReply>
 
 using namespace Qt::StringLiterals;
@@ -18,53 +17,7 @@ QUrl noticeUrl() {
     return QUrl(custom.isEmpty() ? QString(NOTICE_URL) : custom);
 }
 
-/// The sentence the server sends when there is no notice.
-bool saysNone(const QByteArray& answer) {
-    return answer.trimmed() == "No notice found";
-}
-
 }  // namespace
-
-namespace updatenotice {
-
-std::optional<Message> parse(const QByteArray& answer) {
-    if (saysNone(answer)) {
-        return Message{};
-    }
-    const auto document = QJsonDocument::fromJson(answer);
-    if (!document.isObject()) {
-        return std::nullopt;
-    }
-    const auto object = document.object();
-    Message message{.id = object.value("id"_L1).toString(), .body = object.value("body"_L1).toString()};
-    // line breaks that reach us still escaped
-    message.body.replace("\\n"_L1, "\n"_L1);
-    message.body = message.body.trimmed();
-    // like pacman: an object without both parts is no notice
-    if (message.id.isEmpty() || message.body.isEmpty()) {
-        return Message{};
-    }
-    return message;
-}
-
-std::optional<Message> read(bool notFound, const QByteArray& answer) {
-    if (!notFound) {
-        return parse(answer);
-    }
-    // anything else under that status is a page that is missing, not an answer
-    return saysNone(answer) ? std::optional(Message{}) : std::nullopt;
-}
-
-bool pending(const Message& message, const QByteArray& seenId) {
-    // pacman compares the whole file with the id
-    return !message.id.isEmpty() && message.id.toUtf8() != seenId;
-}
-
-bool applies(const QStringList& repos) {
-    return std::ranges::any_of(repos, [](const QString& repo) { return repo.contains("cachyos"_L1); });
-}
-
-}  // namespace updatenotice
 
 UpdateNotice::UpdateNotice(QObject* parent) : QObject(parent) {
     m_deadline.setSingleShot(true);
@@ -75,7 +28,7 @@ UpdateNotice::UpdateNotice(QObject* parent) : QObject(parent) {
 
 void UpdateNotice::setDatabase(const QString& dbPath, const QStringList& repos) {
     m_dbPath  = dbPath;
-    m_applies = updatenotice::applies(repos);
+    m_applies = pi::update_notice::applies(qt_utils::to_std_strings(repos));
     if (update()) {
         emit changed();
     }
@@ -109,8 +62,8 @@ void UpdateNotice::onFinished() {
     // other error the answer is not whole or not there, as when the request was aborted.
     const auto error    = reply->error();
     const bool notFound = error == QNetworkReply::ContentNotFoundError;
-    auto message = notFound || error == QNetworkReply::NoError ? updatenotice::read(notFound, reply->readAll()) : std::nullopt;
-    m_failed     = !message.has_value();
+    auto message = notFound || error == QNetworkReply::NoError ? pi::update_notice::read(notFound, reply->readAll()) : std::nullopt;
+    m_failed = !message.has_value();
     if (message) {
         m_message = *std::move(message);
         m_answered.start();
@@ -125,7 +78,7 @@ bool UpdateNotice::update() {
     if (QFile file(m_dbPath + u"/local/CACHY_UPDATE_NOTICE"_s); !m_dbPath.isEmpty() && file.open(QIODevice::ReadOnly)) {
         seen = file.read(4096);
     }
-    const auto text = m_applies && updatenotice::pending(m_message, seen) ? m_message.body : QString();
+    const auto text = m_applies && pi::update_notice::pending(m_message, qt_utils::to_std_view(seen)) ? qt_utils::to_qstring(m_message.body) : QString();
     if (text == m_text) {
         return false;
     }

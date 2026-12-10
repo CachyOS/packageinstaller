@@ -23,10 +23,10 @@
 
 #include <cstddef>  // for size_t
 
-#include <algorithm>    // for find_if_not
+#include <algorithm>    // for copy, equal, min
 #include <array>        // for array
 #include <charconv>     // for from_chars
-#include <concepts>     // for invocable, same_as, unsigned_integral
+#include <concepts>     // for integral, invocable, same_as
 #include <optional>     // for optional
 #include <ranges>       // for ranges::*
 #include <string>       // for string
@@ -34,7 +34,27 @@
 #include <utility>      // for forward, pair
 #include <vector>       // for vector
 
+namespace pi::utils::detail {
+
+template <std::integral T>
+constexpr auto parse_decimal_exact(std::string_view str) noexcept -> std::optional<T> {
+    T value{};
+    const auto* end = str.data() + str.size();
+    auto [ptr, ec]  = std::from_chars(str.data(), end, value);
+    if (ec == std::errc{} && ptr == end) {
+        return std::optional{value};
+    }
+    return std::nullopt;
+}
+
+}  // namespace pi::utils::detail
+
 namespace pi::utils {
+
+/// Safe string view over null-terminated C string.
+[[nodiscard]] constexpr auto view_or_empty(const char* text) noexcept -> std::string_view {
+    return text == nullptr ? std::string_view{} : std::string_view{text};
+}
 
 /// @brief Split a string into multiple lines based on a delimiter.
 /// @param str The string to split.
@@ -151,18 +171,16 @@ inline constexpr std::string_view kBlankChars{" \t\r"};
 /// @param str The string to trim.
 /// @return The trimmed string view.
 constexpr auto ltrim(std::string_view str) noexcept -> std::string_view {
-    auto it       = std::ranges::find_if_not(str, [](char ch) { return kWhitespaceChars.contains(ch); });
-    auto last_pos = std::ranges::distance(str.begin(), it);
-    return str.substr(static_cast<size_t>(last_pos));
+    str.remove_prefix(std::min(str.find_first_not_of(kWhitespaceChars), str.size()));
+    return str;
 }
 
 /// @brief Trim trailing whitespace from a string view.
 /// @param str The string to trim.
 /// @return The trimmed string view.
 constexpr auto rtrim(std::string_view str) noexcept -> std::string_view {
-    auto it       = std::ranges::find_if_not(str | std::ranges::views::reverse, [](char ch) { return kWhitespaceChars.contains(ch); });
-    auto last_pos = std::ranges::distance(str.rbegin(), it);
-    return str.substr(0, str.size() - static_cast<size_t>(last_pos));
+    const auto last = str.find_last_not_of(kWhitespaceChars);
+    return str.substr(0, last == std::string_view::npos ? 0 : last + 1);
 }
 
 /// @brief Trim both leading and trailing whitespace.
@@ -330,12 +348,32 @@ constexpr auto parse_uint(std::string_view str) noexcept -> std::optional<T> {
 /// Unlike parse_uint, the whole string must be number.
 template <std::unsigned_integral T>
 constexpr auto parse_uint_exact(std::string_view str) noexcept -> std::optional<T> {
-    T value{};
-    auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
-    if (ec == std::errc{} && ptr == str.data() + str.size()) {
-        return value;
+    return detail::parse_decimal_exact<T>(str);
+}
+
+/// ASCII case-insensitive ends_with.
+[[nodiscard]] constexpr auto iends_with(std::string_view str, std::string_view suffix) noexcept -> bool {
+    return str.size() >= suffix.size() && iequals(str.substr(str.size() - suffix.size()), suffix);
+}
+
+/// Like parse_uint_exact for signed types
+template <std::integral T>
+    requires(!std::same_as<T, bool>)
+[[nodiscard]] constexpr auto parse_int(std::string_view str) noexcept -> std::optional<T> {
+    if (const auto digits = strip_prefix(str, "+")) {
+        if (digits->empty() || !is_digit(digits->front())) {
+            return std::nullopt;
+        }
+        str = *digits;
     }
-    return std::nullopt;
+    return detail::parse_decimal_exact<T>(str);
+}
+
+[[nodiscard]] constexpr auto replace_all(std::string_view text, std::string_view from, std::string_view to) noexcept -> std::string {
+    if (from.empty()) {
+        return std::string{text};
+    }
+    return text | std::ranges::views::split(from) | std::ranges::views::join_with(to) | std::ranges::to<std::string>();
 }
 
 }  // namespace pi::utils

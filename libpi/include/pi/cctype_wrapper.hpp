@@ -18,6 +18,9 @@
 
 #pragma once
 
+#include <optional>     // for optional
+#include <string_view>  // for string_view
+
 namespace pi::utils {
 
 // local-independent cctype wrapper constexpr variants.
@@ -28,5 +31,13 @@ namespace pi::utils {
 [[nodiscard]] constexpr auto is_alnum(char ch) noexcept -> bool { return is_alpha(ch) || is_digit(ch); }
 [[nodiscard]] constexpr auto to_lower(char ch) noexcept -> char { return is_upper(ch) ? static_cast<char>(ch - 'A' + 'a') : ch; }
 [[nodiscard]] constexpr auto to_upper(char ch) noexcept -> char { return is_lower(ch) ? static_cast<char>(ch - 'a' + 'A') : ch; }
+
+/// What the simple C escape sequence of @p ch stands for.
+[[nodiscard]] constexpr auto simple_escape(char ch) noexcept -> std::optional<char> {
+    constexpr std::string_view kLetters{"abfnrtv\"?'\\"};
+    constexpr std::string_view kValues{"\a\b\f\n\r\t\v\"?'\\"};
+    const auto pos = kLetters.find(ch);
+    return pos == std::string_view::npos ? std::nullopt : std::optional{kValues.at(pos)};
+}
 
 }  // namespace pi::utils
