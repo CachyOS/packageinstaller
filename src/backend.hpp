@@ -46,6 +46,9 @@ class Backend : public QObject {
     Q_PROPERTY(bool appImagesEnabled READ appImagesEnabled WRITE setAppImagesEnabled NOTIFY appImagesEnabledChanged FINAL)
     /// The app was started with an AppImage file to add.
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
+    Q_PROPERTY(QStringList selectedInstall READ selectedInstall NOTIFY selectionChanged FINAL)
+    Q_PROPERTY(QStringList selectedRemove READ selectedRemove NOTIFY selectionChanged FINAL)
+    Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged FINAL)
 
  public:
     explicit Backend(IconProvider* icons, QObject* parent = nullptr);
@@ -80,6 +83,15 @@ class Backend : public QObject {
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
 
+    QStringList selectedInstall() const { return m_selectedInstall; }
+    QStringList selectedRemove() const { return m_selectedRemove; }
+    int selectedCount() const { return static_cast<int>(m_selectedInstall.size() + m_selectedRemove.size()); }
+    Q_INVOKABLE bool isSelected(const QString& name) const;
+    Q_INVOKABLE void toggleSelected(const QString& name);
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void installSelected();
+    Q_INVOKABLE void removeSelected();
+
     /// Re-reads the pacman databases and the AppStream catalog in the background.
     Q_INVOKABLE void reload();
     /// Everything known about one package. `name` is empty if it is not in the databases.
@@ -112,6 +124,7 @@ class Backend : public QObject {
     void flatpakEnabledChanged();
     void appImagesEnabledChanged();
     void startupFileChanged();
+    void selectionChanged();
     /// Something the user asked for could not be done, and `text` says why.
     void notice(const QString& text);
 
@@ -124,6 +137,10 @@ class Backend : public QObject {
     /// Marks the updates checkupdates last listed again, after the package list was read anew.
     void applyKnownUpdates();
     void markUpdates(const QHash<QString, QString>& newVersions);
+    /// Drops queued packages that already reached their target state or disappeared.
+    void pruneSelection();
+    void installMany(const QStringList& names);
+    void removeMany(const QStringList& names);
     /// Stores a setting and announces it. Returns false when nothing changed.
     bool store(bool& member, bool value, const QString& key, void (Backend::*changed)());
 
@@ -153,5 +170,7 @@ class Backend : public QObject {
     bool m_flatpakEnabled  = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
+    QStringList m_selectedInstall;
+    QStringList m_selectedRemove;
     bool m_paruAvailable   = false;
 };
