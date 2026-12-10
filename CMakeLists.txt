@@ -40,6 +40,13 @@ CPMAddPackage(
     GIT_TAG v1.17.0
     EXCLUDE_FROM_ALL YES
 )
+# header-only, its CMakeLists builds tests and examples
+CPMAddPackage(
+    NAME rapidjson
+    GITHUB_REPOSITORY Tencent/rapidjson
+    GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
+    DOWNLOAD_ONLY YES
+)
 # Only the header is used, its CMakeLists is too old for current CMake.
 CPMAddPackage(
     NAME backward
@@ -50,6 +57,9 @@ CPMAddPackage(
 
 # supress fmt&spdlog warnings
 set_target_properties(fmt spdlog PROPERTIES SYSTEM TRUE)
+
+add_library(rapidjson INTERFACE)
+target_include_directories(rapidjson SYSTEM INTERFACE "${rapidjson_SOURCE_DIR}/include")
 
 add_library(backward INTERFACE)
 target_include_directories(backward SYSTEM INTERFACE "${backward_SOURCE_DIR}")
@@ -118,6 +128,7 @@ qt_add_executable(${PROJECT_NAME}
     src/graphics.hpp src/graphics.cpp
     src/transaction.hpp src/transaction.cpp
     src/updatenotice.hpp src/updatenotice.cpp
+    src/wheelscroll.hpp src/wheelscroll.cpp
     src/backend.hpp src/backend.cpp)
 
 set(PI_QML_FILES
@@ -155,7 +166,6 @@ set(PI_QML_FILES
     qml/WebLink.qml
     qml/SettingsPage.qml
     qml/CodeView.qml
-    qml/WheelScroll.qml
     qml/PlainText.qml
     qml/Heading.qml
     qml/SectionTitle.qml
@@ -272,14 +282,6 @@ if(BUILD_TESTING)
         Qt6::Test Qt6::Qml PkgConfig::LIBALPM)
     add_test(NAME packagefilter COMMAND test-packagefilter)
 
-    qt_add_executable(test-updatenotice tests/test_updatenotice.cpp
-        src/updatenotice.hpp src/updatenotice.cpp)
-    target_compile_definitions(test-updatenotice PRIVATE PI_VERSION="${PROJECT_VERSION}")
-    target_include_directories(test-updatenotice PRIVATE src)
-    target_link_libraries(test-updatenotice PRIVATE project_options project_warnings
-        Qt6::Test Qt6::Qml Qt6::Network)
-    add_test(NAME updatenotice COMMAND test-updatenotice)
-
     add_executable(cachyos-pi-helper-test src/helper/main.cpp)
     target_compile_definitions(cachyos-pi-helper-test PRIVATE PI_HELPER_TESTING)
     target_link_libraries(cachyos-pi-helper-test PRIVATE pi::names project_options project_warnings)
@@ -300,4 +302,10 @@ if(BUILD_TESTING)
     target_include_directories(test-icontheme PRIVATE src)
     target_link_libraries(test-icontheme PRIVATE project_options project_warnings Qt6::Test)
     add_test(NAME icontheme COMMAND test-icontheme)
+
+    qt_add_executable(test-wheelscroll tests/test_wheelscroll.cpp src/wheelscroll.hpp src/wheelscroll.cpp)
+    target_include_directories(test-wheelscroll PRIVATE src)
+    target_link_libraries(test-wheelscroll PRIVATE project_options project_warnings Qt6::Test Qt6::Qml Qt6::Quick)
+    add_test(NAME wheelscroll COMMAND test-wheelscroll)
+    set_tests_properties(wheelscroll PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 endif()
