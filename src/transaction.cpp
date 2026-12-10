@@ -76,18 +76,23 @@ bool Transaction::isFlatpak() const {
 
 QString Transaction::title() const {
     const auto target = m_targets.value(0);
+    const int count   = m_requestedCount > 0 ? m_requestedCount : static_cast<int>(m_targets.size());
     switch (m_kind) {
     case Install:
+        return count > 1 ? tr("Install %n package(s)", "", count)
+                         : tr("Install %1").arg(target);
     case FlatpakInstall: return tr("Install %1").arg(target);
     case Remove:
+        return count > 1 ? tr("Remove %n package(s)", "", count)
+                         : tr("Remove %1").arg(target);
     case FlatpakRemove: return tr("Remove %1").arg(target);
     case Upgrade: return tr("Update the system");
     case FlatpakUpdate: return tr("Update Flatpak apps");
     case FlatpakSetup: return tr("Add Flathub");
     case RateMirrors: return tr("Rank the mirrors");
     default:
-        return m_targets.size() > 1 ? tr("Build %n package(s) from the AUR", "", static_cast<int>(m_targets.size()))
-                                    : tr("Build %1 from the AUR").arg(target);
+        return count > 1 ? tr("Build %n package(s) from the AUR", "", count)
+                         : tr("Build %1 from the AUR").arg(target);
     }
 }
 
@@ -179,7 +184,7 @@ void Transaction::appendLog(const QString& text) {
     }
 }
 
-void Transaction::prepare(Kind kind, const QStringList& targets) {
+void Transaction::prepare(Kind kind, const QStringList& targets, int requestedCount) {
     // AUR packages are only built from reviewed checkouts, see prepareAur()
     if (m_state != Idle || !std::ranges::contains(HELPER_KINDS, kind)) {
         return;
@@ -190,7 +195,7 @@ void Transaction::prepare(Kind kind, const QStringList& targets) {
         m_args << targets;
     }
     m_workingDirectory = u"/"_s;
-    begin(kind, targets);
+    begin(kind, targets, requestedCount);
 }
 
 void Transaction::prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory) {
@@ -222,11 +227,12 @@ void Transaction::prepareFlatpak(Kind kind, const QStringList& names, const QStr
     m_cleanupArgs = cleanup;
 }
 
-void Transaction::begin(Kind kind, const QStringList& targets) {
+void Transaction::begin(Kind kind, const QStringList& targets, int requestedCount) {
     m_kind    = kind;
     m_cleanupArgs.clear();
-    m_cleaning = false;
-    m_targets = targets;
+    m_cleaning       = false;
+    m_targets        = targets;
+    m_requestedCount = requestedCount > 0 ? requestedCount : static_cast<int>(targets.size());
     m_plan.clear();
     m_planError.clear();
     m_downloadSize = 0;
@@ -326,18 +332,27 @@ void Transaction::onPlanFinished(const QByteArray& output, int exitCode, QProces
     std::ranges::stable_sort(m_plan, std::greater{}, &PlanEntry::requested);
     if (status != QProcess::NormalExit || exitCode != 0) {
         // ":: removing qt6-base breaks dependency 'qt6-base' required by dolphin", once per dependent
-        static const QRegularExpression requiredBy(uR"(breaks dependency '.*' required by (\S+)$)"_s);
+        static const QRegularExpression requiredBy(uR"(removing (\S+) breaks dependency '.*' required by (\S+)$)"_s);
+        QStringList blocked;
         QStringList dependents;
         for (const auto& message : std::as_const(messages)) {
-            if (const auto match = requiredBy.match(message); match.hasMatch() && !dependents.contains(match.captured(1))) {
-                dependents << match.captured(1);
+            if (const auto match = requiredBy.match(message); match.hasMatch()) {
+                if (!blocked.contains(match.captured(1))) {
+                    blocked << match.captured(1);
+                }
+                if (!dependents.contains(match.captured(2))) {
+                    dependents << match.captured(2);
+                }
             }
         }
         if (!dependents.isEmpty() && m_kind == Remove) {
             const auto total = static_cast<int>(dependents.size());
             const auto shown = dependents.mid(0, 8).join(u", "_s);
-            m_planError = tr("%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total).arg(m_targets.join(u", "_s))
-                + u'\n' + (total > 8 ? tr("Among them: %1, …").arg(shown) : tr("Needed by: %1").arg(shown));
+            const auto names = (blocked.isEmpty() ? m_targets : blocked).join(u", "_s);
+            const auto head  = blocked.size() > 1
+                ? tr("%1 cannot be removed: %n installed package(s) depend on them.", nullptr, total).arg(names)
+                : tr("%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total).arg(names);
+            m_planError      = head + u'\n' + (total > 8 ? tr("Among them: %1, …").arg(shown) : tr("Needed by: %1").arg(shown));
         } else {
             m_planError = messages.isEmpty() ? tr("pacman could not resolve this operation.") : messages.join(u'\n');
         }
