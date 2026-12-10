@@ -20,12 +20,15 @@
 
 #include "pi/string_utils.hpp"
 
-#include <cstdint>      // for uint8_t
+#include <cstdint>  // for uint8_t
 
 #include <concepts>     // for predicate
 #include <optional>     // for optional
+#include <span>         // for span
 #include <string>       // for string
 #include <string_view>  // for string_view
+#include <utility>      // for pair
+#include <vector>       // for vector
 
 #include <fmt/compile.h>
 #include <fmt/format.h>
@@ -38,6 +41,25 @@ struct Line {
     std::string_view body;
     bool commented{};
 };
+
+/// Desktop entries use the defaults. Theme indexes also accept ';' comment lines.
+struct Dialect {
+    std::string_view comment_markers{"#"};
+    /// The first of these in a line ends the key.
+    std::string_view separators{"="};
+    bool lowercase_keys{};
+    bool skip_indented{};
+};
+
+struct Group {
+    std::string name;
+    /// In file order.
+    std::vector<std::pair<std::string, std::string>> entries;
+
+    [[nodiscard]] auto value(std::string_view key) const noexcept -> std::optional<std::string_view>;
+};
+
+inline constexpr Dialect kConfigParser{.comment_markers = "#;", .separators = "=:", .lowercase_keys = true, .skip_indented = true};
 
 [[nodiscard]] constexpr auto classify(std::string_view line, std::string_view markers = "#") noexcept -> std::optional<Line> {
     line = utils::ltrim(line);
@@ -114,5 +136,10 @@ template <std::predicate<const Line&> Pred>
         return parsed && !parsed->commented && pred(*parsed) ? fmt::format(FMT_COMPILE("#{}"), line) : std::string{line};
     });
 }
+
+/// Lines before the first `[group]` and every repeat of a group are dropped. Keys and values are trimmed.
+[[nodiscard]] auto parse_groups(std::string_view text, const Dialect& dialect = {}) -> std::vector<Group>;
+
+[[nodiscard]] auto find_group(std::span<const Group> groups, std::string_view name) noexcept -> const Group*;
 
 }  // namespace pi::conf
