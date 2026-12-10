@@ -25,6 +25,7 @@ class TestHelper : public QObject {
         QTest::addColumn<QString>("pacman");
         QTest::newRow("install") << QStringList{u"install"_s, u"foo"_s, u"bar"_s} << u"-S --noconfirm --needed -- foo bar"_s;
         QTest::newRow("remove") << QStringList{u"remove"_s, u"foo"_s} << u"-Rs --noconfirm -- foo"_s;
+        QTest::newRow("remove many") << QStringList{u"remove"_s, u"foo"_s, u"bar"_s} << u"-Rs --noconfirm -- foo bar"_s;
         QTest::newRow("upgrade") << QStringList{u"upgrade"_s} << u"-Syu --noconfirm"_s;
         QTest::newRow("paru sync") << QStringList{u"pacman"_s, u"--sync"_s, u"--needed"_s, u"--"_s, u"core/foo"_s}
                                    << u"--sync --needed -- core/foo"_s;
