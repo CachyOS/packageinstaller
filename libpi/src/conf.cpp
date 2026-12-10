@@ -17,10 +17,12 @@
 // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 #include "pi/conf.hpp"
+#include "pi/ranges_utils.hpp"
 #include "pi/string_utils.hpp"
 
 #include <algorithm>  // for any_of
 #include <ranges>     // for ranges::*
+#include <utility>    // for move
 
 #include <fmt/compile.h>
 #include <fmt/format.h>
@@ -88,6 +90,46 @@ auto set_value(std::string_view content, std::string_view section, std::string_v
     }
     lines.emplace_back();
     return utils::join(lines);
+}
+
+auto Group::value(std::string_view key) const noexcept -> std::optional<std::string_view> {
+    const auto* entry = utils::find_ptr(entries, key, &std::pair<std::string, std::string>::first);
+    return entry == nullptr ? std::nullopt : std::optional<std::string_view>{entry->second};
+}
+
+auto parse_groups(std::string_view text, const Dialect& dialect) -> std::vector<Group> {
+    std::vector<Group> groups;
+    // until the first header, and inside a repeated group
+    Group* current = nullptr;
+    for (const auto raw : utils::split_lines(text)) {
+        // also drops the \r of DOS line ends
+        const auto line = utils::trim(raw);
+        if (line.empty() || dialect.comment_markers.contains(line.front())
+            || (dialect.skip_indented && utils::kBlankChars.contains(raw.front()))) {
+            continue;
+        }
+        if (const auto name = utils::strip_enclosing(line, "[", "]")) {
+            current = find_group(groups, *name) ? nullptr : &groups.emplace_back(std::string{*name});
+            continue;
+        }
+        if (!current) {
+            continue;
+        }
+        const auto separator = line.find_first_of(dialect.separators);
+        if (separator == 0 || separator == std::string_view::npos) {
+            continue;
+        }
+        const auto raw_key = utils::rtrim(line.substr(0, separator));
+        auto key           = dialect.lowercase_keys ? utils::to_lower(raw_key) : std::string{raw_key};
+        if (!current->value(key)) {
+            current->entries.emplace_back(std::move(key), utils::ltrim(line.substr(separator + 1)));
+        }
+    }
+    return groups;
+}
+
+auto find_group(std::span<const Group> groups, std::string_view name) noexcept -> const Group* {
+    return utils::find_ptr(groups, name, &Group::name);
 }
 
 }  // namespace pi::conf

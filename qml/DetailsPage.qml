@@ -25,6 +25,12 @@ ScrollPage {
         return bytes > 0 ? Look.formatSize(bytes) : ""
     }
 
+    /// An unset date is 0 seconds since the epoch; an empty value hides the row.
+    function date(seconds: real): string {
+        const millisecondsPerSecond = 1000
+        return seconds > 0 ? Qt.formatDate(new Date(seconds * millisecondsPerSecond)) : ""
+    }
+
     DetailsHero {
         width: parent.width
         iconName: root.pkgName
@@ -98,7 +104,7 @@ ScrollPage {
         }
         InfoItem {
             label: qsTr("Installed date")
-            value: Qt.formatDate(root.pkg.installDate)
+            value: root.date(root.pkg.installDate)
         }
         InfoItem {
             label: qsTr("License")

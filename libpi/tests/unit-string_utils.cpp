@@ -21,13 +21,19 @@
 #include "pi/string_utils.hpp"
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <ranges>
 #include <string>
 #include <string_view>
 #include <vector>
 
+using namespace std::string_literals;
 using namespace std::string_view_literals;
+
+static_assert(pi::utils::view_or_empty(nullptr).empty());
+static_assert(pi::utils::view_or_empty("").empty());
+static_assert(pi::utils::view_or_empty("text") == "text"sv);
 
 static_assert(pi::utils::strip_trailing_slashes("/mnt/"sv) == "/mnt"sv);
 static_assert(pi::utils::strip_trailing_slashes("/mnt/boot//"sv) == "/mnt/boot"sv);
@@ -424,4 +430,49 @@ TEST_CASE("string_utils")
     REQUIRE_FALSE(parse_uint_exact<std::uint8_t>("256"sv).has_value());
     REQUIRE_EQ(pi::utils::parse_uint<std::uint32_t>("42abc"sv), 42U);
   }
+}
+
+// packageinstaller
+
+TEST_CASE("parse_int")
+{
+    using pi::utils::parse_int;
+    CHECK_EQ(parse_int<std::int32_t>("16"sv), 16);
+    CHECK_EQ(parse_int<std::int32_t>("+16"sv), 16);
+    CHECK_EQ(parse_int<std::int32_t>("-3"sv), -3);
+    CHECK_EQ(parse_int<std::int32_t>("-0"sv), 0);
+    CHECK_EQ(parse_int<std::int32_t>("007"sv), 7);
+    CHECK_EQ(parse_int<std::int8_t>("-128"sv), std::int8_t{-128});
+    CHECK_EQ(parse_int<std::uint16_t>("+65535"sv), std::uint16_t{65535});
+    CHECK_EQ(parse_int<std::int64_t>("-9223372036854775808"sv), std::numeric_limits<std::int64_t>::min());
+    CHECK_FALSE(parse_int<std::int8_t>("128"sv));
+    CHECK_FALSE(parse_int<std::int64_t>("9223372036854775808"sv));
+    CHECK_FALSE(parse_int<std::uint32_t>("-1"sv));
+    CHECK_FALSE(parse_int<std::uint32_t>("-0"sv));
+    CHECK_FALSE(parse_int<std::int32_t>(""sv));
+    CHECK_FALSE(parse_int<std::int32_t>("+"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("-"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("+-1"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("-+1"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("++1"sv));
+    CHECK_FALSE(parse_int<std::int32_t>(" 1"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("1 "sv));
+    CHECK_FALSE(parse_int<std::int32_t>("16px"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("0x10"sv));
+    CHECK_FALSE(parse_int<std::int32_t>("1.5"sv));
+    CHECK_FALSE(parse_int<std::int32_t>(std::string_view{"1\0", 2}));
+}
+
+TEST_CASE("replace_all")
+{
+    using pi::utils::replace_all;
+    CHECK_EQ(replace_all("a\\nb\\n"s, "\\n"sv, "\n"sv), "a\nb\n");
+    CHECK_EQ(replace_all("aaa"s, "a"sv, "aa"sv), "aaaaaa");
+    CHECK_EQ(replace_all("aaaa"s, "aa"sv, "b"sv), "bb");
+    CHECK_EQ(replace_all("aaa"s, "aa"sv, "a"sv), "aa");
+    CHECK_EQ(replace_all("abc"s, "b"sv, ""sv), "ac");
+    CHECK_EQ(replace_all("abc"s, "x"sv, "y"sv), "abc");
+    CHECK_EQ(replace_all("abc"s, ""sv, "y"sv), "abc");
+    CHECK_EQ(replace_all(""s, "a"sv, "b"sv), "");
+    CHECK_EQ(replace_all(std::string{"a\0b", 3}, std::string_view{"\0", 1}, "-"sv), "a-b");
 }
