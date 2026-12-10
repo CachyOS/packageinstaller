@@ -28,11 +28,18 @@ AbstractButton {
         }
     }
 
+    // a selected installed package is queued for removal, anything else for installation
+    readonly property bool removing: selected && installed
+    readonly property color selectionInk: installed ? Look.danger : Look.accent
+
     background: Card {
         hovered: root.hovered || selectButton.hovered
         focused: root.selected || root.visualFocus
-        border.color: root.selected && root.installed ? Look.danger
-            : root.selected || root.visualFocus || root.hovered || selectButton.hovered ? Look.accent : Look.border
+        // a tinted card tells selected apart from merely hovered
+        color: root.removing ? Look.dangerSoft : root.selected ? Look.accentSoft
+            : hovered ? Look.surfaceHover : Look.surface
+        border.color: root.selected || selectButton.hovered ? root.selectionInk
+            : root.visualFocus || hovered ? Look.accent : Look.border
     }
 
     contentItem: Item {
@@ -79,12 +86,20 @@ AbstractButton {
                 }
 
                 Pill {
-                    visible: root.installed
+                    visible: root.installed && !root.removing
                     text: root.upgradable ? qsTr("Update available") : qsTr("Installed")
                     glyph: root.upgradable ? "M12 19V5M6 11l6-6l6 6" : "M5 12.5l4.5 4.5L19 7"
                     ink: root.upgradable ? Look.warning : Look.text
                     glyphInk: root.upgradable ? Look.warning : Look.accent
                     color: root.upgradable ? Look.warningSoft : Look.surfaceAlt
+                }
+
+                Pill {
+                    visible: root.selected
+                    text: root.removing ? qsTr("Will be removed") : qsTr("Will be installed")
+                    glyph: root.removing ? "M6 12h12" : "M12 6v12M6 12h12"
+                    ink: root.selectionInk
+                    color: Look.surface
                 }
             }
         }
@@ -104,27 +119,31 @@ AbstractButton {
             Accessible.checked: root.selected
             onClicked: Backend.toggleSelected(root.pkgName)
 
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            ToolTip.text: root.selected ? qsTr("Remove from selection")
+                : root.installed ? qsTr("Add to removal") : qsTr("Add to install")
+
+            // An empty ring while not selected, so it reads as a selection box rather than an
+            // install or remove button; filled once selected: a check to install, a cross to remove.
             background: Rectangle {
                 width: 24
                 height: 24
                 anchors.centerIn: parent
                 radius: 12
-                color: root.selected ? (root.installed ? Look.dangerSoft : Look.accent)
-                    : selectButton.hovered ? Look.border : Look.surfaceAlt
-                border.width: root.selected && !root.installed ? 0 : root.selected ? 1.5 : 1
-                border.color: root.selected ? Look.danger
-                    : selectButton.hovered ? (root.installed ? Look.danger : Look.accent) : Look.border
+                color: root.selected ? root.selectionInk : Look.surface
+                border.width: root.selected ? 0 : 1.5
+                border.color: selectButton.hovered ? root.selectionInk : Look.textMuted
             }
 
             contentItem: Item {
                 Glyph {
+                    visible: root.selected
                     anchors.centerIn: parent
                     size: 14
-                    strokeWidth: 2.2
-                    path: root.selected ? "M5 12.5l4.5 4.5L19 7"
-                        : root.installed ? "M6 12h12" : "M12 6v12M6 12h12"
-                    color: root.selected ? (root.installed ? Look.danger : Look.onAccent)
-                        : selectButton.hovered ? (root.installed ? Look.danger : Look.accent) : Look.textMuted
+                    strokeWidth: 2.4
+                    path: root.removing ? "M7 7l10 10M17 7L7 17" : "M5 12.5l4.5 4.5L19 7"
+                    color: root.removing ? Look.surface : Look.onAccent
                 }
             }
 
