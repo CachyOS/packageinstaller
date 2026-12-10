@@ -459,6 +459,7 @@ manager = GithubUpdater
         const auto release = appimage::parseRelease(releaseJson(u" v1.2 "_s, {
             hashed, elsewhere, plainHttp, badDigest, oddDigest, otherDigest, noDigest,
             file(22, u"App-1.2-arm.AppImage"_s), file(23, u"App-1.2-x86.AppImage"_s), file(24, u"App-linux-armel.AppImage"_s),
+            file(25, u"x86sim-0.12.3-x86.AppImage"_s), file(26, u"App-1.2-x86_32.AppImage"_s),
             file(11, u"App-1.2-aarch64.AppImage"_s), file(12, u"App-1.2-i686.AppImage"_s), file(13, u"App-1.2-arm64.appimage"_s),
             file(14, u"App-1.2-x86_64.AppImage.zsync"_s), file(15, u"app.tar.gz"_s), file(16, u"My App.AppImage"_s),
             file(17, u"Huge.AppImage"_s, appimage::MAX_DOWNLOAD_BYTES + 1), file(18, u"Empty.AppImage"_s, 0),
@@ -476,8 +477,9 @@ manager = GithubUpdater
         QVERIFY(release->assets.at(1).sha256.isEmpty());
 
         const auto named = appimage::parseRelease(releaseJson(u"v1"_s, {file(1, u"Charm-x86_64.AppImage"_s),
-            file(2, u"App-x86-64.AppImage"_s), file(3, u"App.AppImage"_s)}));
-        QCOMPARE(named->assets.size(), 3);
+            file(2, u"App-x86-64.AppImage"_s), file(3, u"App.AppImage"_s),
+            file(4, u"x86sim-0.12.3-x86_64.AppImage"_s), file(5, u"Myx86-1.0-x86_64.AppImage"_s)}));
+        QCOMPARE(named->assets.size(), 5);
 
         const auto bare = appimage::parseRelease(releaseJson(u"v2"_s, {}));
         QVERIFY(bare.has_value());
