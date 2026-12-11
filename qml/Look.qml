@@ -354,6 +354,10 @@ QtObject {
     /// room kept free for a vertical scroll bar
     readonly property int gutter: 12
     readonly property int textMaxWidth: 820
+    readonly property int selectionBarHeight: 62
+    readonly property int selectionBarMargin: 18
+    /// clearance kept at the bottom of scrollable views while the selection bar is shown
+    readonly property int selectionBarInset: selectionBarHeight + selectionBarMargin + 12
     readonly property color scrim: "#99000000"
 
     readonly property int fontCaption: 11
@@ -367,6 +371,11 @@ QtObject {
     readonly property int fontHero: 30
 
     /// Colour of a pkgscan finding: "danger", "warning" or a note.
+    /// What a selection is shown in: danger when it removes the item, accent when it installs it.
+    function selectionInk(forRemoval: bool): color {
+        return forRemoval ? danger : accent;
+    }
+
     function severityColor(severity: string, soft: bool): color {
         return severity === "danger" ? (soft ? dangerSoft : danger)
             : severity === "warning" ? (soft ? warningSoft : warning)

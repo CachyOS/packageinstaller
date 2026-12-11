@@ -26,7 +26,7 @@
 <context>
     <name>AurDetailsPage</name>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="167"/>
+        <location filename="../qml/AurDetailsPage.qml" line="168"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n vote</numerusform>
@@ -34,7 +34,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="467"/>
+        <location filename="../qml/AurDetailsPage.qml" line="478"/>
         <source>Build and update %n package(s)</source>
         <translation>
             <numerusform>Build and update %n package</numerusform>
@@ -42,7 +42,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="468"/>
+        <location filename="../qml/AurDetailsPage.qml" line="479"/>
         <source>Build and install %n package(s)</source>
         <translation>
             <numerusform>Build and install %n package</numerusform>
@@ -50,7 +50,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="482"/>
+        <location filename="../qml/AurDetailsPage.qml" line="493"/>
         <source>Skip and install %n package(s)</source>
         <translation>
             <numerusform>Skip and install %n package</numerusform>
@@ -58,7 +58,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="481"/>
+        <location filename="../qml/AurDetailsPage.qml" line="492"/>
         <source>Skip and update %n package(s)</source>
         <translation>
             <numerusform>Skip and update %n package</numerusform>
@@ -69,7 +69,7 @@
 <context>
     <name>AurPage</name>
     <message numerus="yes">
-        <location filename="../qml/AurPage.qml" line="76"/>
+        <location filename="../qml/AurPage.qml" line="87"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n vote</numerusform>
@@ -80,7 +80,7 @@
 <context>
     <name>BrowsePage</name>
     <message numerus="yes">
-        <location filename="../qml/BrowsePage.qml" line="49"/>
+        <location filename="../qml/BrowsePage.qml" line="50"/>
         <source>%n package(s)</source>
         <translation>
             <numerusform>%n package</numerusform>
@@ -108,9 +108,60 @@
     </message>
 </context>
 <context>
+    <name>SelectionBar</name>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="35"/>
+        <source>%n package(s) selected</source>
+        <translation>
+            <numerusform>%n package selected</numerusform>
+            <numerusform>%n packages selected</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="67"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Remove %n package</numerusform>
+            <numerusform>Remove %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="75"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Install %n package</numerusform>
+            <numerusform>Install %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="83"/>
+        <source>Review %n AUR package(s)</source>
+        <translation>
+            <numerusform>Review %n AUR package</numerusform>
+            <numerusform>Review %n AUR packages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Transaction</name>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="89"/>
+        <location filename="../src/transaction.cpp" line="82"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Install %n package</numerusform>
+            <numerusform>Install %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="86"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Remove %n package</numerusform>
+            <numerusform>Remove %n packages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="94"/>
         <source>Build %n package(s) from the AUR</source>
         <translation>
             <numerusform>Build %n package from the AUR</numerusform>
@@ -118,7 +169,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="109"/>
+        <location filename="../src/transaction.cpp" line="114"/>
         <source>%n package(s) will be removed:</source>
         <translation>
             <numerusform>%n package will be removed:</numerusform>
@@ -126,7 +177,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="111"/>
+        <location filename="../src/transaction.cpp" line="116"/>
         <source>%n package(s) will be installed (%1 to download):</source>
         <translation>
             <numerusform>%n package will be installed (%1 to download):</numerusform>
@@ -134,7 +185,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="339"/>
+        <location filename="../src/transaction.cpp" line="353"/>
+        <source>%1 cannot be removed: %n installed package(s) depend on them.</source>
+        <translation>
+            <numerusform>%1 cannot be removed: %n installed package depends on them.</numerusform>
+            <numerusform>%1 cannot be removed: %n installed packages depend on them.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="354"/>
         <source>%1 cannot be removed: %n installed package(s) depend on it.</source>
         <translation>
             <numerusform>%1 cannot be removed: %n installed package depends on it.</numerusform>
@@ -167,7 +226,7 @@
 <context>
     <name>pkgscan</name>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="850"/>
+        <location filename="../src/pkgscan.cpp" line="851"/>
         <source>It was first submitted %n day(s) ago, so few people have looked at it.</source>
         <translation>
             <numerusform>It was first submitted %n day ago, so few people have looked at it.</numerusform>
@@ -175,7 +234,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="854"/>
+        <location filename="../src/pkgscan.cpp" line="855"/>
         <source>The last change is %n hour(s) old. Malicious updates are usually found and removed within days.</source>
         <translation>
             <numerusform>The last change is %n hour old. Malicious updates are usually found and removed within days.</numerusform>
@@ -183,7 +242,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="859"/>
+        <location filename="../src/pkgscan.cpp" line="860"/>
         <source>It has %n vote(s). Problems in rarely used packages stay unnoticed for longer.</source>
         <translation>
             <numerusform>It has %n vote. Problems in rarely used packages stay unnoticed for longer.</numerusform>

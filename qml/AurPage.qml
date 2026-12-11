@@ -6,6 +6,8 @@ Item {
     id: root
 
     property string query
+    // a click on a row selects it instead of opening it
+    property bool selecting: false
     readonly property AurClient aur: Backend.aur
     readonly property bool searching: query.trim().length >= 2
 
@@ -38,6 +40,15 @@ Item {
         visible: Backend.aurEnabled
         title: qsTr("AUR")
         subtitle: qsTr("Community packages, built on your machine. Not reviewed by CachyOS.")
+        actions: [
+            PillButton {
+                visible: list.count > 0
+                tone: root.selecting ? "primary" : "soft"
+                implicitHeight: 30
+                text: root.selecting ? qsTr("Done") : qsTr("Select")
+                onClicked: root.selecting = !root.selecting
+            }
+        ]
 
         UpdatesBanner {
             visible: !root.searching && count > 0
@@ -82,7 +93,17 @@ Item {
                 ? qsTr("Version %1 is held back in pacman.conf").arg(modelData.version)
                 : modelData.newSource ? qsTr("Update from %1 to the newest commit of its source").arg(modelData.installedVersion)
                 : modelData.upgradable ? qsTr("Update from %1 to %2").arg(modelData.installedVersion).arg(modelData.version) : ""
-            onClicked: root.openAur(modelData)
+            // installed packages are selected for removal, others for review and building
+            selectable: !modelData.inRepos
+            selected: Backend.selectedCount > 0 && Backend.isAurSelected(modelData.name)
+            forRemoval: modelData.installed
+            onToggleSelection: Backend.toggleAurSelected(modelData)
+            onClicked: {
+                if (root.selecting)
+                    toggleSelection();
+                else
+                    root.openAur(modelData);
+            }
         }
     }
 

@@ -92,7 +92,8 @@ class Transaction : public QObject {
     bool cancellable() const { return m_state == Running && (m_kind == AurInstall || isFlatpak()); }
 
     /// Starts a new operation and computes what it would do. Ignored while one is active.
-    Q_INVOKABLE void prepare(Kind kind, const QStringList& targets);
+    /// `requestedCount` is how many packages the user picked (excluding curated companions).
+    Q_INVOKABLE void prepare(Kind kind, const QStringList& targets, int requestedCount = 0);
     /// Builds reviewed AUR checkouts. `directories` hold the PKGBUILDs of `names`;
     /// `workingDirectory` must be empty, paru also looks for PKGBUILDs below it.
     void prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory);
@@ -118,7 +119,7 @@ class Transaction : public QObject {
     /// The root helper. An uninstalled build uses the one next to it.
     static QString helperPath();
     void setState(State state);
-    void begin(Kind kind, const QStringList& targets);
+    void begin(Kind kind, const QStringList& targets, int requestedCount = 0);
     void launch(const QString& program, const QStringList& args, const QString& workingDirectory,
         const QProcessEnvironment& env = QProcessEnvironment::systemEnvironment());
     void interrupt();
@@ -132,6 +133,7 @@ class Transaction : public QObject {
     State m_state = Idle;
     Kind m_kind   = Install;
     QStringList m_targets;
+    int m_requestedCount = 0;
     QString m_program;
     QStringList m_args;
     QStringList m_cleanupArgs;  ///< a run of `m_program` after the main one, if not empty
