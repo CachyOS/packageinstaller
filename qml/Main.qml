@@ -452,6 +452,8 @@ ApplicationWindow {
 
     SelectionBar {
         id: selectionBar
+        canReview: (stack.currentItem as AurDetailsPage) === null
+        onReviewAur: items => root.openPage(aurDetailsPage, {"item": items[0], "queue": items})
         x: sidebar.width + (stack.width - width) / 2
         y: root.height - height - Look.selectionBarMargin
         width: Math.min(stack.width - 2 * Look.pagePadding, 680)

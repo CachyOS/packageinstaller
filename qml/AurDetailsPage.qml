@@ -31,6 +31,7 @@ ScrollPage {
     // An update shows what changed in every file since the installed version: reading
     // that is enough, the rest is what was trusted before.
     readonly property bool changesOnly: Backend.aur.changes.length > 0
+    readonly property bool selected: Backend.selectedCount > 0 && Backend.isAurSelected(info.name)
 
     component Paragraph: PlainText {
         color: Look.textMuted
@@ -185,6 +186,16 @@ ScrollPage {
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.remove(root.info.name)
+        }
+
+        PillButton {
+            visible: !root.info.inRepos && !root.queued
+            implicitWidth: 150
+            tone: root.selected && root.info.installed ? "danger" : "soft"
+            text: root.info.installed
+                ? (root.selected ? qsTr("In removal") : qsTr("Add to removal"))
+                : (root.selected ? qsTr("Selected") : qsTr("Add to install"))
+            onClicked: Backend.toggleAurSelected(root.info)
         }
     }
 
