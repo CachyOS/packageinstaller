@@ -371,6 +371,11 @@ QtObject {
     readonly property int fontHero: 30
 
     /// Colour of a pkgscan finding: "danger", "warning" or a note.
+    /// What a selection is shown in: danger when it removes the item, accent when it installs it.
+    function selectionInk(forRemoval: bool): color {
+        return forRemoval ? danger : accent;
+    }
+
     function severityColor(severity: string, soft: bool): color {
         return severity === "danger" ? (soft ? dangerSoft : danger)
             : severity === "warning" ? (soft ? warningSoft : warning)

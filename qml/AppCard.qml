@@ -28,18 +28,14 @@ AbstractButton {
         }
     }
 
-    // a selected installed package is queued for removal, anything else for installation
     readonly property bool removing: selected && installed
-    readonly property color selectionInk: installed ? Look.danger : Look.accent
 
     background: Card {
         hovered: root.hovered || selectButton.hovered
-        focused: root.selected || root.visualFocus
-        // a tinted card tells selected apart from merely hovered
-        color: root.removing ? Look.dangerSoft : root.selected ? Look.accentSoft
-            : hovered ? Look.surfaceHover : Look.surface
-        border.color: root.selected || selectButton.hovered ? root.selectionInk
-            : root.visualFocus || hovered ? Look.accent : Look.border
+        focused: root.visualFocus
+        selected: root.selected
+        forRemoval: root.installed
+        marking: selectButton.hovered
     }
 
     contentItem: Item {
@@ -98,58 +94,23 @@ AbstractButton {
                     visible: root.selected
                     text: root.removing ? qsTr("Will be removed") : qsTr("Will be installed")
                     glyph: root.removing ? "M6 12h12" : "M12 6v12M6 12h12"
-                    ink: root.selectionInk
+                    ink: selectButton.ink
                     color: Look.surface
                 }
             }
         }
 
-        AbstractButton {
+        SelectToggle {
             id: selectButton
             anchors.top: content.top
             anchors.topMargin: 8
             anchors.right: content.right
             anchors.rightMargin: 8
-            width: 28
-            height: 28
-            focusPolicy: Qt.NoFocus
             visible: root.selectMode || root.selected || root.hovered || root.visualFocus || hovered || Backend.selectedCount > 0
-            Accessible.name: root.selected ? qsTr("Deselect %1").arg(root.title) : qsTr("Select %1").arg(root.title)
-            Accessible.checkable: true
-            Accessible.checked: root.selected
+            selected: root.selected
+            forRemoval: root.installed
+            itemName: root.title
             onClicked: Backend.toggleSelected(root.pkgName)
-
-            ToolTip.visible: hovered
-            ToolTip.delay: 500
-            ToolTip.text: root.selected ? qsTr("Remove from selection")
-                : root.installed ? qsTr("Add to removal") : qsTr("Add to install")
-
-            // An empty ring while not selected, so it reads as a selection box rather than an
-            // install or remove button; filled once selected: a check to install, a cross to remove.
-            background: Rectangle {
-                width: 24
-                height: 24
-                anchors.centerIn: parent
-                radius: 12
-                color: root.selected ? root.selectionInk : Look.surface
-                border.width: root.selected ? 0 : 1.5
-                border.color: selectButton.hovered ? root.selectionInk : Look.textMuted
-            }
-
-            contentItem: Item {
-                Glyph {
-                    visible: root.selected
-                    anchors.centerIn: parent
-                    size: 14
-                    strokeWidth: 2.4
-                    path: root.removing ? "M7 7l10 10M17 7L7 17" : "M5 12.5l4.5 4.5L19 7"
-                    color: root.removing ? Look.surface : Look.onAccent
-                }
-            }
-
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
-            }
         }
     }
 

@@ -178,6 +178,7 @@ set(PI_QML_FILES
     qml/Dialog.qml
     qml/TransactionDialog.qml
     qml/SelectionBar.qml
+    qml/SelectToggle.qml
     qml/SourceCard.qml
     qml/SettingCard.qml
 )
