@@ -48,6 +48,8 @@ class Backend : public QObject {
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
     Q_PROPERTY(QStringList selectedInstall READ selectedInstall NOTIFY selectionChanged FINAL)
     Q_PROPERTY(QStringList selectedRemove READ selectedRemove NOTIFY selectionChanged FINAL)
+    /// AUR packages selected for building; each one is reviewed before it is built.
+    Q_PROPERTY(QList<AurPackage> selectedAur READ selectedAur NOTIFY selectionChanged FINAL)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged FINAL)
 
  public:
@@ -85,9 +87,15 @@ class Backend : public QObject {
 
     QStringList selectedInstall() const { return m_selectedInstall; }
     QStringList selectedRemove() const { return m_selectedRemove; }
-    int selectedCount() const { return static_cast<int>(m_selectedInstall.size() + m_selectedRemove.size()); }
+    QList<AurPackage> selectedAur() const { return m_selectedAur; }
+    int selectedCount() const {
+        return static_cast<int>(m_selectedInstall.size() + m_selectedRemove.size() + m_selectedAur.size());
+    }
     Q_INVOKABLE bool isSelected(const QString& name) const;
     Q_INVOKABLE void toggleSelected(const QString& name);
+    /// Selects an AUR package for building, or an installed one for removal like any other package.
+    Q_INVOKABLE bool isAurSelected(const QString& name) const;
+    Q_INVOKABLE void toggleAurSelected(const AurPackage& pkg);
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void installSelected();
     Q_INVOKABLE void removeSelected();
@@ -172,5 +180,6 @@ class Backend : public QObject {
     QUrl m_startupFile;
     QStringList m_selectedInstall;
     QStringList m_selectedRemove;
+    QList<AurPackage> m_selectedAur;
     bool m_paruAvailable   = false;
 };

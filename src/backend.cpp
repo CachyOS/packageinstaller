@@ -14,6 +14,8 @@
 #include <QStandardPaths>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace {
@@ -95,6 +97,7 @@ void Backend::setAurEnabled(bool enabled) {
         m_aur.checkUpdates();
     } else {
         m_aur.clearUpdates();
+        pruneSelection();
     }
 }
 
@@ -318,6 +321,9 @@ void Backend::pruneSelection() {
     }) + m_selectedRemove.removeIf([this](const QString& name) {
         const auto* pkg = m_list.find(name);
         return pkg == nullptr || !pkg->installed();
+    }) + m_selectedAur.removeIf([this](const AurPackage& aur) {
+        const auto* pkg = m_list.find(aur.name);
+        return !m_aurEnabled || (pkg != nullptr && pkg->installed());
     });
     if (removed > 0) {
         emit selectionChanged();
@@ -341,12 +347,31 @@ void Backend::toggleSelected(const QString& name) {
     emit selectionChanged();
 }
 
+bool Backend::isAurSelected(const QString& name) const {
+    return isSelected(name) || std::ranges::contains(m_selectedAur, name, &AurPackage::name);
+}
+
+void Backend::toggleAurSelected(const AurPackage& pkg) {
+    if (pkg.installed) {
+        toggleSelected(pkg.name);
+        return;
+    }
+    if (m_selectedAur.removeIf([&pkg](const AurPackage& entry) { return entry.name == pkg.name; }) == 0) {
+        if (pkg.inRepos || !m_aurEnabled) {
+            return;
+        }
+        m_selectedAur << pkg;
+    }
+    emit selectionChanged();
+}
+
 void Backend::clearSelection() {
-    if (m_selectedInstall.isEmpty() && m_selectedRemove.isEmpty()) {
+    if (selectedCount() == 0) {
         return;
     }
     m_selectedInstall.clear();
     m_selectedRemove.clear();
+    m_selectedAur.clear();
     emit selectionChanged();
 }
 

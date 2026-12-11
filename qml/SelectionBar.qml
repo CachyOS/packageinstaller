@@ -8,14 +8,21 @@ Rectangle {
     readonly property int total: Backend.selectedCount
     readonly property int installCount: Backend.selectedInstall.length
     readonly property int removeCount: Backend.selectedRemove.length
-    readonly property string names: Backend.selectedInstall.concat(Backend.selectedRemove).join(", ")
+    readonly property int aurCount: Backend.selectedAur.length
+    readonly property string names: Backend.selectedInstall.concat(Backend.selectedAur.map(pkg => pkg.name),
+        Backend.selectedRemove).join(", ")
+
+    // AUR packages are built only after each of them was reviewed.
+    signal reviewAur(items: list<aurPackage>)
+    // false while a review is open, which has its own build button
+    property bool canReview: true
 
     visible: total > 0
     implicitHeight: Look.selectionBarHeight
     radius: Look.radiusLarge
     color: Look.surface
     border.width: 1.5
-    border.color: installCount === 0 && removeCount > 0 ? Look.danger : Look.accent
+    border.color: installCount === 0 && aurCount === 0 && removeCount > 0 ? Look.danger : Look.accent
 
     Column {
         anchors.left: root.left
@@ -69,6 +76,14 @@ Rectangle {
             size: "small"
             text: qsTr("Install %n package(s)", "", root.installCount)
             onClicked: Backend.installSelected()
+        }
+
+        PillButton {
+            visible: root.aurCount > 0 && root.canReview
+            tone: "primary"
+            size: "small"
+            text: qsTr("Review %n AUR package(s)", "", root.aurCount)
+            onClicked: root.reviewAur(Backend.selectedAur)
         }
     }
 }
