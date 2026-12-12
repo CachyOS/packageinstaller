@@ -95,7 +95,7 @@ Item {
                 : modelData.upgradable ? qsTr("Update from %1 to %2").arg(modelData.installedVersion).arg(modelData.version) : ""
             // installed packages are selected for removal, others for review and building
             selectable: !modelData.inRepos
-            selected: Backend.selectedCount > 0 && Backend.isAurSelected(modelData.name)
+            selected: selectable && Backend.selectedCount > 0 && Backend.isAurSelected(modelData.name)
             forRemoval: modelData.installed
             onToggleSelection: Backend.toggleAurSelected(modelData)
             onClicked: {

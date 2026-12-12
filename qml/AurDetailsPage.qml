@@ -99,7 +99,7 @@ ScrollPage {
         target: Backend.transaction
         enabled: root.queued && root.last
         function onFinished(success: bool) {
-            if (success) {
+            if (success && Backend.transaction.kind === Transaction.AurInstall) {
                 root.back()
             }
         }

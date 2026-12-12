@@ -6,6 +6,7 @@
 #include "catalog.hpp"
 #include "flatpakclient.hpp"
 #include "packagemodel.hpp"
+#include "packageselection.hpp"
 #include "transaction.hpp"
 #include "updatenotice.hpp"
 
@@ -85,12 +86,10 @@ class Backend : public QObject {
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
 
-    QStringList selectedInstall() const { return m_selectedInstall; }
-    QStringList selectedRemove() const { return m_selectedRemove; }
-    QList<AurPackage> selectedAur() const { return m_selectedAur; }
-    int selectedCount() const {
-        return static_cast<int>(m_selectedInstall.size() + m_selectedRemove.size() + m_selectedAur.size());
-    }
+    QStringList selectedInstall() const { return m_selection.install; }
+    QStringList selectedRemove() const { return m_selection.remove; }
+    QList<AurPackage> selectedAur() const { return m_selection.aur; }
+    int selectedCount() const { return m_selection.count(); }
     Q_INVOKABLE bool isSelected(const QString& name) const;
     Q_INVOKABLE void toggleSelected(const QString& name);
     /// Selects an AUR package for building, or an installed one for removal like any other package.
@@ -145,8 +144,6 @@ class Backend : public QObject {
     /// Marks the updates checkupdates last listed again, after the package list was read anew.
     void applyKnownUpdates();
     void markUpdates(const QHash<QString, QString>& newVersions);
-    /// Drops queued packages that already reached their target state or disappeared.
-    void pruneSelection();
     void installMany(const QStringList& names);
     void removeMany(const QStringList& names);
     /// Stores a setting and announces it. Returns false when nothing changed.
@@ -178,8 +175,6 @@ class Backend : public QObject {
     bool m_flatpakEnabled  = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
-    QStringList m_selectedInstall;
-    QStringList m_selectedRemove;
-    QList<AurPackage> m_selectedAur;
+    PackageSelection m_selection;
     bool m_paruAvailable   = false;
 };
