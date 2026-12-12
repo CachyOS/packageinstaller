@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "packagemodel.hpp"
+#include "packageselection.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -53,6 +54,42 @@ class TestPackageModel : public QObject {
         QCOMPARE(m_list.titleOrder(1), m_list.titleOrder(2));
         QVERIFY(m_list.titleOrder(1) < m_list.titleOrder(0));
         QCOMPARE(m_list.searchKey(0).title, u"zed"_s);
+    }
+
+    void selectionSurvivesFailedReload() {
+        PackageSelection selection;
+        selection.install << u"alpha"_s;
+        selection.remove << u"zed"_s;
+        AurPackage aur;
+        aur.name = u"community"_s;
+        selection.aur << aur;
+
+        QVERIFY(!selection.prune(PackageList{}));
+        QVERIFY(!selection.prune(m_list));
+        QCOMPARE(selection.count(), 3);
+
+        const PackageList refreshed({package("alpha", "Alpha", "1.0-1"), package("zed", "Zed")});
+        QVERIFY(selection.prune(refreshed));
+        QVERIFY(selection.install.isEmpty());
+        QVERIFY(selection.remove.isEmpty());
+        QCOMPARE(selection.count(), 1);
+        QCOMPARE(selection.aur.first().name, aur.name);
+    }
+
+    void aurSelectionBecomesAvailableLocally() {
+        PackageSelection selection;
+        for (const auto& name : {u"alpha"_s, u"foreign"_s, u"community"_s}) {
+            AurPackage aur;
+            aur.name = name;
+            selection.aur << aur;
+        }
+        auto foreign = package("foreign", "Foreign", "1.0-1");
+        foreign.repo = u"local"_s;
+        const PackageList refreshed({package("alpha", "Alpha"), foreign});
+        QVERIFY(selection.prune(refreshed));
+        QCOMPARE(selection.count(), 1);
+        QCOMPARE(selection.aur.first().name, u"community"_s);
+        QVERIFY(!selection.prune(refreshed));
     }
 
     void updates() {

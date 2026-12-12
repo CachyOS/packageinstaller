@@ -97,7 +97,10 @@ void Backend::setAurEnabled(bool enabled) {
         m_aur.checkUpdates();
     } else {
         m_aur.clearUpdates();
-        pruneSelection();
+        if (!m_selection.aur.isEmpty()) {
+            m_selection.aur.clear();
+            emit selectionChanged();
+        }
     }
 }
 
@@ -209,7 +212,9 @@ void Backend::onLoaded(std::expected<catalog::LoadResult, QString> result) {
         emit curatedChanged();
     }
     m_aur.refreshInstalled();
-    pruneSelection();
+    if (m_selection.prune(m_list)) {
+        emit selectionChanged();
+    }
 
     m_loading = false;
     ++m_revision;
@@ -314,28 +319,12 @@ Package Backend::package(const QString& name) const {
     return pkg == nullptr ? Package{} : *pkg;
 }
 
-void Backend::pruneSelection() {
-    const auto removed = m_selectedInstall.removeIf([this](const QString& name) {
-        const auto* pkg = m_list.find(name);
-        return pkg == nullptr || pkg->foreign() || pkg->installed();
-    }) + m_selectedRemove.removeIf([this](const QString& name) {
-        const auto* pkg = m_list.find(name);
-        return pkg == nullptr || !pkg->installed();
-    }) + m_selectedAur.removeIf([this](const AurPackage& aur) {
-        const auto* pkg = m_list.find(aur.name);
-        return !m_aurEnabled || (pkg != nullptr && pkg->installed());
-    });
-    if (removed > 0) {
-        emit selectionChanged();
-    }
-}
-
 bool Backend::isSelected(const QString& name) const {
-    return m_selectedInstall.contains(name) || m_selectedRemove.contains(name);
+    return m_selection.install.contains(name) || m_selection.remove.contains(name);
 }
 
 void Backend::toggleSelected(const QString& name) {
-    if (m_selectedInstall.removeOne(name) || m_selectedRemove.removeOne(name)) {
+    if (m_selection.install.removeOne(name) || m_selection.remove.removeOne(name)) {
         emit selectionChanged();
         return;
     }
@@ -343,12 +332,12 @@ void Backend::toggleSelected(const QString& name) {
     if (pkg == nullptr || (!pkg->installed() && pkg->foreign())) {
         return;
     }
-    (pkg->installed() ? m_selectedRemove : m_selectedInstall) << name;
+    (pkg->installed() ? m_selection.remove : m_selection.install) << name;
     emit selectionChanged();
 }
 
 bool Backend::isAurSelected(const QString& name) const {
-    return isSelected(name) || std::ranges::contains(m_selectedAur, name, &AurPackage::name);
+    return m_selection.remove.contains(name) || std::ranges::contains(m_selection.aur, name, &AurPackage::name);
 }
 
 void Backend::toggleAurSelected(const AurPackage& pkg) {
@@ -356,11 +345,11 @@ void Backend::toggleAurSelected(const AurPackage& pkg) {
         toggleSelected(pkg.name);
         return;
     }
-    if (m_selectedAur.removeIf([&pkg](const AurPackage& entry) { return entry.name == pkg.name; }) == 0) {
-        if (pkg.inRepos || !m_aurEnabled) {
+    if (m_selection.aur.removeIf([&pkg](const AurPackage& entry) { return entry.name == pkg.name; }) == 0) {
+        if (pkg.inRepos || !m_aurEnabled || m_list.find(pkg.name) != nullptr || isSelected(pkg.name)) {
             return;
         }
-        m_selectedAur << pkg;
+        m_selection.aur << pkg;
     }
     emit selectionChanged();
 }
@@ -369,18 +358,16 @@ void Backend::clearSelection() {
     if (selectedCount() == 0) {
         return;
     }
-    m_selectedInstall.clear();
-    m_selectedRemove.clear();
-    m_selectedAur.clear();
+    m_selection = {};
     emit selectionChanged();
 }
 
 void Backend::installSelected() {
-    installMany(m_selectedInstall);
+    installMany(m_selection.install);
 }
 
 void Backend::removeSelected() {
-    removeMany(m_selectedRemove);
+    removeMany(m_selection.remove);
 }
 
 void Backend::install(const QString& name) {

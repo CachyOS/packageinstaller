@@ -126,12 +126,16 @@ ApplicationWindow {
         return null;
     }
 
+    function scrollBottom(view: Flickable): real {
+        return view.originY + view.contentHeight + view.bottomMargin - view.height;
+    }
+
     function scrollPage(pages: int): void {
         const view = pageScroller();
-        if (view === null || view.contentHeight <= view.height)
+        if (view === null || scrollBottom(view) <= view.originY)
             return;
-        const top = view.originY;
-        view.contentY = Math.max(top, Math.min(view.contentY + pages * (view.height - 60), top + view.contentHeight - view.height));
+        const step = Math.max(1, view.height - (selectionBar.visible ? Look.selectionBarInset : 60));
+        view.contentY = Math.max(view.originY, Math.min(view.contentY + pages * step, scrollBottom(view)));
     }
 
     // Moving through the controls with Tab must not leave the focus outside the visible
@@ -144,7 +148,7 @@ ApplicationWindow {
             return;
         for (let ancestor = item.parent; ancestor !== null; ancestor = ancestor.parent) {
             const view = ancestor as Flickable;
-            if (view === null || view.contentHeight <= view.height)
+            if (view === null || scrollBottom(view) <= view.originY)
                 continue;
             const top = item.mapToItem(view.contentItem, 0, 0).y;
             const bottom = top + item.height;
@@ -152,7 +156,7 @@ ApplicationWindow {
             if (top - 16 < view.contentY)
                 view.contentY = Math.max(view.originY, top - 16);
             else if (bottom + bottomPad > view.contentY + view.height)
-                view.contentY = Math.min(view.originY + view.contentHeight - view.height, bottom + bottomPad - view.height);
+                view.contentY = Math.min(scrollBottom(view), bottom + bottomPad - view.height);
             return;
         }
     }

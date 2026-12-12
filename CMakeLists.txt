@@ -129,7 +129,7 @@ qt_add_executable(${PROJECT_NAME}
     src/transaction.hpp src/transaction.cpp
     src/updatenotice.hpp src/updatenotice.cpp
     src/wheelscroll.hpp src/wheelscroll.cpp
-    src/backend.hpp src/backend.cpp)
+    src/packageselection.hpp src/backend.hpp src/backend.cpp)
 
 set(PI_QML_FILES
     qml/Main.qml
