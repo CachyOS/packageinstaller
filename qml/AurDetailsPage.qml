@@ -207,7 +207,7 @@ ScrollPage {
     Notice {
         width: parent.width
         tone: Notice.Warning
-        text: root.info.inRepos ? qsTr("A package with this name is available in the repositories. It is preferred that you install that one instead.") : ""
+        text: root.info.inRepos ? qsTr("A package with this name is available in the repositories. Install that one instead.") : ""
     }
 
     Notice {
