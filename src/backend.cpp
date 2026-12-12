@@ -378,8 +378,9 @@ void Backend::installMany(const QStringList& names) {
     QStringList targets;
     QSet<QString> requested;
     for (const auto& name : names) {
-        const auto* pkg = m_list.find(name);
-        if (pkg == nullptr || pkg->foreign() || requested.contains(name)) {
+        // Let pacman resolve explicit requests even if the catalog hasn't loaded.
+        // Only optional companions depend on the catalog.
+        if (requested.contains(name)) {
             continue;
         }
         requested.insert(name);

@@ -13,6 +13,8 @@ ScrollPage {
     // The packages to review one after the other: the ones this page was opened for, then
     // the AUR packages they need. Nothing is built before the last one was reviewed or skipped.
     property list<aurPackage> queue
+    // Resolving dependencies can turn a single request into a longer queue.
+    property bool singleRequest: false
     // Opened by "Review and update all".
     property bool updates: false
     property int position: 0
@@ -75,6 +77,7 @@ ScrollPage {
         if (queue.length === 0) {
             queue = [item]
         }
+        singleRequest = queue.length === 1
         Backend.aur.loadDetails(item.name, item.pkgbase, item.upgradable)
         Backend.aur.resolve(queue.map(entry => entry.name))
     }
@@ -189,7 +192,7 @@ ScrollPage {
         }
 
         PillButton {
-            visible: !root.info.inRepos && !root.queued
+            visible: !root.info.inRepos && root.singleRequest && root.position === 0
             implicitWidth: 150
             tone: root.selected && root.info.installed ? "danger" : "soft"
             text: root.info.installed

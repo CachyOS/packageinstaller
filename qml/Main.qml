@@ -17,6 +17,8 @@ ApplicationWindow {
     property list<var> undone
     readonly property bool canGoBack: stack.depth > 1 || visited.length > 0
     readonly property bool canGoForward: undone.length > 0
+    // The AUR client holds one review, even when a repository page covers it.
+    readonly property bool hasAurReview: trail.some(page => page.component === aurDetailsPage)
 
     function show(name: string): void {
         if (name !== section) {
@@ -81,6 +83,8 @@ ApplicationWindow {
     }
 
     function pushPage(component: Component, properties: var): void {
+        if (component === aurDetailsPage && hasAurReview)
+            return;
         trail.push({"component": component, "properties": properties});
         stack.push(component, properties);
     }
@@ -456,7 +460,7 @@ ApplicationWindow {
 
     SelectionBar {
         id: selectionBar
-        canReview: (stack.currentItem as AurDetailsPage) === null
+        canReview: !root.hasAurReview
         onReviewAur: items => root.openPage(aurDetailsPage, {"item": items[0], "queue": items})
         x: sidebar.width + (stack.width - width) / 2
         y: root.height - height - Look.selectionBarMargin
