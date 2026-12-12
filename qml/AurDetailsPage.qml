@@ -206,6 +206,7 @@ ScrollPage {
 
     Notice {
         width: parent.width
+        tone: Notice.Warning
         text: root.info.inRepos ? qsTr("A package with this name is available in the repositories. Install that one instead.") : ""
     }
 
@@ -443,7 +444,6 @@ ScrollPage {
 
             CheckBox {
                 id: reviewBox
-                visible: !root.info.inRepos
                 enabled: root.ready
                 text: root.changesOnly ? qsTr("I have read the changes and trust them")
                     : Backend.aur.fileCount > 0 ? qsTr("I have read the PKGBUILD and the files above, and trust them")
@@ -487,7 +487,6 @@ ScrollPage {
                 PillButton {
                     implicitWidth: Math.max(190, implicitContentWidth + 36)
                     size: "large"
-                    visible: !root.info.inRepos
                     enabled: Backend.paruAvailable && reviewBox.checked && root.ready && (!root.last || !Backend.aur.resolving)
                     tone: Backend.aur.dangerous ? "danger" : "primary"
                     text: !root.last ? qsTr("Next package")
