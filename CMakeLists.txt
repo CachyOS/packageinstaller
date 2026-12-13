@@ -297,6 +297,14 @@ if(BUILD_TESTING)
     add_dependencies(test-helper cachyos-pi-helper-test)
     add_test(NAME helper COMMAND test-helper)
 
+    qt_add_executable(test-transaction tests/test_transaction.cpp src/transaction.cpp src/transaction.hpp
+        $<TARGET_OBJECTS:pi_doctest_main>)
+    target_compile_definitions(test-transaction PRIVATE PI_HELPER_PATH="/missing" DOCTEST_CONFIG_SUPER_FAST_ASSERTS)
+    target_include_directories(test-transaction PRIVATE src libpi/tests)
+    target_link_libraries(test-transaction PRIVATE pi::pi project_options project_warnings doctest::doctest Qt6::Test Qt6::Qml Qt6::Gui Qt6::Concurrent)
+    add_test(NAME transaction COMMAND test-transaction)
+    set_tests_properties(transaction PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
     qt_add_executable(test-appimage tests/test_appimage.cpp)
     target_link_libraries(test-appimage PRIVATE pi-appimage project_options Qt6::Test)
     add_test(NAME appimage COMMAND test-appimage)

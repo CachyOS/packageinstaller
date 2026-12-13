@@ -10,7 +10,6 @@
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlEngine>
-#include <QSet>
 #include <QStandardPaths>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -375,27 +374,17 @@ void Backend::install(const QString& name) {
 }
 
 void Backend::installMany(const QStringList& names) {
-    QStringList targets;
-    QSet<QString> requested;
+    QList<Addon> companions;
     for (const auto& name : names) {
-        // Let pacman resolve explicit requests even if the catalog hasn't loaded.
-        // Only optional companions depend on the catalog.
-        if (requested.contains(name)) {
-            continue;
-        }
-        requested.insert(name);
-        if (!targets.contains(name)) {
-            targets << name;
-        }
         for (const auto& companion : m_curatedList.companions.value(name)) {
-            if (const auto* comp = m_list.find(companion);
-                comp != nullptr && !comp->foreign() && !comp->installed() && !targets.contains(companion)) {
-                targets << companion;
+            if (const auto* pkg = m_list.find(companion); pkg && !pkg->foreign() && !pkg->installed() && !names.contains(companion)
+                && !std::ranges::contains(companions, companion, &Addon::name)) {
+                companions.append({companion, pkg->summary, true});
             }
         }
     }
-    if (!targets.isEmpty()) {
-        m_transaction.prepare(Transaction::Install, targets, static_cast<int>(requested.size()));
+    if (!names.isEmpty()) {
+        m_transaction.prepare(Transaction::Install, names, companions);
     }
 }
 
