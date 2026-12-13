@@ -224,7 +224,7 @@ auto Handle::open(const pacman_conf::Config& config) noexcept -> Result<Handle> 
         }
     }
 
-    return Handle{std::move(raw)};
+    return Handle{std::move(raw), config.hold_pkg};
 }
 
 void Handle::for_each_package(std::function_ref<void(const PackageView&)> visit) const {

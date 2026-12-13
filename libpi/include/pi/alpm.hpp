@@ -82,6 +82,39 @@ struct PackageView {
     std::string_view installed_repo{};
 };
 
+enum class Operation : std::uint8_t {
+    Install,
+    Remove,
+    Upgrade,
+};
+
+struct Plan {
+    struct Package {
+        std::string name;
+        std::string version;
+        bool requested{};
+        bool installed{};
+    };
+    struct Optional {
+        std::string name;
+        std::string description;
+    };
+    std::vector<Package> add;
+    std::vector<Package> remove;
+    std::vector<Optional> optionals;
+    std::int64_t download_size{};
+};
+
+struct PlanError {
+    explicit PlanError(Error reason)
+      : error(std::move(reason)) { }
+
+    Error error;
+    std::vector<std::string> blocked;
+    std::vector<std::string> dependents;
+};
+using PlanResult = std::expected<Plan, PlanError>;
+
 /// A read-only libalpm handle.
 class Handle final {
  public:
@@ -98,11 +131,15 @@ class Handle final {
     /// Dependencies unresolved by installed packages, configured repositories or AssumeInstalled.
     [[nodiscard]] auto unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string>;
 
+    /// Prepare without taking the database lock. All results outlive the handle.
+    [[nodiscard]] auto plan(Operation op, std::span<const std::string> targets, std::span<const std::string> addons = {}) -> PlanResult;
+
  private:
     using Raw = std::unique_ptr<alpm_handle_t, decltype(&alpm_release)>;
-    explicit Handle(Raw raw) noexcept : m_raw(std::move(raw)) { }
+    Handle(Raw raw, std::vector<std::string> held) noexcept : m_raw(std::move(raw)), m_held(std::move(held)) { }
 
     Raw m_raw;
+    std::vector<std::string> m_held;
 };
 
 [[nodiscard]] auto vercmp(const char* lhs, const char* rhs) noexcept -> std::int32_t;

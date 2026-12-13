@@ -233,3 +233,119 @@ TEST_CASE("checkupdates database follows local directory symlink")
     db.config.db_path = updates.native();
     CHECK(pi::alpm::Handle::open(db.config));
 }
+
+TEST_CASE("preview plans conflicts and optional providers against the resulting package set") {
+    using pi::alpm::Operation;
+    using Names = std::vector<std::string>;
+    pi::tests::AlpmDb db;
+    db.local({.name = "old", .provides = "sound=2", .conflicts = "app"});
+    db.local({.name = "driver", .provides = "capture"});
+    db.local({.name = "other", .provides = "installed"});
+    db.config.assume_installed = {"assumed=2"};
+    db.repo("core", {
+                        {.name = "app", .depends = "driver>=2", .optdepends = "sound>=2: Audio\ncapture\ninstalled\nassumed>=1\ndriver\nmissing\ncodec"},
+                        {.name = "driver", .version = "2-1"},
+                        {.name = "codec", .provides = "sound=3\ncapture"},
+                        {.name = "assumed"},
+                        {.name = "installed"},
+                    });
+    const auto lock = db.root.path() / "db.lck";
+    REQUIRE(pi::file_utils::write_file(lock.native(), "busy"));
+    auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    const auto plan = handle->plan(Operation::Install, Names{"app"});
+    REQUIRE(plan);
+    REQUIRE_EQ(plan->remove.size(), 1);
+    CHECK_EQ(plan->remove.front().name, "old");
+    CHECK_EQ(plan->add.size(), 2);
+    CHECK_EQ(plan->download_size, 2048);
+    REQUIRE_EQ(plan->optionals.size(), 1);
+    CHECK_EQ(plan->optionals.front().name, "codec");
+    CHECK_EQ(plan->optionals.front().description, "Audio");
+    const auto selected = handle->plan(Operation::Install, Names{"app", "codec"});
+    REQUIRE(selected);
+    CHECK(selected->optionals.empty());
+    CHECK_EQ(selected->add.size(), 3);
+    CHECK_EQ(pi::file_utils::read_whole_file(lock.native()), "busy");
+    CHECK(std::filesystem::exists(db.root.path() / "local/old-1-1/desc"));
+}
+
+TEST_CASE("preview reports blocked removals and releases failed transactions") {
+    using pi::alpm::Operation;
+    using Names = std::vector<std::string>;
+    pi::tests::AlpmDb db;
+    db.local({.name = "lib"});
+    db.local({.name = "consumer", .depends = "lib"});
+    db.local({.name = "old"});
+    db.repo("core", {{.name = "lib"}, {.name = "new", .replaces = "old"}});
+    auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"--bad"}));
+    CHECK_FALSE(handle->plan(Operation::Remove, Names{}));
+    const auto blocked = handle->plan(Operation::Remove, Names{"lib", "old"});
+    REQUIRE_FALSE(blocked);
+    CHECK_EQ(blocked.error().dependents, Names{"consumer"});
+    CHECK_EQ(blocked.error().blocked, Names{"lib"});
+    const auto remove = handle->plan(Operation::Remove, Names{"lib", "consumer"});
+    REQUIRE(remove);
+    CHECK_EQ(remove->remove.size(), 2);
+    const auto current = handle->plan(Operation::Install, Names{"lib"});
+    REQUIRE(current);
+    CHECK(current->add.empty());
+    const auto upgrade = handle->plan(Operation::Upgrade, {});
+    REQUIRE(upgrade);
+    REQUIRE_EQ(upgrade->remove.size(), 1);
+    CHECK_EQ(upgrade->remove.front().name, "old");
+    db.config.hold_pkg = {"ol*"};
+    auto held          = pi::alpm::Handle::open(db.config);
+    REQUIRE(held);
+    CHECK_FALSE(held->plan(Operation::Remove, Names{"old"}));
+    CHECK_FALSE(held->plan(Operation::Upgrade, {}));
+    CHECK_FALSE(std::filesystem::exists(db.root.path() / "db.lck"));
+}
+
+TEST_CASE("a requested package skipped by --needed cannot be removed by another target") {
+    using pi::alpm::Operation;
+    using Names = std::vector<std::string>;
+    pi::tests::AlpmDb db;
+    db.local({.name = "old"});
+    db.repo("core", {{.name = "old", .groups = "suite"}, {.name = "new", .conflicts = "old"}, {.name = "app", .groups = "suite"}});
+    db.repo("extra", {{.name = "app", .version = "2-1", .groups = "suite"}, {.name = "tool", .groups = "suite"}});
+    auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"old", "new"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"new", "old"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"new", "suite"}));
+    auto suite = handle->plan(Operation::Install, Names{"suite", "app"});
+    REQUIRE(suite);
+    CHECK(suite->add.size() == 2);
+    CHECK(suite->remove.empty());
+    CHECK(std::ranges::all_of(suite->add, [](const auto& pkg) { return pkg.version == "1-1"; }));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"unknown"}));
+}
+
+TEST_CASE("preview accepts ignored group members and selected optional dependencies like pacman --noconfirm") {
+    using pi::alpm::Operation;
+    using Names = std::vector<std::string>;
+    pi::tests::AlpmDb db;
+    db.config.ignore_pkg   = {"ignored"};
+    db.config.ignore_group = {"blocked"};
+    db.repo("core", {{.name = "app", .optdepends = "ignored: Audio", .groups = "suite"}, {.name = "ignored", .groups = "suite"}, {.name = "other", .groups = "blocked"}});
+    auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+    const auto suite = handle->plan(Operation::Install, Names{"suite"});
+    REQUIRE(suite);
+    CHECK_EQ(suite->add.size(), 2);
+    const auto overlap = handle->plan(Operation::Install, Names{"suite"}, Names{"ignored"});
+    REQUIRE(overlap);
+    CHECK(overlap->optionals.empty());
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"missing"}));
+    const auto app = handle->plan(Operation::Install, Names{"app"});
+    REQUIRE(app);
+    REQUIRE_EQ(app->optionals.size(), 1);
+    CHECK_EQ(app->optionals.front().name, "ignored");
+    const auto chosen = handle->plan(Operation::Install, Names{"app"}, Names{"ignored"});
+    REQUIRE(chosen);
+    CHECK_EQ(chosen->add.size(), 2);
+    CHECK(handle->plan(Operation::Install, Names{"other"}));
+}
