@@ -106,7 +106,7 @@ struct Plan {
 };
 
 struct PlanError {
-    explicit PlanError(Error reason)
+    PlanError(Error reason)
       : error(std::move(reason)) { }
 
     Error error;
