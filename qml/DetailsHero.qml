@@ -17,6 +17,9 @@ Column {
     property alias screenshots: strip.model
     property string description
     default property alias actions: actionColumn.data
+    /// the narrowest the buttons next to the title get: they all take the width of the
+    /// widest label, so a longer translation is not cut off
+    property real actionWidth: 150
 
     signal back
 
@@ -127,6 +130,22 @@ Column {
             anchors.right: head.right
             anchors.verticalCenter: head.verticalCenter
             spacing: 8
+
+            readonly property real buttonWidth: {
+                let widest = root.actionWidth
+                for (const item of children) {
+                    if (item.visible) {
+                        widest = Math.max(widest, item.implicitWidth)
+                    }
+                }
+                return widest
+            }
+
+            Component.onCompleted: {
+                for (const item of children) {
+                    item.width = Qt.binding(() => actionColumn.buttonWidth)
+                }
+            }
         }
     }
 
