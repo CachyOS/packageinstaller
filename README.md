@@ -44,13 +44,20 @@ Flatpak apps and add AppImage files to the menu.
   Gruvbox, Rosé Pine and Everforest, credited in `THIRD-PARTY.md`) and between light, dark and following the desktop.
 - **Privileges**: the GUI runs as the user. Package operations go through
   `cachyos-pi-helper`, a tiny pkexec helper that only accepts
-  `install`, `remove`, `upgrade` and `rate-mirrors` (which runs
+  `install`, `remove`, `replace`, `upgrade`, `mark-dependencies` and `rate-mirrors` (which runs
   `cachyos-rate-mirrors`), plus the three pacman calls paru makes to
   install what it built. paru is started with the helper in place of sudo, so one
-  authentication covers a whole AUR build. Each of the five has its own polkit
+  authentication covers a whole AUR build. Each operation has its own polkit
   action and prompt: being allowed to install from the repositories does not
   allow installing a package file. pacman runs in a session of its own and is
-  never interrupted.
+  never interrupted. Replacing conflicting packages requires a fresh authorization.
+  After installing new optional dependencies, the app requests separate authorization
+  to mark them with `pacman -D --asdeps` so they can be cleaned up as orphans.
+  For an upgrade or replacement, the helper reads the configured hook directories
+  with pacman-conf and adds a temporary rule for that transaction. While holding
+  the database lock, pacman stops if it would remove an unapproved package.
+  When replacing packages it also checks incoming names against the preview.
+  If a refresh changes these lists, open the preview again to review the changes.
 
 ## Screenshots
 
