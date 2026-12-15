@@ -6,9 +6,6 @@ contact_links:
   - name: CachyOS Discord
     url: https://discord.gg/qJqj94uFwE
     about: Chat with the community for general questions and support.
-  - name: CachyOS Telegram
-    url: https://t.me/+zCzPX4cAFjk1MTYy
-    about: Join the Telegram group for real-time support.
   - name: CachyOS Forum
     url: https://discuss.cachyos.org
     about: Ask general usage questions on the forum.
