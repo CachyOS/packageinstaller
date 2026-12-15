@@ -1,0 +1,58 @@
+{
+    "name": "Graphite",
+    "hint": "Neutral greys and one bright mint",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#0f1011",
+        "sidebar": "#0a0b0c",
+        "surface": "#18191b",
+        "surfaceHover": "#1f2123",
+        "surfaceAlt": "#242628",
+        "border": "#2c2f32",
+        "text": "#eceeef",
+        "textMuted": "#969a9e",
+        "accent": "#00e0a4",
+        "accentHover": "#3beabb",
+        "accentSoft": "#0c3327",
+        "onAccent": "#00241a",
+        "arch": "#6cb6f5",
+        "archSoft": "#182a3b",
+        "danger": "#ff7a7a",
+        "dangerSoft": "#3a1c1e",
+        "warning": "#f4c05a",
+        "warningSoft": "#372c14"
+    },
+    "light": {
+        "window": "#f4f4f5",
+        "sidebar": "#eaeaec",
+        "surface": "#ffffff",
+        "surfaceHover": "#f8f8f9",
+        "surfaceAlt": "#e9e9eb",
+        "border": "#dadadd",
+        "text": "#18191b",
+        "textMuted": "#62666b",
+        "accent": "#008f68",
+        "accentHover": "#007a59",
+        "accentSoft": "#d4f2e7",
+        "onAccent": "#ffffff",
+        "arch": "#1273c4",
+        "archSoft": "#dcedfb",
+        "danger": "#c62f2f",
+        "dangerSoft": "#fbe3e3",
+        "warning": "#9a6400",
+        "warningSoft": "#fbefd3"
+    },
+    "hero": {
+        "stops": [
+            "#0d3a30",
+            "#0b5c4a",
+            "#079a78"
+        ],
+        "text": "#ffffff",
+        "sub": "#d5f7ec",
+        "button": "#f2fffb",
+        "buttonHover": "#ffffff",
+        "ink": "#064a3a",
+        "image": "builtin:cachyos-pi"
+    }
+}

@@ -89,6 +89,14 @@ set_project_warnings(project_warnings)
 
 set(PI_HELPER_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/cachyos-pi")
 
+# Keep the Settings order independent of the filesystem.
+set(PI_THEME_IDS classic midnight graphite aurora nord dracula catppuccin
+    catppuccinmacchiato catppuccinfrappe tokyonight solarized gruvbox rosepine everforest)
+foreach(id IN LISTS PI_THEME_IDS)
+    list(APPEND PI_THEME_FILES "themes/${id}.json")
+    configure_file("themes/${id}.json" "cachyos-pi-data/themes/${id}.json" COPYONLY)
+endforeach()
+
 # import backend
 if(BUILD_TESTING)
     include(CTest)
@@ -136,6 +144,8 @@ qt_add_executable(${PROJECT_NAME}
     src/updatenotice.hpp src/updatenotice.cpp
     src/wheelscroll.hpp src/wheelscroll.cpp
     src/packageselection.hpp src/backend.hpp src/backend.cpp)
+
+qt_add_resources(${PROJECT_NAME} classic_theme PREFIX "/" FILES themes/classic.json)
 
 set(PI_QML_FILES
     qml/Main.qml
@@ -248,6 +258,7 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.cachyos.cachyos-pi.policy"
 install(FILES cachyos-pi.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES org.cachyos.cachyos-pi.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES icons/cachyos-pi.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+install(FILES ${PI_THEME_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/cachyos-pi/themes)
 
 ##
 ## Tests
