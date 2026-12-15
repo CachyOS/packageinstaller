@@ -34,22 +34,24 @@
 #include <utility>      // for forward, pair
 #include <vector>       // for vector
 
-namespace pi::utils::detail {
+namespace pi::utils {
+
+enum class IntegerBase : std::uint8_t {
+    Decimal = 10,
+    Hex = 16,
+};
+
+namespace detail {
 
 template <std::integral T>
-constexpr auto parse_decimal_exact(std::string_view str) noexcept -> std::optional<T> {
+constexpr auto parse_integer(std::string_view str, bool exact, IntegerBase base = IntegerBase::Decimal) noexcept -> std::optional<T> {
     T value{};
     const auto* end = str.data() + str.size();
-    auto [ptr, ec]  = std::from_chars(str.data(), end, value);
-    if (ec == std::errc{} && ptr == end) {
-        return std::optional{value};
-    }
-    return std::nullopt;
+    const auto [ptr, ec] = std::from_chars(str.data(), end, value, std::to_underlying(base));
+    return ec == std::errc{} && (!exact || ptr == end) ? std::optional{value} : std::nullopt;
 }
 
-}  // namespace pi::utils::detail
-
-namespace pi::utils {
+}  // namespace detail
 
 /// Safe string view over null-terminated C string.
 [[nodiscard]] constexpr auto view_or_empty(const char* text) noexcept -> std::string_view {
@@ -337,18 +339,13 @@ auto decode_escapes(std::string_view str, std::string_view intro, int32_t base, 
 /// @return The parsed value, or nullopt on failure.
 template <std::unsigned_integral T>
 constexpr auto parse_uint(std::string_view str) noexcept -> std::optional<T> {
-    T value{};
-    auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
-    if (ec == std::errc{}) {
-        return value;
-    }
-    return std::nullopt;
+    return detail::parse_integer<T>(str, false);
 }
 
-/// Unlike parse_uint, the whole string must be number.
-template <std::unsigned_integral T>
+/// Unlike parse_uint, require the entire string to be a number.
+template <std::unsigned_integral T, IntegerBase Base = IntegerBase::Decimal>
 constexpr auto parse_uint_exact(std::string_view str) noexcept -> std::optional<T> {
-    return detail::parse_decimal_exact<T>(str);
+    return detail::parse_integer<T>(str, true, Base);
 }
 
 /// ASCII case-insensitive ends_with.
@@ -366,7 +363,7 @@ template <std::integral T>
         }
         str = *digits;
     }
-    return detail::parse_decimal_exact<T>(str);
+    return detail::parse_integer<T>(str, true);
 }
 
 [[nodiscard]] constexpr auto replace_all(std::string_view text, std::string_view from, std::string_view to) noexcept -> std::string {

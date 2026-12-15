@@ -34,6 +34,10 @@ inline constexpr std::size_t kMaxDepth = 64;
 /// Parses a single UTF-8 JSON value with at most kMaxDepth nested containers.
 [[nodiscard]] auto parse(std::string_view text) noexcept -> std::optional<rapidjson::Document>;
 
+[[nodiscard]] inline auto member_name(const rapidjson::Value::Member& member) noexcept -> std::string_view {
+    return {member.name.GetString(), member.name.GetStringLength()};
+}
+
 [[nodiscard]] inline auto member(const rapidjson::Value& obj, std::string_view key) noexcept -> const rapidjson::Value* {
     if (!obj.IsObject()) {
         return nullptr;
