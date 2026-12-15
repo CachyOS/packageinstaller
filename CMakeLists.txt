@@ -96,6 +96,16 @@ foreach(id IN LISTS PI_THEME_IDS)
     list(APPEND PI_THEME_FILES "themes/${id}.json")
     configure_file("themes/${id}.json" "cachyos-pi-data/themes/${id}.json" COPYONLY)
 endforeach()
+list(JOIN PI_THEME_IDS " " PI_THEME_ORDER)
+set_property(SOURCE src/themecatalog.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    PI_THEME_DIR="${CMAKE_INSTALL_FULL_DATADIR}/cachyos-pi/themes"
+    PI_THEME_ORDER="${PI_THEME_ORDER}")
+
+function(add_theme_catalog target)
+    target_sources(${target} PRIVATE src/themecatalog.hpp src/themecatalog.cpp)
+    target_link_libraries(${target} PRIVATE Boost::pfr)
+    qt_add_resources(${target} classic_theme PREFIX "/" FILES themes/classic.json)
+endfunction()
 
 # import backend
 if(BUILD_TESTING)
@@ -145,7 +155,7 @@ qt_add_executable(${PROJECT_NAME}
     src/wheelscroll.hpp src/wheelscroll.cpp
     src/packageselection.hpp src/backend.hpp src/backend.cpp)
 
-qt_add_resources(${PROJECT_NAME} classic_theme PREFIX "/" FILES themes/classic.json)
+add_theme_catalog(${PROJECT_NAME})
 
 set(PI_QML_FILES
     qml/Main.qml
