@@ -77,6 +77,27 @@ QtObject {
                 button: "#f2fffb", buttonHover: "#ffffff", ink: "#064a3a", image: "icons/cachyos-pi.png"
             }
         },
+        "dyslexia": {
+            title: qsTr("Dyslexia Breeze"), hint: qsTr("Blue to pastel green on near-black"),
+            dark: {
+                window: "#000000", sidebar: "#050708", surface: "#0d1117", surfaceHover: "#141a24", surfaceAlt: "#1a2432",
+                border: "#223041", text: "#e8eef2", textMuted: "#9aa7b0",
+                accent: "#3daee9", accentHover: "#61afef", accentSoft: "#12303f", onAccent: "#04141d",
+                arch: "#a8d8b9", archSoft: "#1e2f28",
+                danger: "#e8a0a0", dangerSoft: "#3a2226", warning: "#e5c07b", warningSoft: "#33301f"
+            },
+            light: {
+                window: "#f4f8fb", sidebar: "#e9f0f5", surface: "#ffffff", surfaceHover: "#f5fafc", surfaceAlt: "#e7f0f5",
+                border: "#d3e0e8", text: "#1a2330", textMuted: "#5a6b78",
+                accent: "#2b6cb0", accentHover: "#255a92", accentSoft: "#d4e6f4", onAccent: "#ffffff",
+                arch: "#3f7a52", archSoft: "#d8ecdf",
+                danger: "#b04a4a", dangerSoft: "#f4e0e0", warning: "#9a7420", warningSoft: "#f4ecd6"
+            },
+            hero: {
+                stops: ["#12303f", "#1f4a63", "#2b6cb0"], text: "#ffffff", sub: "#d4e9f7",
+                button: "#3daee9", buttonHover: "#61afef", ink: "#04141d", image: "icons/cachyos-pi.png"
+            }
+        },
         "aurora": {
             title: qsTr("Aurora"), hint: qsTr("Indigo tint with a cyan accent"),
             dark: {
@@ -311,7 +332,7 @@ QtObject {
         }
     })
     /// in the order the settings page shows them
-    readonly property var themeNames: ["classic", "midnight", "graphite", "aurora", "nord", "dracula", "catppuccin", "catppuccinmacchiato", "catppuccinfrappe",
+    readonly property var themeNames: ["classic", "midnight", "graphite", "dyslexia", "aurora", "nord", "dracula", "catppuccin", "catppuccinmacchiato", "catppuccinfrappe",
         "tokyonight", "solarized", "gruvbox", "rosepine", "everforest"]
 
     // an unknown name in the settings file falls back to the classic look
