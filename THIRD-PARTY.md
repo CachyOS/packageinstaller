@@ -25,9 +25,9 @@ the binaries.
 ## Colour palettes
 
 The settings page offers colour themes based on the community palettes below. The
-colour values in `qml/Look.qml` are taken from these projects; some shades are blends
-of them. The projects are not affiliated with CachyOS and do not endorse this
-application. All of them are published under the MIT License.
+JSON files in [themes/](themes/) use colours from these projects. Some shades
+are blends of those colours. The projects are not affiliated with CachyOS and
+do not endorse this application. All use the MIT License.
 
 | Theme | Source | Copyright |
 | --- | --- | --- |
