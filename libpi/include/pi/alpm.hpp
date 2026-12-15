@@ -132,7 +132,7 @@ class Handle final {
     [[nodiscard]] auto unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string>;
 
     /// Prepare without taking the database lock. All results outlive the handle.
-    [[nodiscard]] auto plan(Operation op, std::span<const std::string> targets, std::span<const std::string> addons = {}) -> PlanResult;
+    [[nodiscard]] auto plan(Operation op, std::span<const std::string> targets, std::span<const std::string> addons = {}) noexcept -> PlanResult;
 
  private:
     using Raw = std::unique_ptr<alpm_handle_t, decltype(&alpm_release)>;
