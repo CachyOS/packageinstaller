@@ -15,12 +15,22 @@ ScrollPage {
 
     component Section: Column {
         property alias title: heading.text
+        property alias actions: actionRow.data
 
         width: root.width - 2 * Look.pagePadding
         spacing: 10
 
-        SectionTitle {
-            id: heading
+        Row {
+            spacing: 12
+
+            SectionTitle {
+                id: heading
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Row {
+                id: actionRow
+            }
         }
     }
 
@@ -59,6 +69,18 @@ ScrollPage {
     Section {
         id: colours
         title: qsTr("Colours")
+        actions: PillButton {
+            size: "small"
+            tone: "soft"
+            text: qsTr("Reload themes")
+            onClicked: Look.reloadThemes()
+        }
+
+        Notice {
+            width: colours.width
+            tone: Notice.Warning
+            text: Look.catalog.diagnostics
+        }
 
         Flow {
             id: themeFlow
@@ -66,22 +88,22 @@ ScrollPage {
             spacing: 14
 
             Repeater {
-                model: Look.themeNames
+                model: Look.catalog.entries
 
                 AbstractButton {
                     id: card
 
-                    required property string modelData
-                    readonly property var entry: Look.themes[modelData]
-                    readonly property bool current: Look.settings.theme === modelData
+                    required property themeEntry modelData
+                    readonly property bool current: Look.theme.themeId === modelData.themeId
+                    readonly property string description: Look.themeHint(modelData)
 
                     width: Math.max(220, Math.min(300, (themeFlow.width - 14) / 2))
                     height: 196
-                    text: entry.title
-                    Accessible.description: entry.hint
+                    text: Look.themeName(modelData)
+                    Accessible.description: description
                     Accessible.checkable: true
                     Accessible.checked: current
-                    onClicked: Look.settings.theme = modelData
+                    onClicked: Look.settings.theme = modelData.themeId
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -100,14 +122,16 @@ ScrollPage {
                             x: 12
                             y: 12
                             width: cardContent.width - 24
-                            entry: card.entry
+                            entry: card.modelData
                         }
 
                         PlainText {
                             x: 14
+                            width: cardContent.width - 28
                             anchors.top: preview.bottom
                             anchors.topMargin: 10
                             text: card.text
+                            elide: Text.ElideRight
                             font.pixelSize: Look.fontLead
                             font.weight: Font.DemiBold
                         }
@@ -117,7 +141,7 @@ ScrollPage {
                             width: cardContent.width - 28
                             anchors.bottom: cardContent.bottom
                             anchors.bottomMargin: 12
-                            text: card.entry.hint
+                            text: card.description
                             font.pixelSize: Look.fontSmall
                             elide: Text.ElideRight
                         }

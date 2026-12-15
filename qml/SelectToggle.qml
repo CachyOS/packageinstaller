@@ -42,7 +42,7 @@ AbstractButton {
             size: 14
             strokeWidth: 2.4
             path: root.forRemoval ? "M7 7l10 10M17 7L7 17" : "M5 12.5l4.5 4.5L19 7"
-            color: root.forRemoval ? Look.surface : Look.onAccent
+            color: root.forRemoval ? Look.surface : Look.accentInk
         }
     }
 

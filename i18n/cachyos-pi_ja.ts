@@ -1312,47 +1312,42 @@
     </message>
 </context>
 <context>
-    <name>Look</name>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>Classic</source>
+    <name></name>
+    <message id="theme.classic.name">
+        <source>theme.classic.name</source>
         <translation>クラシック</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>The original teal look</source>
+    <message id="theme.classic.hint">
+        <source>theme.classic.hint</source>
         <translation>オリジナルのティールカラーのルック</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Midnight</source>
+    <message id="theme.midnight.name">
+        <source>theme.midnight.name</source>
         <translation>ミッドナイト</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Blue-black with the colours of the CachyOS logo</source>
+    <message id="theme.midnight.hint">
+        <source>theme.midnight.hint</source>
         <translation>CachyOS のロゴの色を取り入れた青黒色</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Graphite</source>
+    <message id="theme.graphite.name">
+        <source>theme.graphite.name</source>
         <translation>グラファイト</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Neutral greys and one bright mint</source>
+    <message id="theme.graphite.hint">
+        <source>theme.graphite.hint</source>
         <translation>ニュートラルなグレーと鮮やかなミント色</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Aurora</source>
+    <message id="theme.aurora.name">
+        <source>theme.aurora.name</source>
         <translation>オーロラ</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Indigo tint with a cyan accent</source>
+    <message id="theme.aurora.hint">
+        <source>theme.aurora.hint</source>
         <translation>シアンのアクセントを加えたインディゴの色合い</translation>
     </message>
+</context>
+<context>
+    <name>Look</name>
     <message>
         <location filename="../qml/Look.qml" line="103"/>
         <location filename="../qml/Look.qml" line="124"/>

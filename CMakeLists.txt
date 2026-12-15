@@ -166,6 +166,7 @@ set(PI_QML_FILES
     qml/UpdatesBanner.qml
     qml/EmptyState.qml
     qml/DetailsPage.qml
+    qml/BannerGradient.qml
     qml/ThemePreview.qml
     qml/DetailsHero.qml
     qml/ScreenshotStrip.qml
@@ -221,7 +222,9 @@ qt_add_qml_module(${PROJECT_NAME}
 # glob over all translations in the folder
 file(GLOB PI_TS_FILES CONFIGURE_DEPENDS i18n/cachyos-pi_*.ts)
 list(REMOVE_ITEM PI_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/i18n/cachyos-pi_en.ts)
+# lupdate cannot discover the IDs constructed by Look.themeText().
 qt_add_translations(TARGETS ${PROJECT_NAME} SOURCE_TARGETS ${PROJECT_NAME} pi-scan
+    SOURCES i18n/theme-ids.ts
     TS_FILES ${PI_TS_FILES} PLURALS_TS_FILE i18n/cachyos-pi_en.ts)
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
