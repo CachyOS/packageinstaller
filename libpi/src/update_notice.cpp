@@ -16,7 +16,7 @@ auto last_string(const rapidjson::Value& object, std::string_view key) noexcept 
     for (auto it = object.MemberEnd(); it != object.MemberBegin();) {
         const auto& [name, value] = *--it;
         if (std::string_view{name.GetString(), name.GetStringLength()} == key) {
-            return value.IsString() ? std::string_view{value.GetString(), value.GetStringLength()} : std::string_view{};
+            return pi::json::string(value).value_or(""sv);
         }
     }
     return {};
