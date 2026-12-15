@@ -17,12 +17,7 @@ ScrollPage {
         width: parent.width
         height: 190
         radius: Look.radiusLarge
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Look.heroStart }
-            GradientStop { position: 0.55; color: Look.heroMiddle }
-            GradientStop { position: 1; color: Look.heroEnd }
-        }
+        gradient: BannerGradient { entry: Look.theme }
 
         Image {
             anchors.right: hero.right
@@ -32,6 +27,7 @@ ScrollPage {
             height: 132
             source: Look.heroImage
             sourceSize: Qt.size(264, 264)
+            fillMode: Image.PreserveAspectFit
             opacity: 0.92
             visible: hero.width > 620
         }

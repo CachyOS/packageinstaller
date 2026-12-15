@@ -1311,47 +1311,42 @@
     </message>
 </context>
 <context>
-    <name>Look</name>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>Classic</source>
+    <name></name>
+    <message id="theme.classic.name">
+        <source>theme.classic.name</source>
         <translation>经典</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>The original teal look</source>
+    <message id="theme.classic.hint">
+        <source>theme.classic.hint</source>
         <translation>最初的青绿色外观</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Midnight</source>
+    <message id="theme.midnight.name">
+        <source>theme.midnight.name</source>
         <translation>午夜</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Blue-black with the colours of the CachyOS logo</source>
+    <message id="theme.midnight.hint">
+        <source>theme.midnight.hint</source>
         <translation>蓝黑色调，取自 CachyOS 标志的颜色</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Graphite</source>
+    <message id="theme.graphite.name">
+        <source>theme.graphite.name</source>
         <translation>石墨</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Neutral greys and one bright mint</source>
+    <message id="theme.graphite.hint">
+        <source>theme.graphite.hint</source>
         <translation>中性灰与一抹明亮的薄荷绿</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Aurora</source>
+    <message id="theme.aurora.name">
+        <source>theme.aurora.name</source>
         <translation>极光</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Indigo tint with a cyan accent</source>
+    <message id="theme.aurora.hint">
+        <source>theme.aurora.hint</source>
         <translation>靛蓝底色与青色点缀</translation>
     </message>
+</context>
+<context>
+    <name>Look</name>
     <message>
         <location filename="../qml/Look.qml" line="103"/>
         <location filename="../qml/Look.qml" line="124"/>
