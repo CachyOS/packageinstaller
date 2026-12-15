@@ -3,7 +3,7 @@
 #include "pi/json.hpp"
 #include "pi/string_utils.hpp"
 
-#include <algorithm>  // for any_of
+#include <algorithm>  // for any_of, find_last
 
 using namespace std::string_view_literals;
 
@@ -11,15 +11,10 @@ namespace {
 
 constexpr auto kNoNotice = "No notice found"sv;
 
-/// Like QJsonObject, a repeated key keeps its last value; anything but a string reads as empty.
+/// QJsonObject keeps the last value of a repeated key.
 auto last_string(const rapidjson::Value& object, std::string_view key) noexcept -> std::string_view {
-    for (auto it = object.MemberEnd(); it != object.MemberBegin();) {
-        const auto& [name, value] = *--it;
-        if (std::string_view{name.GetString(), name.GetStringLength()} == key) {
-            return pi::json::string(value).value_or(""sv);
-        }
-    }
-    return {};
+    const auto last = std::ranges::find_last(object.MemberBegin(), object.MemberEnd(), key, pi::json::member_name);
+    return last.empty() ? ""sv : pi::json::string(last.front().value).value_or(""sv);
 }
 
 }  // namespace

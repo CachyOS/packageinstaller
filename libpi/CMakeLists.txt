@@ -34,11 +34,13 @@ add_library(pi STATIC
     include/pi/process.hpp src/process.cpp
     include/pi/ranges_utils.hpp
     include/pi/string_utils.hpp src/string_utils.cpp
+    include/pi/theme.hpp include/pi/theme_roles.hpp src/theme.cpp
     include/pi/update_notice.hpp src/update_notice.cpp)
 add_library(pi::pi ALIAS pi)
 target_include_directories(pi PUBLIC include)
 target_include_directories(pi PRIVATE src)
-target_link_libraries(pi PUBLIC pi::names fmt::fmt spdlog::spdlog rapidjson PkgConfig::LIBALPM PRIVATE project_options project_warnings)
+target_link_libraries(pi PUBLIC pi::names fmt::fmt spdlog::spdlog rapidjson PkgConfig::LIBALPM
+    PRIVATE Boost::pfr project_options project_warnings)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

@@ -47,6 +47,13 @@ CPMAddPackage(
     GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
     DOWNLOAD_ONLY YES
 )
+CPMAddPackage(
+    NAME pfr
+    GITHUB_REPOSITORY boostorg/pfr
+    GIT_TAG boost-1.92.0
+    EXCLUDE_FROM_ALL YES
+    OPTIONS "BUILD_TESTING OFF"
+)
 # Only the header is used, its CMakeLists is too old for current CMake.
 CPMAddPackage(
     NAME backward
@@ -55,8 +62,7 @@ CPMAddPackage(
     DOWNLOAD_ONLY YES
 )
 
-# supress fmt&spdlog warnings
-set_target_properties(fmt spdlog PROPERTIES SYSTEM TRUE)
+set_target_properties(fmt spdlog boost_pfr PROPERTIES SYSTEM TRUE)
 
 add_library(rapidjson INTERFACE)
 target_include_directories(rapidjson SYSTEM INTERFACE "${rapidjson_SOURCE_DIR}/include")
