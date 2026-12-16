@@ -23,6 +23,7 @@ struct ThemeEntry {
     Q_INVOKABLE QString hint() const { return QString::fromStdString(theme.hint); }
     Q_INVOKABLE QString author() const { return QString::fromStdString(theme.author); }
     Q_INVOKABLE bool isCustom() const { return themeId.contains(u'/'); }
+    Q_INVOKABLE bool hasLocalBanner() const { return heroImage.isLocalFile(); }
     Q_INVOKABLE QColor scrim() const { return QColor::fromRgba(theme.scrim); }
     Q_INVOKABLE QColor color(bool night, const QString& role) const;
     Q_INVOKABLE QColor banner(const QString& role) const;

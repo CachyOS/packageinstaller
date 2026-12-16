@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "themecatalog.hpp"
-#include "files.hpp"
+#include "pi/file_utils.hpp"
 #include "qt_utils.hpp"
 
 #include <algorithm>
 #include <ranges>  // for ranges::*
 #include <vector>  // for vector
 
-#include <QBuffer>
 #include <QCoreApplication>
-#include <QImageReader>
+#include <QFile>
+#include <QFileInfo>
 #include <QResource>
 #include <QStandardPaths>
 
@@ -32,7 +32,7 @@ QColor lookup(const Colors<std::uint32_t>& colors, const QString& role) {
     return result;
 }
 
-QUrl artwork(const pi::theme::Hero& hero, const QDir& dir, QStringList& errors) {
+QUrl artwork(const pi::theme::Hero& hero, const QDir& dir) {
     if (hero.image == pi::theme::Hero::kNoImage) {
         return {};
     }
@@ -40,26 +40,7 @@ QUrl artwork(const pi::theme::Hero& hero, const QDir& dir, QStringList& errors) 
         return QUrl(u"qrc:/qt/qml/CachyOS/PackageInstaller/icons/%1.png"_s.arg(to_qstring(icon)));
     }
 
-    // Snapshot the banner so it changes only on reload, even when the file is replaced.
-    constexpr auto maxBytes  = 8 * 1024 * 1024;
-    constexpr auto maxPixels = 16 * 1024 * 1024;
-    constexpr int extent     = 264;
-    const auto path          = dir.filePath(to_qstring(hero.image));
-    auto bytes               = readCapped(path, maxBytes, Links::Refuse).value_or(QByteArray{});
-    QBuffer input(&bytes);
-    input.open(QIODevice::ReadOnly);
-    QImageReader reader(&input);
-    const auto size = reader.size();
-    if (!size.isEmpty() && qint64{size.width()} * size.height() <= maxPixels) {
-        reader.setScaledSize(size.scaled(size.boundedTo({extent, extent}), Qt::KeepAspectRatio));
-        QBuffer png;
-        png.open(QIODevice::WriteOnly);
-        if (reader.read().save(&png, "PNG")) {
-            return QUrl::fromEncoded("data:image/png;base64,"_ba + png.data().toBase64());
-        }
-    }
-    errors.append(QCoreApplication::translate("ThemeCatalog", "Cannot load banner image %1.").arg(path));
-    return {};
+    return QUrl::fromLocalFile(dir.absoluteFilePath(to_qstring(hero.image)));
 }
 
 }  // namespace
@@ -105,7 +86,7 @@ void ThemeCatalog::load(const QDir& vendorRoot, const QDir& userRoot, const QStr
             }
         }
         const auto& hero = theme->hero;
-        const auto image = hero.imageVendor.empty() ? artwork(hero, file.dir(), errors) : find(to_qstring(hero.imageVendor)).heroImage;
+        const auto image = hero.imageVendor.empty() ? artwork(hero, file.dir()) : find(to_qstring(hero.imageVendor)).heroImage;
         entries.append({id, image, std::move(*theme)});
     };
 

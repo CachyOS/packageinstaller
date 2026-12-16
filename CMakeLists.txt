@@ -339,6 +339,12 @@ if(BUILD_TESTING)
     target_link_libraries(test-appimage PRIVATE pi-appimage project_options Qt6::Test)
     add_test(NAME appimage COMMAND test-appimage)
 
+    qt_add_executable(test-themecatalog tests/test_themecatalog.cpp)
+    add_theme_catalog(test-themecatalog)
+    target_include_directories(test-themecatalog PRIVATE src)
+    target_link_libraries(test-themecatalog PRIVATE project_options project_warnings pi::pi Qt6::Test Qt6::Gui Qt6::Qml)
+    add_test(NAME themecatalog COMMAND test-themecatalog)
+
     qt_add_executable(test-icontheme tests/test_icontheme.cpp src/icontheme.hpp src/icontheme.cpp)
     target_include_directories(test-icontheme PRIVATE src)
     target_link_libraries(test-icontheme PRIVATE project_options project_warnings Qt6::Test)

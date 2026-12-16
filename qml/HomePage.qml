@@ -25,11 +25,12 @@ ScrollPage {
             anchors.verticalCenter: hero.verticalCenter
             width: 132
             height: 132
-            source: Look.heroImage
+            asynchronous: true
+            cache: !Look.theme.hasLocalBanner()
+            source: hero.width > 620 ? Look.heroImage : ""
             sourceSize: Qt.size(264, 264)
             fillMode: Image.PreserveAspectFit
             opacity: 0.92
-            visible: hero.width > 620
         }
 
         Column {
