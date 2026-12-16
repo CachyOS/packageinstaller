@@ -124,7 +124,7 @@ For example, save this as
 
 Click **Settings → Reload themes**, then select **Nord Violet**. This changes
 the dark accent and hides the banner image in both modes. The rest comes
-from Nord. The app reads files at startup and on manual reload.
+from Nord. The app reads theme JSON at startup and on manual reload.
 
 - **Inheritance** uses the filename of one packaged theme without `.json`.
   Only packaged themes can be parents. User IDs use the directory name with
@@ -140,10 +140,11 @@ from Nord. The app reads files at startup and on manual reload.
   both. When overriding `hero.stops`, supply all three gradient colours.
 - **Artwork** can be `builtin:cachyos-pi`, `builtin:cachyos-logo`, `none`,
   or a filename such as `banner.png` next to `theme.json`. Omit `hero.image`
-  to inherit it. Use a regular local file up to 8 MiB and 16 megapixels.
-  Missing or unreadable artwork leaves the gradient visible.
+  to inherit it. Home loads the image asynchronously. After replacing an
+  image at the same path, choose **Reload themes** in Settings and return
+  to Home. Missing or unreadable artwork leaves the gradient visible.
 
-Settings reports invalid files. If an edit breaks the active theme, the
+Settings reports invalid theme JSON. If an edit breaks the active theme, the
 last valid version stays visible until you fix the file and reload. If the
 theme is deleted or unavailable at startup, the app displays Classic.
 Only Classic also has an embedded copy.
