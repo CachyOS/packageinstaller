@@ -1,0 +1,58 @@
+{
+    "name": "Tokyo Night",
+    "author": "Enkia",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#1a1b26",
+        "sidebar": "#16161e",
+        "surface": "#202330",
+        "surfaceHover": "#262a38",
+        "surfaceAlt": "#2d3040",
+        "border": "#3a3e50",
+        "text": "#c0caf5",
+        "textMuted": "#8a90b0",
+        "accent": "#7aa2f7",
+        "accentHover": "#97b6f9",
+        "accentSoft": "#2d3650",
+        "onAccent": "#1a1b26",
+        "arch": "#bb9af7",
+        "archSoft": "#3a3450",
+        "danger": "#f7768e",
+        "dangerSoft": "#462d3b",
+        "warning": "#e0af68",
+        "warningSoft": "#423933"
+    },
+    "light": {
+        "window": "#d6d8df",
+        "sidebar": "#cbcdd6",
+        "surface": "#e6e7ed",
+        "surfaceHover": "#d8d9e0",
+        "surfaceAlt": "#c9cbd4",
+        "border": "#c1c2c7",
+        "text": "#343b58",
+        "textMuted": "#616476",
+        "accent": "#2959aa",
+        "accentHover": "#234c90",
+        "accentSoft": "#bac4d7",
+        "onAccent": "#e6e7ed",
+        "arch": "#7b43ba",
+        "archSoft": "#c7c0d9",
+        "danger": "#8c4351",
+        "dangerSoft": "#ccc3cb",
+        "warning": "#8f5e15",
+        "warningSoft": "#ccc7c3"
+    },
+    "hero": {
+        "stops": [
+            "#354161",
+            "#485c8a",
+            "#5e507e"
+        ],
+        "text": "#ffffff",
+        "sub": "#e7eefe",
+        "button": "#7aa2f7",
+        "buttonHover": "#97b6f9",
+        "ink": "#1a1b26",
+        "image": "builtin:cachyos-logo"
+    }
+}

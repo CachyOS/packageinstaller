@@ -13,6 +13,8 @@ ScrollPage {
     // The packages to review one after the other: the ones this page was opened for, then
     // the AUR packages they need. Nothing is built before the last one was reviewed or skipped.
     property list<aurPackage> queue
+    // Resolving dependencies can turn a single request into a longer queue.
+    property bool singleRequest: false
     // Opened by "Review and update all".
     property bool updates: false
     property int position: 0
@@ -31,6 +33,7 @@ ScrollPage {
     // An update shows what changed in every file since the installed version: reading
     // that is enough, the rest is what was trusted before.
     readonly property bool changesOnly: Backend.aur.changes.length > 0
+    readonly property bool selected: Backend.selectedCount > 0 && Backend.isAurSelected(info.name)
 
     component Paragraph: PlainText {
         color: Look.textMuted
@@ -74,6 +77,7 @@ ScrollPage {
         if (queue.length === 0) {
             queue = [item]
         }
+        singleRequest = queue.length === 1
         Backend.aur.loadDetails(item.name, item.pkgbase, item.upgradable)
         Backend.aur.resolve(queue.map(entry => entry.name))
     }
@@ -98,7 +102,7 @@ ScrollPage {
         target: Backend.transaction
         enabled: root.queued && root.last
         function onFinished(success: bool) {
-            if (success) {
+            if (success && Backend.transaction.kind === Transaction.AurInstall) {
                 root.back()
             }
         }
@@ -185,6 +189,16 @@ ScrollPage {
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.remove(root.info.name)
+        }
+
+        PillButton {
+            visible: !root.info.inRepos && root.singleRequest && root.position === 0
+            implicitWidth: 150
+            tone: root.selected && root.info.installed ? "danger" : "soft"
+            text: root.info.installed
+                ? (root.selected ? qsTr("In removal") : qsTr("Add to removal"))
+                : (root.selected ? qsTr("Selected") : qsTr("Add to install"))
+            onClicked: Backend.toggleAurSelected(root.info)
         }
     }
 
@@ -469,7 +483,7 @@ ScrollPage {
                         visible: reviewBox.checked
                         size: 16
                         strokeWidth: 2.6
-                        color: Look.onAccent
+                        color: Look.accentInk
                         path: "M5 12.5l4.5 4.5L19 7"
                     }
                 }

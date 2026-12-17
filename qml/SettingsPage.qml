@@ -15,12 +15,22 @@ ScrollPage {
 
     component Section: Column {
         property alias title: heading.text
+        property alias actions: actionRow.data
 
         width: root.width - 2 * Look.pagePadding
         spacing: 10
 
-        SectionTitle {
-            id: heading
+        Row {
+            spacing: 12
+
+            SectionTitle {
+                id: heading
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Row {
+                id: actionRow
+            }
         }
     }
 
@@ -29,6 +39,8 @@ ScrollPage {
     }
 
     Section {
+        id: appearance
+        width: Math.min(root.width - 2 * Look.pagePadding, 914)
         title: qsTr("Appearance")
 
         Row {
@@ -54,11 +66,100 @@ ScrollPage {
                 }
             }
         }
+
+        ToggleCard {
+            width: appearance.width
+            title: qsTr("Transparent background")
+            description: qsTr("Show the desktop through the window and sidebar. Your compositor controls the blur.")
+            warning: active && !Look.translucentAtStartup ? qsTr("Restart the app to enable transparency.") : ""
+            active: Look.settings.translucent
+            onToggled: Look.settings.translucent = !active
+        }
+
+        SettingCard {
+            id: opacityCard
+            width: appearance.width
+            title: qsTr("Background opacity")
+            description: qsTr("Drag the slider or enter a percentage. Lower values show more of the desktop.")
+            enabled: Look.settings.translucent
+            opacity: enabled ? 1 : 0.5
+
+            Row {
+                spacing: 12
+
+                Slider {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(220, opacityCard.width * 0.3)
+                    from: percent.from
+                    to: percent.to
+                    stepSize: 1
+                    snapMode: Slider.SnapAlways
+                    value: Look.opacityPercent
+                    onMoved: Look.settings.backgroundOpacity = value / 100
+                    Accessible.name: opacityCard.title
+                    palette.window: Look.accent
+                    palette.light: Look.accentHover
+                    palette.dark: Look.accent
+                    palette.highlight: Look.text
+                    palette.mid: Look.border
+                    palette.midlight: Look.surfaceAlt
+                }
+
+                SpinBox {
+                    id: percent
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 68
+                    height: 36
+                    rightPadding: 22
+                    editable: true
+                    live: true
+                    from: Look.minimumOpacity
+                    to: 100
+                    value: Look.opacityPercent
+                    onValueChanged: if (value !== Look.opacityPercent) Look.settings.backgroundOpacity = value / 100
+                    Accessible.name: qsTr("Background opacity in percent")
+                    font.pixelSize: Look.fontBody
+                    palette.text: Look.text
+                    palette.highlight: Look.accent
+                    palette.highlightedText: Look.accentInk
+                    // Allow out-of-range input so the spin box can clamp it on commit.
+                    validator: IntValidator { bottom: 0; top: 999; locale: percent.locale.name }
+                    up.indicator: Item {}
+                    down.indicator: Item {}
+
+                    background: Rectangle {
+                        color: Look.surface
+                        radius: Look.radiusSmall
+                        border.width: 1
+                        border.color: percent.activeFocus ? Look.accent : Look.border
+
+                        Muted {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "%"
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Section {
         id: colours
         title: qsTr("Colours")
+        actions: PillButton {
+            size: "small"
+            tone: "soft"
+            text: qsTr("Reload themes")
+            onClicked: Look.reloadThemes()
+        }
+
+        Notice {
+            width: colours.width
+            tone: Notice.Warning
+            text: Look.catalog.diagnostics
+        }
 
         Flow {
             id: themeFlow
@@ -66,22 +167,22 @@ ScrollPage {
             spacing: 14
 
             Repeater {
-                model: Look.themeNames
+                model: Look.catalog.entries
 
                 AbstractButton {
                     id: card
 
-                    required property string modelData
-                    readonly property var entry: Look.themes[modelData]
-                    readonly property bool current: Look.settings.theme === modelData
+                    required property themeEntry modelData
+                    readonly property bool current: Look.theme.themeId === modelData.themeId
+                    readonly property string description: Look.themeHint(modelData)
 
                     width: Math.max(220, Math.min(300, (themeFlow.width - 14) / 2))
                     height: 196
-                    text: entry.title
-                    Accessible.description: entry.hint
+                    text: Look.themeName(modelData)
+                    Accessible.description: description
                     Accessible.checkable: true
                     Accessible.checked: current
-                    onClicked: Look.settings.theme = modelData
+                    onClicked: Look.settings.theme = modelData.themeId
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -100,14 +201,16 @@ ScrollPage {
                             x: 12
                             y: 12
                             width: cardContent.width - 24
-                            entry: card.entry
+                            entry: card.modelData
                         }
 
                         PlainText {
                             x: 14
+                            width: cardContent.width - 28
                             anchors.top: preview.bottom
                             anchors.topMargin: 10
                             text: card.text
+                            elide: Text.ElideRight
                             font.pixelSize: Look.fontLead
                             font.weight: Font.DemiBold
                         }
@@ -117,7 +220,7 @@ ScrollPage {
                             width: cardContent.width - 28
                             anchors.bottom: cardContent.bottom
                             anchors.bottomMargin: 12
-                            text: card.entry.hint
+                            text: card.description
                             font.pixelSize: Look.fontSmall
                             elide: Text.ElideRight
                         }
@@ -129,10 +232,10 @@ ScrollPage {
 
     Section {
         id: sources
-        width: Math.min(root.width - 2 * Look.pagePadding, 914)
+        width: appearance.width
         title: qsTr("Sources")
 
-        SourceCard {
+        ToggleCard {
             width: sources.width
             title: qsTr("Arch User Repository (AUR)")
             description: qsTr("Build recipes written by the community. They are not reviewed by CachyOS, are built on your machine and can run any code while doing so, so read the PKGBUILD before installing.")
@@ -141,7 +244,7 @@ ScrollPage {
             onToggled: Backend.aurEnabled = !Backend.aurEnabled
         }
 
-        SourceCard {
+        ToggleCard {
             width: sources.width
             title: qsTr("Flatpak")
             description: qsTr("Sandboxed apps from Flathub and other Flatpak remotes. They are packaged by their developers or the Flathub community, not by CachyOS, and bring their own libraries.")
@@ -151,7 +254,7 @@ ScrollPage {
             onToggled: Backend.flatpakEnabled = !Backend.flatpakEnabled
         }
 
-        SourceCard {
+        ToggleCard {
             width: sources.width
             title: qsTr("AppImage")
             description: qsTr("Single-file apps that you downloaded yourself. They get a menu entry and an icon. They are not checked or sandboxed, and they are not updated for you.")

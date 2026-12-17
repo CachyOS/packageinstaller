@@ -1,0 +1,58 @@
+{
+    "name": "Dracula",
+    "author": "Dracula Theme",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#282a36",
+        "sidebar": "#21222c",
+        "surface": "#343746",
+        "surfaceHover": "#3c3f50",
+        "surfaceAlt": "#44475a",
+        "border": "#4e5674",
+        "text": "#f8f8f2",
+        "textMuted": "#b4bccf",
+        "accent": "#bd93f9",
+        "accentHover": "#ccabfa",
+        "accentSoft": "#463f5d",
+        "onAccent": "#282a36",
+        "arch": "#8be9fd",
+        "archSoft": "#3c505e",
+        "danger": "#ff5555",
+        "dangerSoft": "#53333c",
+        "warning": "#ffb86c",
+        "warningSoft": "#534641"
+    },
+    "light": {
+        "window": "#f5f1e0",
+        "sidebar": "#eae6d5",
+        "surface": "#fffbeb",
+        "surfaceHover": "#f3efde",
+        "surfaceAlt": "#e7e3d1",
+        "border": "#d6d1be",
+        "text": "#1f1f1f",
+        "textMuted": "#6c664b",
+        "accent": "#644ac9",
+        "accentHover": "#553fab",
+        "accentSoft": "#ded6dc",
+        "onAccent": "#fffbeb",
+        "arch": "#036a96",
+        "archSoft": "#cedbd4",
+        "danger": "#cb3a2a",
+        "dangerSoft": "#efd7c7",
+        "warning": "#a34d14",
+        "warningSoft": "#eadac3"
+    },
+    "hero": {
+        "stops": [
+            "#52476d",
+            "#705c94",
+            "#527a8a"
+        ],
+        "text": "#ffffff",
+        "sub": "#f3ecfe",
+        "button": "#bd93f9",
+        "buttonHover": "#ccabfa",
+        "ink": "#282a36",
+        "image": "builtin:cachyos-logo"
+    }
+}

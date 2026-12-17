@@ -1,0 +1,58 @@
+{
+    "name": "Nord",
+    "author": "Sven Greb",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#2e3440",
+        "sidebar": "#282d37",
+        "surface": "#3b4252",
+        "surfaceHover": "#3f4758",
+        "surfaceAlt": "#434c5e",
+        "border": "#4c566a",
+        "text": "#eceff4",
+        "textMuted": "#a8aeba",
+        "accent": "#88c0d0",
+        "accentHover": "#a2ceda",
+        "accentSoft": "#40505d",
+        "onAccent": "#2e3440",
+        "arch": "#b48ead",
+        "archSoft": "#494656",
+        "danger": "#d18d94",
+        "dangerSoft": "#4f4651",
+        "warning": "#ebcb8b",
+        "warningSoft": "#54524f"
+    },
+    "light": {
+        "window": "#e5e9f0",
+        "sidebar": "#d8dee9",
+        "surface": "#eceff4",
+        "surfaceHover": "#e2e6ee",
+        "surfaceAlt": "#d8dee9",
+        "border": "#bfc6d2",
+        "text": "#2e3440",
+        "textMuted": "#4c566a",
+        "accent": "#4b678a",
+        "accentHover": "#405875",
+        "accentSoft": "#ccd4e0",
+        "onAccent": "#eceff4",
+        "arch": "#78667c",
+        "archSoft": "#d4d4dd",
+        "danger": "#a2525a",
+        "dangerSoft": "#dcd4db",
+        "warning": "#8d5c4c",
+        "warningSoft": "#d9d5d9"
+    },
+    "hero": {
+        "stops": [
+            "#475b68",
+            "#597785",
+            "#665a6e"
+        ],
+        "text": "#ffffff",
+        "sub": "#eaf4f7",
+        "button": "#88c0d0",
+        "buttonHover": "#a2ceda",
+        "ink": "#2e3440",
+        "image": "builtin:cachyos-logo"
+    }
+}

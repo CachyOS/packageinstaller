@@ -17,6 +17,8 @@ ApplicationWindow {
     property list<var> undone
     readonly property bool canGoBack: stack.depth > 1 || visited.length > 0
     readonly property bool canGoForward: undone.length > 0
+    // The AUR client holds one review, even when a repository page covers it.
+    readonly property bool hasAurReview: trail.some(page => page.component === aurDetailsPage)
 
     function show(name: string): void {
         if (name !== section) {
@@ -81,6 +83,8 @@ ApplicationWindow {
     }
 
     function pushPage(component: Component, properties: var): void {
+        if (component === aurDetailsPage && hasAurReview)
+            return;
         trail.push({"component": component, "properties": properties});
         stack.push(component, properties);
     }
@@ -126,12 +130,16 @@ ApplicationWindow {
         return null;
     }
 
+    function scrollBottom(view: Flickable): real {
+        return view.originY + view.contentHeight + view.bottomMargin - view.height;
+    }
+
     function scrollPage(pages: int): void {
         const view = pageScroller();
-        if (view === null || view.contentHeight <= view.height)
+        if (view === null || scrollBottom(view) <= view.originY)
             return;
-        const top = view.originY;
-        view.contentY = Math.max(top, Math.min(view.contentY + pages * (view.height - 60), top + view.contentHeight - view.height));
+        const step = Math.max(1, view.height - (selectionBar.visible ? Look.selectionBarInset : 60));
+        view.contentY = Math.max(view.originY, Math.min(view.contentY + pages * step, scrollBottom(view)));
     }
 
     // Moving through the controls with Tab must not leave the focus outside the visible
@@ -144,14 +152,15 @@ ApplicationWindow {
             return;
         for (let ancestor = item.parent; ancestor !== null; ancestor = ancestor.parent) {
             const view = ancestor as Flickable;
-            if (view === null || view.contentHeight <= view.height)
+            if (view === null || scrollBottom(view) <= view.originY)
                 continue;
             const top = item.mapToItem(view.contentItem, 0, 0).y;
             const bottom = top + item.height;
+            const bottomPad = 16 + (Backend.selectedCount > 0 ? Look.selectionBarHeight + Look.selectionBarMargin : 0);
             if (top - 16 < view.contentY)
                 view.contentY = Math.max(view.originY, top - 16);
-            else if (bottom + 16 > view.contentY + view.height)
-                view.contentY = Math.min(view.originY + view.contentHeight - view.height, bottom + 16 - view.height);
+            else if (bottom + bottomPad > view.contentY + view.height)
+                view.contentY = Math.min(scrollBottom(view), bottom + bottomPad - view.height);
             return;
         }
     }
@@ -169,7 +178,17 @@ ApplicationWindow {
     minimumHeight: 520
     visible: true
     title: qsTr("CachyOS Package Installer")
-    color: Look.window
+    color: Look.windowClear
+
+    // Keep the content background out from under the translucent sidebar.
+    Rectangle {
+        visible: Look.translucentAtStartup
+        x: sidebar.width
+        width: root.width - sidebar.width
+        height: root.height
+        color: Look.window
+        opacity: Look.backgroundOpacity
+    }
 
     onActiveFocusItemChanged: if (activeFocusItem !== null) reveal(activeFocusItem)
 
@@ -213,7 +232,7 @@ ApplicationWindow {
         id: sidebar
         width: 224
         height: root.height
-        color: Look.sidebar
+        color: Look.sidebar.alpha(Look.sidebar.a * Look.backgroundOpacity)
 
         // In a short window (a high scale factor on a small screen) the sidebar scrolls;
         // Settings stays below the sections instead of being drawn over them.
@@ -454,6 +473,17 @@ ApplicationWindow {
         }
     }
 
+    SelectionBar {
+        id: selectionBar
+        canReview: !root.hasAurReview
+        onReviewAur: items => root.openPage(aurDetailsPage, {"item": items[0], "queue": items})
+        x: sidebar.width + (stack.width - width) / 2
+        y: root.height - height - Look.selectionBarMargin
+        width: Math.min(stack.width - 2 * Look.pagePadding, 680)
+        height: implicitHeight
+        z: 50
+    }
+
     // The back and forward buttons of a mouse, anywhere in the window. Other buttons pass
     // through, and a modal dialog covers this like everything else.
     MouseArea {
@@ -507,7 +537,7 @@ ApplicationWindow {
     Popup {
         id: toast
         x: (root.width - width) / 2
-        y: root.height - height - 24
+        y: root.height - height - (selectionBar.visible ? Look.selectionBarInset : 24)
         width: Math.min(root.width - 80, 560)
         padding: 0
         background: null
