@@ -101,6 +101,7 @@
   packages:
     - krita krita-plugin-gmic opencolorio
     - gimp
+    - photocraft
     - inkscape
     - blender
     - darktable
@@ -180,6 +181,8 @@
     - libreoffice-fresh libmythes
     - libreoffice-still libmythes
     - onlyoffice-bin
+    - wordcraft
+    - pdfcraft
     - obsidian
     - joplin
     - okular

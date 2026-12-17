@@ -64,8 +64,10 @@ auto PackageList::applyUpdates(const QHash<QString, QString>& newVersions) -> st
         if (!upgradable && !pkg.upgradable) {
             continue;
         }
-        if (upgradable) {
-            pkg.version = *found;
+        if (upgradable && pkg.version != *found) {
+            // checkupdates reports the newer version without its build date.
+            pkg.version   = *found;
+            pkg.buildDate = 0;
         }
         pkg.upgradable = upgradable;
         if (first < 0) {

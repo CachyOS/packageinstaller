@@ -1,24 +1,24 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import CachyOS.PackageInstaller
 
 Rectangle {
     id: root
 
-    required property var entry
-    readonly property var colors: Look.dark ? entry.dark : entry.light
+    required property themeEntry entry
 
     height: 110
     radius: Look.radiusSmall
-    color: colors.window
+    color: entry.color(Look.dark, "window")
     border.width: 1
-    border.color: colors.border
+    border.color: entry.color(Look.dark, "border")
 
     Rectangle {
         x: 1
         y: 1
         width: 46
         height: root.height - 2
-        color: root.colors.sidebar
+        color: root.entry.color(Look.dark, "sidebar")
 
         Rectangle {
             x: 7
@@ -26,7 +26,7 @@ Rectangle {
             width: 32
             height: 9
             radius: 4
-            color: root.colors.accentSoft
+            color: root.entry.color(Look.dark, "accentSoft")
         }
 
         Repeater {
@@ -40,7 +40,7 @@ Rectangle {
                 width: 26
                 height: 6
                 radius: 3
-                color: root.colors.border
+                color: root.entry.color(Look.dark, "border")
             }
         }
     }
@@ -52,12 +52,7 @@ Rectangle {
         width: root.width - 66
         height: 34
         radius: 6
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: root.entry.hero.stops[0] }
-            GradientStop { position: 0.55; color: root.entry.hero.stops[1] }
-            GradientStop { position: 1; color: root.entry.hero.stops[2] }
-        }
+        gradient: BannerGradient { entry: root.entry }
 
         Rectangle {
             x: 8
@@ -65,7 +60,7 @@ Rectangle {
             width: 34
             height: 10
             radius: 5
-            color: root.entry.hero.button
+            color: root.entry.banner("button")
         }
     }
 
@@ -82,9 +77,9 @@ Rectangle {
             width: (root.width - 66 - 6) / 2
             height: 46
             radius: 6
-            color: root.colors.surface
+            color: root.entry.color(Look.dark, "surface")
             border.width: 1
-            border.color: root.colors.border
+            border.color: root.entry.color(Look.dark, "border")
 
             Rectangle {
                 x: 8
@@ -92,7 +87,7 @@ Rectangle {
                 width: card.width - 30
                 height: 6
                 radius: 3
-                color: root.colors.text
+                color: root.entry.color(Look.dark, "text")
                 opacity: 0.85
             }
 
@@ -102,7 +97,7 @@ Rectangle {
                 width: card.width - 16
                 height: 5
                 radius: 2.5
-                color: root.colors.textMuted
+                color: root.entry.color(Look.dark, "textMuted")
                 opacity: 0.6
             }
 
@@ -112,7 +107,7 @@ Rectangle {
                 width: 22
                 height: 7
                 radius: 3.5
-                color: card.index === 0 ? root.colors.accent : root.colors.arch
+                color: root.entry.color(Look.dark, card.index === 0 ? "accent" : "arch")
             }
         }
     }

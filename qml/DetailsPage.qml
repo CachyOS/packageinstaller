@@ -15,6 +15,7 @@ ScrollPage {
 
     readonly property packageInfo pkg: lookup(pkgName, Backend.revision)
     readonly property bool known: pkg.name.length > 0
+    readonly property bool selected: Backend.selectedCount > 0 && Backend.isSelected(pkgName)
 
     // `revision` only makes the binding look the package up again after a reload.
     function lookup(name: string, revision: int): packageInfo {
@@ -23,6 +24,10 @@ ScrollPage {
 
     function size(bytes: real): string {
         return bytes > 0 ? Look.formatSize(bytes) : ""
+    }
+
+    function date(seconds: real): string {
+        return seconds > 0 ? Qt.formatDate(new Date(seconds * 1000)) : ""
     }
 
     DetailsHero {
@@ -41,7 +46,7 @@ ScrollPage {
 
         PillButton {
             visible: !root.pkg.installed
-            implicitWidth: 150
+            implicitWidth: 164
             size: "large"
             text: qsTr("Install")
             onClicked: Backend.install(root.pkgName)
@@ -49,7 +54,7 @@ ScrollPage {
 
         PillButton {
             visible: root.pkg.installed && root.pkg.upgradable
-            implicitWidth: 150
+            implicitWidth: 164
             size: "large"
             text: qsTr("Update system")
             onClicked: root.showUpdates()
@@ -57,10 +62,20 @@ ScrollPage {
 
         PillButton {
             visible: root.pkg.installed
-            implicitWidth: 150
+            implicitWidth: 164
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.remove(root.pkgName)
+        }
+
+        PillButton {
+            visible: root.known && (root.pkg.installed || !root.pkg.foreign)
+            implicitWidth: 164
+            tone: root.selected && root.pkg.installed ? "danger" : "soft"
+            text: root.pkg.installed
+                ? (root.selected ? qsTr("In removal") : qsTr("Add to removal"))
+                : (root.selected ? qsTr("Selected") : qsTr("Add to install"))
+            onClicked: Backend.toggleSelected(root.pkgName)
         }
     }
 
@@ -91,6 +106,14 @@ ScrollPage {
         InfoItem {
             label: qsTr("Installed size")
             value: root.size(root.pkg.installSize)
+        }
+        InfoItem {
+            label: qsTr("Build date")
+            value: root.date(root.pkg.buildDate)
+        }
+        InfoItem {
+            label: qsTr("Install date")
+            value: root.date(root.pkg.installDate)
         }
         InfoItem {
             label: qsTr("License")

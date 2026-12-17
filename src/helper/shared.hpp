@@ -4,11 +4,11 @@
 /// What the root helper and the GUI have to agree on.
 namespace helper {
 
-/// The only program besides pacman that the helper starts.
+/// Mirror ranking takes no arguments from the caller.
 inline constexpr char kRateMirrors[] = "/usr/bin/cachyos-rate-mirrors";
 
-/// Printed before the helper hands over to pacman, followed by the command. Output
-/// without it means pkexec never started the helper.
+/// Printed immediately before attempting to start a command. Its absence on
+/// exit 126 or 127 distinguishes refused authorization from a command failure.
 inline constexpr char kStarted[] = "cachyos-pi-helper: running ";
 
 }  // namespace helper

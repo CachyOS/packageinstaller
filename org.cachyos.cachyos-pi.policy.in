@@ -22,6 +22,32 @@
     <annotate key="org.freedesktop.policykit.exec.argv1">install</annotate>
   </action>
 
+  <action id="org.cachyos.cachyos-pi.replace">
+    <description>Replace conflicting packages</description>
+    <message>Authentication is required to remove conflicting packages during installation or a system update</message>
+    <icon_name>cachyos-pi</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@PI_HELPER_DIR@/cachyos-pi-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">replace</annotate>
+  </action>
+
+  <action id="org.cachyos.cachyos-pi.mark-dependencies">
+    <description>Mark packages as dependencies</description>
+    <message>Authentication is required to mark installed packages as dependencies for automatic cleanup</message>
+    <icon_name>cachyos-pi</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@PI_HELPER_DIR@/cachyos-pi-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">mark-dependencies</annotate>
+  </action>
+
   <action id="org.cachyos.cachyos-pi.remove">
     <description>Remove packages</description>
     <message>Authentication is required to remove packages</message>
