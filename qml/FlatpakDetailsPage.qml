@@ -49,21 +49,23 @@ ScrollPage {
             onClicked: Backend.updateFlatpaks()
         }
 
-        Row {
+        PillButton {
             visible: root.app.installed
-            spacing: 8
-
-            PillButton {
-                tone: "soft"
-                text: qsTr("Open")
-                onClicked: Backend.flatpak.launch(root.app.key)
+            implicitWidth: 150
+            tone: "soft"
+            text: qsTranslate("AppImagePage", "Open")
+            onClicked: {
+                if (!Backend.flatpak.launch(root.app.key))
+                    Backend.notice(qsTranslate("AppImageClient", "Could not start the application."))
             }
+        }
 
-            PillButton {
-                tone: "danger"
-                text: qsTr("Remove")
-                onClicked: Backend.removeFlatpak(root.app.key)
-            }
+        PillButton {
+            visible: root.app.installed
+            implicitWidth: 150
+            tone: "danger"
+            text: qsTr("Remove")
+            onClicked: Backend.removeFlatpak(root.app.key)
         }
     }
 
