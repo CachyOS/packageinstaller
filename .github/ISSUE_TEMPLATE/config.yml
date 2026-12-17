@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/CachyOS/packageinstaller#readme
     about: Read about supported package sources, optional dependencies and PKGBUILD checks.
   - name: CachyOS Discord
-    url: https://discord.gg/qJqj94uFwE
+    url: https://discord.gg/cachyos-862292009423470592
     about: Chat with the community for general questions and support.
   - name: CachyOS Forum
     url: https://discuss.cachyos.org
