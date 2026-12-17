@@ -9,6 +9,8 @@ Dialog {
     readonly property Transaction tx: Backend.transaction
     readonly property int phase: tx.state
     readonly property bool hasPlanError: tx.planError.length > 0
+    readonly property bool reviewing: phase === Transaction.Confirm || tx.replanning
+    readonly property bool replacing: tx.replacements.length > 0
     readonly property bool removes: tx.kind === Transaction.Remove || tx.kind === Transaction.FlatpakRemove
     /// pacman accepts an update notice by itself, so an upgrade waits until it can be read here
     readonly property bool upgrade: tx.kind === Transaction.Upgrade
@@ -44,7 +46,7 @@ Dialog {
 
         Row {
             id: planning
-            visible: root.phase === Transaction.Planning
+            visible: root.phase === Transaction.Planning && !root.tx.replanning
             spacing: 12
 
             BusyIndicator {
@@ -60,13 +62,173 @@ Dialog {
             }
         }
 
-        Column {
-            id: confirm
-            visible: root.phase === Transaction.Confirm
+        // Keep removals visible even when an add-on changes the plan below the fold.
+        ScrollView {
+            id: warning
+            visible: root.reviewing && root.replacing
             width: body.width
+            height: Math.min(contentHeight, 100)
+            contentWidth: availableWidth
+            clip: true
+
+            Notice {
+                width: warning.availableWidth
+                tone: Notice.Danger
+                text: qsTr("Conflicting packages to remove: %1").arg(root.tx.replacements.join(", "))
+            }
+        }
+
+        ScrollView {
+            id: preview
+            visible: root.reviewing
+            width: body.width
+            height: Math.min(contentHeight, Math.max(100, (root.Overlay.overlay?.height ?? 520)
+                - 200 - (warning.visible ? warning.height + body.spacing : 0)))
+            contentWidth: availableWidth
+            clip: true
+
+            Confirmation { width: preview.availableWidth }
+        }
+
+        component Fold: AbstractButton {
+            id: fold
+            required property string countText
+            implicitHeight: 32
+            checkable: true
+            checked: true
+            Accessible.description: countText
+            background: Rectangle {
+                radius: Look.radiusSmall
+                color: fold.hovered ? Look.surfaceAlt : "transparent"
+                border.color: fold.visualFocus ? Look.accent : "transparent"
+            }
+            contentItem: Item {
+                Glyph {
+                    // Keep the software renderer from painting shapes past the scroll clip.
+                    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+                    size: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    path: fold.checked ? "M6 9l6 6 6-6" : "M9 6l6 6-6 6"
+                    color: Look.textMuted
+                }
+                SectionTitle {
+                    x: 24
+                    width: Math.max(0, total.x - 32)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: fold.text
+                    elide: Text.ElideRight
+                }
+                Muted {
+                    id: total
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.gutter
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: fold.countText
+                }
+            }
+        }
+
+        component Confirmation: Column {
+            id: confirm
             spacing: 12
 
-            // pacman can be verbose; never let the message push the buttons off the window
+            Connections {
+                target: root
+                function onOpened() {
+                    extras.checked = changes.checked = true
+                }
+            }
+
+            Fold {
+                id: extras
+                width: confirm.width
+                visible: extraList.count > 0
+                text: qsTr("Optional add-ons")
+                countText: qsTr("%1 of %2 selected").arg(root.tx.selectedOptionals.length).arg(extraList.count)
+            }
+
+            ListView {
+                id: extraList
+                visible: extras.visible && extras.checked
+                width: confirm.width
+                height: Math.min(contentHeight, 168)
+                clip: true
+                model: root.tx.optionals
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {}
+
+                delegate: AbstractButton {
+                    id: choice
+                    required property addon modelData
+                    readonly property bool selected: root.tx.selectedOptionals.includes(modelData.name)
+                    width: ListView.view.width - Look.gutter
+                    height: 56
+                    enabled: !root.tx.replanning
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: modelData.name
+                    Accessible.description: modelData.description
+                    Accessible.checkable: true
+                    Accessible.checked: selected
+                    onClicked: root.tx.toggleOptional(modelData.name)
+                    background: Rectangle {
+                        radius: Look.radiusSmall
+                        color: choice.hovered ? Look.surfaceAlt : "transparent"
+                        border.color: choice.visualFocus ? Look.accent : "transparent"
+                    }
+                    contentItem: Item {
+                        SelectToggle {
+                            layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+                            anchors.verticalCenter: parent.verticalCenter
+                            selected: choice.selected
+                            itemName: choice.modelData.name
+                            enabled: false
+                            Accessible.ignored: true
+                        }
+                        Column {
+                            id: caption
+                            x: 36
+                            width: parent.width - x - 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Row {
+                                spacing: 8
+                                PlainText {
+                                    width: Math.min(implicitWidth, Math.max(0, caption.width - (badge.visible ? badge.width + 8 : 0)))
+                                    text: choice.modelData.name
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                }
+                                Pill {
+                                    id: badge
+                                    visible: choice.modelData.recommended
+                                    text: qsTr("Recommended")
+                                    color: Look.accentSoft
+                                    ink: Look.accent
+                                }
+                            }
+                            Muted {
+                                id: details
+                                width: parent.width
+                                visible: text.length > 0
+                                text: choice.modelData.description
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                    ToolTip {
+                        visible: choice.hovered && details.truncated
+                        delay: 600
+                        width: choice.width
+                        contentItem: PlainText {
+                            color: Look.text
+                            text: choice.modelData.description
+                            wrapMode: Text.Wrap
+                        }
+                        background: Rectangle { color: Look.surfaceAlt; radius: Look.radiusSmall }
+                    }
+                }
+            }
+
             Flickable {
                 visible: root.hasPlanError
                 width: confirm.width
@@ -111,10 +273,18 @@ Dialog {
                 }
             }
 
-            ListView {
-                visible: count > 0
+            Fold {
+                id: changes
                 width: confirm.width
-                height: Math.min(contentHeight, 260)
+                visible: root.tx.planCount > 0
+                text: qsTr("Package changes")
+                countText: root.tx.replanning ? qsTr("Updating…") : "" + root.tx.planCount
+            }
+
+            ListView {
+                visible: changes.visible && changes.checked
+                width: confirm.width
+                height: Math.min(contentHeight, 224)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.tx.plan
@@ -127,13 +297,22 @@ Dialog {
                     required property planEntry modelData
 
                     width: ListView.view.width
-                    height: 30
+                    height: 32
 
+                    Pill {
+                        id: action
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: planRow.modelData.removing ? (root.replacing ? qsTr("Replaced") : qsTr("Remove"))
+                            : planRow.modelData.installed ? qsTr("Update") : qsTr("Install")
+                        ink: planRow.modelData.removing ? Look.danger : Look.accent
+                        color: planRow.modelData.removing ? Look.dangerSoft : Look.accentSoft
+                    }
                     PlainText {
-                        anchors.left: planRow.left
+                        anchors.left: action.right
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
                         anchors.right: planVersion.left
                         anchors.rightMargin: 12
-                        anchors.verticalCenter: planRow.verticalCenter
                         text: planRow.modelData.name
                         font.weight: planRow.modelData.requested ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
@@ -141,9 +320,9 @@ Dialog {
 
                     Muted {
                         id: planVersion
+                        anchors.verticalCenter: parent.verticalCenter
                         anchors.right: planRow.right
                         anchors.rightMargin: 14
-                        anchors.verticalCenter: planRow.verticalCenter
                         text: planRow.modelData.version
                     }
                 }
@@ -275,10 +454,10 @@ Dialog {
             }
 
             PillButton {
-                visible: root.phase === Transaction.Confirm && !root.hasPlanError
-                tone: root.removes ? "danger" : "primary"
+                visible: root.reviewing && !root.hasPlanError
+                tone: root.removes || root.replacing ? "danger" : "primary"
                 text: root.tx.confirmLabel
-                enabled: !root.awaitsNotice
+                enabled: !root.awaitsNotice && !root.tx.replanning
                 onClicked: root.tx.confirm()
             }
 

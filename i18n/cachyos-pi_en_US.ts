@@ -23,15 +23,13 @@
     </message>
 </context>
 <context>
-    <name>Look</name>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Blue-black with the colours of the CachyOS logo</source>
+    <name></name>
+    <message id="theme.midnight.hint">
+        <source>theme.midnight.hint</source>
         <translation>Blue-black with the colors of the CachyOS logo</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Neutral greys and one bright mint</source>
+    <message id="theme.graphite.hint">
+        <source>theme.graphite.hint</source>
         <translation>Neutral grays and one bright mint</translation>
     </message>
 </context>

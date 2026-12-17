@@ -421,9 +421,12 @@ TEST_CASE("string_utils")
   }
   SECTION("parse_uint_exact")
   {
+    using pi::utils::IntegerBase;
     using pi::utils::parse_uint_exact;
     REQUIRE_EQ(parse_uint_exact<std::uint32_t>("42"sv), 42U);
     REQUIRE_FALSE(parse_uint_exact<std::uint32_t>("42abc"sv).has_value());
+    REQUIRE_EQ((parse_uint_exact<std::uint32_t, IntegerBase::Hex>("fFa0"sv)), 0xffa0U);
+    REQUIRE_FALSE((parse_uint_exact<std::uint32_t, IntegerBase::Hex>("ffdZ"sv).has_value()));
     REQUIRE_FALSE(parse_uint_exact<std::uint32_t>("42 "sv).has_value());
     REQUIRE_FALSE(parse_uint_exact<std::uint32_t>(" 42"sv).has_value());
     REQUIRE_FALSE(parse_uint_exact<std::uint32_t>(""sv).has_value());

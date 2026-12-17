@@ -23,6 +23,8 @@ struct Package {
     Q_PROPERTY(QStringList depends MEMBER depends FINAL)
     Q_PROPERTY(qint64 installSize MEMBER installSize FINAL)
     Q_PROPERTY(qint64 downloadSize MEMBER downloadSize FINAL)
+    Q_PROPERTY(qint64 buildDate MEMBER buildDate FINAL)
+    Q_PROPERTY(qint64 installDate MEMBER installDate FINAL)
     Q_PROPERTY(bool upgradable MEMBER upgradable FINAL)
     Q_PROPERTY(bool ignored MEMBER ignored FINAL)
     Q_PROPERTY(bool isApp MEMBER isApp FINAL)
@@ -47,9 +49,10 @@ struct Package {
     QStringList depends;
     qint64 installSize  = 0;
     qint64 downloadSize = 0;
+    qint64 buildDate    = 0;  ///< seconds since the epoch, 0 when unknown
+    qint64 installDate  = 0;  ///< seconds since the epoch, 0 when not installed
     bool upgradable     = false;
     bool ignored        = false;  ///< held back by IgnorePkg or IgnoreGroup in pacman.conf
-    qint64 installDate  = 0;      ///< seconds since the epoch, 0 when not installed
 
     // AppStream
     bool isApp = false;

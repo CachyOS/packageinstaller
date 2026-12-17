@@ -1312,47 +1312,42 @@
     </message>
 </context>
 <context>
-    <name>Look</name>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>Classic</source>
+    <name></name>
+    <message id="theme.classic.name">
+        <source>theme.classic.name</source>
         <translation>Klasik</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="24"/>
-        <source>The original teal look</source>
+    <message id="theme.classic.hint">
+        <source>theme.classic.hint</source>
         <translation>Tampilan orisinil warna karemi ( biru hijau tua )</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Midnight</source>
+    <message id="theme.midnight.name">
+        <source>theme.midnight.name</source>
         <translation>Lingsir Wengi</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="43"/>
-        <source>Blue-black with the colours of the CachyOS logo</source>
+    <message id="theme.midnight.hint">
+        <source>theme.midnight.hint</source>
         <translation>Biru hitam dengan warna logo CachyOS</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Graphite</source>
+    <message id="theme.graphite.name">
+        <source>theme.graphite.name</source>
         <translation>Grafit</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="62"/>
-        <source>Neutral greys and one bright mint</source>
+    <message id="theme.graphite.hint">
+        <source>theme.graphite.hint</source>
         <translation>Abu-abu netral berpadu dengan warna mint cerah</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Aurora</source>
+    <message id="theme.aurora.name">
+        <source>theme.aurora.name</source>
         <translation>Aurora</translation>
     </message>
-    <message>
-        <location filename="../qml/Look.qml" line="81"/>
-        <source>Indigo tint with a cyan accent</source>
+    <message id="theme.aurora.hint">
+        <source>theme.aurora.hint</source>
         <translation>Warna indigo dengan aksen biru muda</translation>
     </message>
+</context>
+<context>
+    <name>Look</name>
     <message>
         <location filename="../qml/Look.qml" line="103"/>
         <location filename="../qml/Look.qml" line="124"/>

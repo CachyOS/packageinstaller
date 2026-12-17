@@ -41,16 +41,27 @@ Flatpak apps and add AppImage files to the menu.
   (see below). It is a reading aid and never declares a package safe.
 - **Appearance**: the settings page switches between colour themes (four of our
   own plus Nord, Dracula, three flavours of Catppuccin, Tokyo Night, Solarized,
-  Gruvbox, Rosé Pine and Everforest, credited in `THIRD-PARTY.md`) and between light, dark and following the desktop.
+  Gruvbox, Rosé Pine and Everforest, credited in `THIRD-PARTY.md`) and between
+  light, dark and following the desktop. You can also [add a theme](#custom-themes).
+  To see the desktop through the window, turn on **Transparent background**
+  under **Settings → Appearance** and restart the app. Adjust the opacity
+  from 30% to 100%. Your compositor controls whether the background blurs.
 - **Privileges**: the GUI runs as the user. Package operations go through
   `cachyos-pi-helper`, a tiny pkexec helper that only accepts
-  `install`, `remove`, `upgrade` and `rate-mirrors` (which runs
+  `install`, `remove`, `replace`, `upgrade`, `mark-dependencies` and `rate-mirrors` (which runs
   `cachyos-rate-mirrors`), plus the three pacman calls paru makes to
   install what it built. paru is started with the helper in place of sudo, so one
-  authentication covers a whole AUR build. Each of the five has its own polkit
+  authentication covers a whole AUR build. Each operation has its own polkit
   action and prompt: being allowed to install from the repositories does not
   allow installing a package file. pacman runs in a session of its own and is
-  never interrupted.
+  never interrupted. Replacing conflicting packages requires a fresh authorization.
+  After installing new optional dependencies, the app requests separate authorization
+  to mark them with `pacman -D --asdeps` so they can be cleaned up as orphans.
+  For an upgrade or replacement, the helper reads the configured hook directories
+  with pacman-conf and adds a temporary rule for that transaction. While holding
+  the database lock, pacman stops if it would remove an unapproved package.
+  When replacing packages it also checks incoming names against the preview.
+  If a refresh changes these lists, open the preview again to review the changes.
 
 ## Screenshots
 
@@ -88,6 +99,59 @@ helper it runs `build/cachyos-pi-helper` through pkexec's generic prompt.
 
 Run the tests with `ctest --test-dir build`.
 
+To translate a packaged name or hint, list its ID in
+[`i18n/theme-ids.ts`](i18n/theme-ids.ts) and run
+`cmake --build build --target update_translations`. For example,
+`theme.classic.hint` refers to `hint` in [classic.json](themes/classic.json).
+Keep the ID as the source so untranslated labels fall back to JSON.
+Review translations when the English wording changes. Changing the text
+doesn't change the ID.
+
+## Custom themes
+
+Give each theme a directory under `~/.config/CachyOS/cachyos-pi/`, beside
+the existing `~/.config/CachyOS/cachyos-pi.conf` settings file. If you set
+`XDG_CONFIG_HOME`, use that directory in place of `~/.config`.
+
+For example, save this as
+`~/.config/CachyOS/cachyos-pi/nord-violet/theme.json`.
+
+```json
+{
+    "name": "Nord Violet",
+    "extends": "nord",
+    "dark": { "accent": "#b48ead" },
+    "hero": { "image": "none" }
+}
+```
+
+Click **Settings → Reload themes**, then select **Nord Violet**. This changes
+the dark accent and hides the banner image in both modes. The rest comes
+from Nord. The app reads theme JSON at startup and on manual reload.
+
+- **Inheritance** uses the filename of one packaged theme without `.json`.
+  Only packaged themes can be parents. User IDs use the directory name with
+  a `user/` prefix, so `nord` and `user/nord` can coexist. Changing the
+  display name keeps the saved selection.
+- **Standalone themes** provide all colours and the banner without
+  `extends`. Copy [classic.json](themes/classic.json) or another file from
+  `/usr/share/cachyos-pi/themes/` into your directory as `theme.json`.
+  Change `name` and optionally add a `hint` or `author`. Use UTF-8 JSON up
+  to 64 KiB. Unknown and duplicate keys are errors.
+- **Colours** use `#RRGGBB` or `#AARRGGBB`. The two palettes are `dark` and
+  `light`. The dialog overlay (`scrim`) and home banner (`hero`) apply to
+  both. When overriding `hero.stops`, supply all three gradient colours.
+- **Artwork** can be `builtin:cachyos-pi`, `builtin:cachyos-logo`, `none`,
+  or a filename such as `banner.png` next to `theme.json`. Omit `hero.image`
+  to inherit it. Home loads the image asynchronously. After replacing an
+  image at the same path, choose **Reload themes** in Settings and return
+  to Home. Missing or unreadable artwork leaves the gradient visible.
+
+Settings reports invalid theme JSON. If an edit breaks the active theme, the
+last valid version stays visible until you fix the file and reload. If the
+theme is deleted or unavailable at startup, the app displays Classic.
+Only Classic also has an embedded copy.
+
 ## PKGBUILD check
 
 `src/pkgscan.*` looks at the PKGBUILD, the install scriptlet and other scripts
@@ -120,6 +184,9 @@ the package database, so they are only done in the app.
 | --- | --- |
 | `src/alpmdb.*` | read-only libalpm access |
 | `src/catalog.*` | AppStream catalog, merged into the package list |
+| `src/themecatalog.*` | theme discovery, artwork and reloads for QML |
+| `libpi/include/pi/theme.hpp` | Qt-free theme format and inheritance |
+| `themes/` | packaged colour palettes and home banners |
 | `src/iconprovider.*` | `image://pkgicon/<name>` icon lookup |
 | `src/packagemodel.*` | list model and search/category filter |
 | `src/aurclient.*` | AUR RPC search, details and PKGBUILD download |

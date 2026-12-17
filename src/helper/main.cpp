@@ -13,15 +13,17 @@
 #include "shared.hpp"
 
 #include "pi/names.hpp"
+#include "pi/process.hpp"
 
 #include <cerrno>   // for errno, EINTR
 #include <csignal>  // for signal
 #include <cstdio>   // for stderr
-#include <cstdlib>  // for getenv
+#include <cstdlib>  // for getenv, mkdtemp, clearenv, setenv
 
 #include <algorithm>     // for all_of, contains, find
 #include <array>         // for array
 #include <filesystem>    // for path, canonical, is_regular_file
+#include <format>        // for format
 #include <optional>      // for optional
 #include <print>         // for println
 #include <ranges>        // for ranges::*
@@ -67,6 +69,7 @@ using Arguments = std::span<const std::string_view>;
 struct Command {
     const char* program;
     Args args;
+    std::string guard{};
 };
 
 constexpr auto is_package_file_name(std::string_view name) noexcept -> bool {
@@ -97,6 +100,8 @@ auto resolve_package_file(std::string_view given) noexcept -> std::optional<std:
 
 auto usage() noexcept -> std::optional<Args> {
     std::println(stderr, "usage: cachyos-pi-helper install <pkg>... | remove <pkg>... | upgrade | rate-mirrors\n"
+                         "       cachyos-pi-helper mark-dependencies <pkg>...\n"
+                         "       cachyos-pi-helper replace install|upgrade <removal>... -- <incoming>... -- [target...]\n"
                          "       cachyos-pi-helper pacman --sync|--upgrade|--database [options] -- <target>...");
     return std::nullopt;
 }
@@ -160,14 +165,12 @@ auto pacman_for_paru(Arguments arguments) noexcept -> std::optional<Args> {
     return args;
 }
 
-auto pacman_args(Arguments arguments) noexcept -> std::optional<Args> {
-    if (arguments.empty()) {
-        return usage();
-    }
-    const auto verb = arguments.front();
-    const auto rest = arguments.subspan(1);
+auto pacman_args(std::string_view verb, Arguments rest) noexcept -> std::optional<Args> {
     if (verb == "install"sv) {
         return with_package_names({"pacman", "-S", "--noconfirm", "--needed"}, rest);
+    }
+    if (verb == "mark-dependencies"sv) {
+        return with_package_names({"pacman", "-D", "--asdeps"}, rest);
     }
     if (verb == "remove"sv) {
         return with_package_names({"pacman", "-Rs", "--noconfirm"}, rest);
@@ -185,12 +188,120 @@ auto command_for(Arguments arguments) noexcept -> std::optional<Command> {
     if (arguments.size() == 1 && arguments.front() == "rate-mirrors"sv) {
         return Command{helper::kRateMirrors, {"cachyos-rate-mirrors"}};
     }
-    auto args = pacman_args(arguments);
+    if (arguments.empty()) {
+        usage();
+        return std::nullopt;
+    }
+    auto verb    = arguments.front();
+    auto targets = arguments.subspan(1);
+    Arguments removals, incoming;
+    if (verb == "replace"sv) {
+        const auto split = std::ranges::find(targets, "--"sv);
+        if (targets.size() < 5 || split == targets.end() || split <= targets.begin() + 1) {
+            return std::nullopt;
+        }
+        const auto end = std::find(split + 1, targets.end(), "--"sv);
+        if (end == targets.end() || end == split + 1) {
+            return std::nullopt;
+        }
+        verb     = targets.front();
+        removals = {targets.begin() + 1, split};
+        incoming = {split + 1, end};
+        targets  = {end + 1, targets.end()};
+        if ((verb != "install"sv && verb != "upgrade"sv) || !std::ranges::all_of(removals, is_package_name)
+            || !std::ranges::all_of(incoming, is_package_name)) {
+            return std::nullopt;
+        }
+    }
+    auto args = pacman_args(verb, targets);
     if (!args) {
         return std::nullopt;
     }
-    return Command{kPacman, std::move(*args)};
+    // A refresh may introduce removals even when the preview showed none. Exclude only
+    // approved literal names from each trigger. The name whitelist forbids glob syntax.
+    std::string guard;
+    if (!removals.empty() || verb == "upgrade"sv) {
+        guard = "[Trigger]\nOperation = Remove\nType = Package\nTarget = *\n";
+        for (auto name : removals) {
+            guard += std::format("Target = !{}\n", name);
+        }
+        if (!incoming.empty()) {
+            args->insert(std::ranges::find(*args, "--"sv), "--ask=4");
+            guard += "\n[Trigger]\nOperation = Install\nOperation = Upgrade\nType = Package\nTarget = *\n";
+            for (auto name : incoming) {
+                guard += std::format("Target = !{}\n", name);
+            }
+        }
+        guard += "\n[Action]\nWhen = PreTransaction\nDescription = The transaction changed. Review it again.\nExec = /usr/bin/false\nAbortOnFail\n";
+    }
+    return Command{kPacman, std::move(*args), std::move(guard)};
 }
+
+auto program_path(const char* program) noexcept -> std::string {
+#ifdef PI_HELPER_TESTING
+    // The tests keep stand-ins in one directory.
+    if (const char* directory = std::getenv("CACHYOS_PI_HELPER_BINDIR"); directory != nullptr) {
+        return (fs::path{directory} / fs::path{program}.filename()).native();
+    }
+#endif
+    return program;
+}
+
+// The one-shot rule lives in a private directory. It only ever executes /usr/bin/false.
+struct Guard {
+    std::string dir, file;
+    ~Guard() {
+        if (!file.empty() && unlink(file.c_str()) != 0 && errno != ENOENT) {
+            std::perror("unlink");
+        }
+        if (!dir.empty() && rmdir(dir.c_str()) != 0) {
+            std::perror("rmdir");
+        }
+    }
+
+    bool prepare(Command& command) {
+#ifdef PI_HELPER_TESTING
+        char path[] = "/tmp/cachyos-pi-XXXXXX";
+#else
+        char path[] = "/run/cachyos-pi-XXXXXX";
+        if (clearenv() != 0 || setenv("PATH", "/usr/bin", 1) != 0) {
+            return false;
+        }
+#endif
+        // --hookdir suppresses pacman's implicit default. Restore the resolved policy,
+        // including an administrator's alternate HookDir, without trusting GUI paths.
+        auto hooks = pi::utils::run({program_path("/usr/bin/pacman-conf"), "HookDir"}, {.timeout = std::chrono::seconds{10}});
+        if (!hooks.ok() || hooks.output.empty() || !mkdtemp(path)) {
+            return false;
+        }
+        dir          = path;
+        file         = dir + "/00-" + fs::path{dir}.filename().native() + ".hook";
+        auto* stream = std::fopen(file.c_str(), "wx");
+        if (!stream) {
+            return false;
+        }
+        const auto written = std::fwrite(command.guard.data(), 1, command.guard.size(), stream);
+        if (std::fclose(stream) != 0 || written != command.guard.size()) {
+            return false;
+        }
+        Args dirs;
+        for (auto part : hooks.output | std::views::split('\n')) {
+            const std::string_view name{part};
+            if (name.empty()) {
+                continue;
+            }
+            std::error_code ec;
+            if (fs::is_directory(name, ec)) {
+                dirs.insert(dirs.end(), {"--hookdir", std::string{name}});
+            } else if (ec != std::errc::no_such_file_or_directory) {
+                return false;
+            }
+        }
+        dirs.insert(dirs.end(), {"--hookdir", dir});
+        command.args.insert_range(std::ranges::find(command.args, "--"sv), dirs);
+        return true;
+    }
+};
 
 // TODO(vnepogodin): also gucc function
 auto c_strings(std::span<std::string> strings) noexcept -> std::vector<char*> {
@@ -199,16 +310,6 @@ auto c_strings(std::span<std::string> strings) noexcept -> std::vector<char*> {
         | std::ranges::to<std::vector<char*>>();
     pointers.push_back(nullptr);
     return pointers;
-}
-
-auto program_path(const char* program) noexcept -> std::string {
-#ifdef PI_HELPER_TESTING
-    // the tests keep stand-ins for both programs in one directory
-    if (const char* directory = std::getenv("CACHYOS_PI_HELPER_BINDIR"); directory != nullptr) {
-        return (fs::path{directory} / fs::path{program}.filename()).native();
-    }
-#endif
-    return program;
 }
 
 [[noreturn]] void exec_in_own_session(const char* program, char* const* argv, char* const* envp) noexcept {
@@ -234,6 +335,11 @@ auto exit_status_of(pid_t child) noexcept -> int {
 
 auto run(Command& command) noexcept -> int {
     // TODO(vnepogodin): copy gucc code into here for now
+    Guard guard;
+    if (!command.guard.empty() && !guard.prepare(command)) {
+        std::println(stderr, "Cannot verify package changes. Review the transaction again.");
+        return kRefused;
+    }
     std::array environment{"PATH=/usr/bin"s, "LC_ALL=C.UTF-8"s};
     auto& args         = command.args;
     const auto program = program_path(command.program);

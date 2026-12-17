@@ -10,6 +10,7 @@ the binaries.
 | [rapidyaml](https://github.com/biojppm/rapidyaml) v0.16.0 | reading `pkglist.yaml` | MIT |
 | [backward-cpp](https://github.com/bombela/backward-cpp) v1.6 | stack traces on crashes (GUI and `cachyos-pi-scan`) | MIT |
 | [fmt](https://github.com/fmtlib/fmt) 12.2.0 | formatting in `libpi` | MIT |
+| [Boost.PFR](https://github.com/boostorg/pfr) 1.92.0 | reading theme colour fields and converting them for Qt | BSL-1.0 |
 | [spdlog](https://github.com/gabime/spdlog) v1.17.0 | logging in `libpi` | MIT |
 | [doctest](https://github.com/doctest/doctest) v2.5.3 | `libpi` unit tests | MIT |
 
@@ -24,9 +25,9 @@ the binaries.
 ## Colour palettes
 
 The settings page offers colour themes based on the community palettes below. The
-colour values in `qml/Look.qml` are taken from these projects; some shades are blends
-of them. The projects are not affiliated with CachyOS and do not endorse this
-application. All of them are published under the MIT License.
+JSON files in [themes/](themes/) use colours from these projects. Some shades
+are blends of those colours. The projects are not affiliated with CachyOS and
+do not endorse this application. All use the MIT License.
 
 | Theme | Source | Copyright |
 | --- | --- | --- |

@@ -10,6 +10,7 @@ Item {
     property bool installedOnly: false
     property string category: ""
     property bool appsOnly: true
+    property bool selecting: false
 
     signal openPackage(string name)
 
@@ -65,6 +66,13 @@ Item {
                     current: !root.appsOnly
                     onClicked: root.appsOnly = false
                 }
+            },
+            PillButton {
+                visible: filter.count > 0
+                tone: root.selecting ? "primary" : "soft"
+                implicitHeight: 30
+                text: root.selecting ? qsTr("Done") : qsTr("Select")
+                onClicked: root.selecting = !root.selecting
             }
         ]
 
@@ -102,6 +110,7 @@ Item {
         width: root.width - 2 * Look.pagePadding + Look.gutter
         cellWidth: Math.floor(width / columns)
         cellHeight: 116
+        bottomMargin: Backend.selectedCount > 0 ? Look.selectionBarInset : 0
         boundsBehavior: Flickable.StopAtBounds
         model: filter
         cacheBuffer: 600
@@ -125,7 +134,13 @@ Item {
             width: grid.cellWidth - Look.gutter
             height: grid.cellHeight - Look.gutter
             pkgName: card.name
-            onClicked: root.openPackage(card.name)
+            selectMode: root.selecting
+            onClicked: {
+                if (root.selecting)
+                    Backend.toggleSelected(card.name);
+                else
+                    root.openPackage(card.name);
+            }
         }
     }
 
