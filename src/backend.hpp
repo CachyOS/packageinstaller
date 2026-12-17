@@ -6,6 +6,7 @@
 #include "catalog.hpp"
 #include "flatpakclient.hpp"
 #include "packagemodel.hpp"
+#include "packageselection.hpp"
 #include "transaction.hpp"
 #include "updatenotice.hpp"
 
@@ -46,6 +47,11 @@ class Backend : public QObject {
     Q_PROPERTY(bool appImagesEnabled READ appImagesEnabled WRITE setAppImagesEnabled NOTIFY appImagesEnabledChanged FINAL)
     /// The app was started with an AppImage file to add.
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
+    Q_PROPERTY(QStringList selectedInstall READ selectedInstall NOTIFY selectionChanged FINAL)
+    Q_PROPERTY(QStringList selectedRemove READ selectedRemove NOTIFY selectionChanged FINAL)
+    /// AUR packages selected for building; each one is reviewed before it is built.
+    Q_PROPERTY(QList<AurPackage> selectedAur READ selectedAur NOTIFY selectionChanged FINAL)
+    Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged FINAL)
 
  public:
     explicit Backend(IconProvider* icons, QObject* parent = nullptr);
@@ -80,6 +86,19 @@ class Backend : public QObject {
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
 
+    QStringList selectedInstall() const { return m_selection.install; }
+    QStringList selectedRemove() const { return m_selection.remove; }
+    QList<AurPackage> selectedAur() const { return m_selection.aur; }
+    int selectedCount() const { return m_selection.count(); }
+    Q_INVOKABLE bool isSelected(const QString& name) const;
+    Q_INVOKABLE void toggleSelected(const QString& name);
+    /// Selects an AUR package for building, or an installed one for removal like any other package.
+    Q_INVOKABLE bool isAurSelected(const QString& name) const;
+    Q_INVOKABLE void toggleAurSelected(const AurPackage& pkg);
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void installSelected();
+    Q_INVOKABLE void removeSelected();
+
     /// Re-reads the pacman databases and the AppStream catalog in the background.
     Q_INVOKABLE void reload();
     /// Everything known about one package. `name` is empty if it is not in the databases.
@@ -112,6 +131,7 @@ class Backend : public QObject {
     void flatpakEnabledChanged();
     void appImagesEnabledChanged();
     void startupFileChanged();
+    void selectionChanged();
     /// Something the user asked for could not be done, and `text` says why.
     void notice(const QString& text);
 
@@ -124,6 +144,8 @@ class Backend : public QObject {
     /// Marks the updates checkupdates last listed again, after the package list was read anew.
     void applyKnownUpdates();
     void markUpdates(const QHash<QString, QString>& newVersions);
+    void installMany(const QStringList& names);
+    void removeMany(const QStringList& names);
     /// Stores a setting and announces it. Returns false when nothing changed.
     bool store(bool& member, bool value, const QString& key, void (Backend::*changed)());
 
@@ -153,5 +175,6 @@ class Backend : public QObject {
     bool m_flatpakEnabled  = false;
     bool m_appImagesEnabled = false;
     QUrl m_startupFile;
+    PackageSelection m_selection;
     bool m_paruAvailable   = false;
 };

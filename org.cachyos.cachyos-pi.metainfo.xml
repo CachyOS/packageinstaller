@@ -56,6 +56,20 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="2.1.0" date="2026-12-17" type="development">
+      <description>
+        <p>Select multiple packages to install or remove at once, including AUR packages.</p>
+        <ul>
+          <li>Review package conflicts and choose optional dependencies before installing</li>
+          <li>Check AUR -git packages for new upstream commits</li>
+          <li>Confirm AUR updates directly below the changes</li>
+          <li>See when a package was built and installed</li>
+          <li>Use the system color palette, load custom themes and adjust window opacity</li>
+          <li>Scroll more smoothly with a touchpad</li>
+          <li>New American English, French and Indonesian translations</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.2" date="2026-11-27" type="development">
       <description>
         <p>Bug fixes and new translations.</p>

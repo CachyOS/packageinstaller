@@ -1,0 +1,58 @@
+{
+    "name": "Rosé Pine",
+    "author": "Rosé Pine",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#191724",
+        "sidebar": "#14121d",
+        "surface": "#1f1d2e",
+        "surfaceHover": "#222034",
+        "surfaceAlt": "#26233a",
+        "border": "#403d52",
+        "text": "#e0def4",
+        "textMuted": "#908caa",
+        "accent": "#c4a7e7",
+        "accentHover": "#d1baec",
+        "accentSoft": "#3b344b",
+        "onAccent": "#191724",
+        "arch": "#9ccfd8",
+        "archSoft": "#333c48",
+        "danger": "#eb6f92",
+        "dangerSoft": "#43293a",
+        "warning": "#f6c177",
+        "warningSoft": "#453935"
+    },
+    "light": {
+        "window": "#faf4ed",
+        "sidebar": "#f2e9e1",
+        "surface": "#fffaf3",
+        "surfaceHover": "#f4ede8",
+        "surfaceAlt": "#eae2da",
+        "border": "#dfdad9",
+        "text": "#575279",
+        "textMuted": "#6f6c87",
+        "accent": "#79668e",
+        "accentHover": "#675779",
+        "accentSoft": "#e5ddde",
+        "onAccent": "#fffaf3",
+        "arch": "#286983",
+        "archSoft": "#d8dedc",
+        "danger": "#a2596e",
+        "dangerSoft": "#ecdbd9",
+        "warning": "#9a6822",
+        "warningSoft": "#ebdecd"
+    },
+    "hero": {
+        "stops": [
+            "#493f5b",
+            "#6b5c82",
+            "#506470"
+        ],
+        "text": "#ffffff",
+        "sub": "#f3edfa",
+        "button": "#c4a7e7",
+        "buttonHover": "#d1baec",
+        "ink": "#191724",
+        "image": "builtin:cachyos-logo"
+    }
+}
