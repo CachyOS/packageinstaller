@@ -1,6 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="tr_TR" sourcelanguage="en_US">
+<TS version="2.1" language="tr" sourcelanguage="en_US">
+<context>
+    <name></name>
+    <message id="theme.midnight.hint">
+        <source>theme.midnight.hint</source>
+        <translation>CachyOS logosunun renkleriyle beraber mavi-siyah</translation>
+    </message>
+    <message id="theme.graphite.hint">
+        <source>theme.graphite.hint</source>
+        <translation>Nötr griler ve bir parlak nane yeşili</translation>
+    </message>
+    <message id="theme.classic.name">
+        <source>theme.classic.name</source>
+        <translation>Klasik</translation>
+    </message>
+    <message id="theme.classic.hint">
+        <source>theme.classic.hint</source>
+        <translation>Orijinal turkuaz görünüm</translation>
+    </message>
+    <message id="theme.system.name">
+        <source>theme.system.name</source>
+        <translation>Sistem</translation>
+    </message>
+    <message id="theme.system.hint">
+        <source>theme.system.hint</source>
+        <translation>Masaüstü renklerini takip eder</translation>
+    </message>
+    <message id="theme.midnight.name">
+        <source>theme.midnight.name</source>
+        <translation>Gece yarısı</translation>
+    </message>
+    <message id="theme.graphite.name">
+        <source>theme.graphite.name</source>
+        <translation>Grafit</translation>
+    </message>
+    <message id="theme.aurora.name">
+        <source>theme.aurora.name</source>
+        <translation>Aurora</translation>
+    </message>
+    <message id="theme.aurora.hint">
+        <source>theme.aurora.hint</source>
+        <translation>Camgöbeği vurgulu çivit mavisi</translation>
+    </message>
+</context>
 <context>
     <name>AppCard</name>
     <message>
@@ -12,6 +55,16 @@
         <location filename="../qml/AppCard.qml" line="69"/>
         <source>Installed</source>
         <translation>Yüklendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/AppCard.qml" line="95"/>
+        <source>Will be removed</source>
+        <translation>Kaldırılacak</translation>
+    </message>
+    <message>
+        <location filename="../qml/AppCard.qml" line="95"/>
+        <source>Will be installed</source>
+        <translation>Yüklenecek</translation>
     </message>
 </context>
 <context>
@@ -115,6 +168,11 @@
         <translation>%1 menünüze eklendi.</translation>
     </message>
     <message>
+        <location filename="../src/appimageclient.cpp" line="606"/>
+        <source>Shelly&apos;s own list could not be updated; it still names the apps that were moved.</source>
+        <translation>Shelly&apos;nin kendi listesi güncellenemedi; liste hâlâ taşınmış olan uygulamaların adlarını içeriyor.</translation>
+    </message>
+    <message>
         <location filename="../src/appimageclient.cpp" line="778"/>
         <source>%1 was not moved: %2</source>
         <translation>%1 taşınamadı: %2</translation>
@@ -133,18 +191,6 @@
         <location filename="../src/appimageclient.cpp" line="799"/>
         <source>Moved from %1: %2.</source>
         <translation>%1 konumundan %2 konumuna taşındı.</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/appimageclient.cpp" line="993"/>
-        <source>%n AppImage(s) from %1</source>
-        <translation>
-            <numerusform>%1 konumundan %n AppImage</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../src/appimageclient.cpp" line="606"/>
-        <source>Shelly&apos;s own list could not be updated; it still names the apps that were moved.</source>
-        <translation>Shelly&apos;nin kendi listesi güncellenemedi; liste hâlâ taşınmış olan uygulamaların adlarını içeriyor.</translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="835"/>
@@ -175,6 +221,13 @@
         <location filename="../src/appimageclient.cpp" line="954"/>
         <source>“%1” is not an AppImage.</source>
         <translation>“%1” bir AppImage değil.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/appimageclient.cpp" line="993"/>
+        <source>%n AppImage(s) from %1</source>
+        <translation>
+            <numerusform>%1 konumundan %n AppImage</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/appimageclient.cpp" line="1016"/>
@@ -609,6 +662,11 @@
         </translation>
     </message>
     <message>
+        <location filename="../qml/AurDetailsPage.qml" line="176"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → en yeni commit</translation>
+    </message>
+    <message>
         <location filename="../qml/AurDetailsPage.qml" line="168"/>
         <source>orphaned</source>
         <translation>yetim</translation>
@@ -627,6 +685,26 @@
         <location filename="../qml/AurDetailsPage.qml" line="181"/>
         <source>Remove</source>
         <translation>Kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="199"/>
+        <source>In removal</source>
+        <translation>Kaldırılacak</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="199"/>
+        <source>Add to removal</source>
+        <translation>Kaldırılacaklara ekle</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="200"/>
+        <source>Selected</source>
+        <translation>Seçildi</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="200"/>
+        <source>Add to install</source>
+        <translation>Yükleneceklere ekle</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="189"/>
@@ -679,9 +757,19 @@
         <translation>Kontrol edilmesi gerekenler</translation>
     </message>
     <message>
+        <location filename="../qml/AurDetailsPage.qml" line="271"/>
+        <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the changes as well.</source>
+        <translation>Aşağıdaki noktalar otomatik bir denetimle işaretlenmiştir. Bu denetim yalnızca bilinen yaygın hileleri tespit edebilir; bir paketin güvenli olduğunu garanti edemez. Bu nedenle, yapılan değişiklikleri mutlaka kendiniz de inceleyin.</translation>
+    </message>
+    <message>
         <location filename="../qml/AurDetailsPage.qml" line="251"/>
         <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the script as well.</source>
         <translation>Aşağıdaki maddeler otomatik bir kontrol sistemi tarafından işaretlenmiştir. Bu sistem yalnızca yaygın hileleri tanır ve bir paketin güvenli olup olmadığını size söyleyemez; bu nedenle betiği de okuyun.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="274"/>
+        <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the changes.</source>
+        <translation>Otomatik kontrol sıra dışı bir şey bulamadı. Yalnızca bilinen hileleri tespit edebilir; bir paketin güvenli olduğunu garanti edemez, bu yüzden yapılan değişiklikleri yine de kendiniz inceleyin.</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="252"/>
@@ -709,6 +797,11 @@
         <translation>Bu paketi yüklediğiniz sürümden beri değişen şeyler. Yalnızca paket tarifi karşılaştırılır: indirdiği kaynak kodu burada görünmeden değişebilir.</translation>
     </message>
     <message>
+        <location filename="../qml/AurDetailsPage.qml" line="413"/>
+        <source>The whole script as it is now, for reference. Only the changes above are new since version %1.</source>
+        <translation>Referans olması için, mevcut haliyle betiğin tamamı. %1 sürümünden bu yana yalnızca yukarıdaki değişiklikler yenidir.</translation>
+    </message>
+    <message>
         <location filename="../qml/AurDetailsPage.qml" line="381"/>
         <source>This script runs on your machine when the package is built. Read it before you continue.</source>
         <translation>Bu betik, paket derlendiğinde bilgisayarınızda çalışır. Devam etmeden önce lütfen bunu okuyun.</translation>
@@ -727,6 +820,11 @@
         <location filename="../qml/AurDetailsPage.qml" line="412"/>
         <source>This file is installed with the package and can start programs.</source>
         <translation>Bu dosya paketle birlikte yüklenir ve program başlatabilir.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="462"/>
+        <source>I have read the changes and trust them</source>
+        <translation>Değişiklikleri okudum ve güveniyorum</translation>
     </message>
     <message>
         <location filename="../qml/AurDetailsPage.qml" line="422"/>
@@ -825,6 +923,16 @@
         <translation>Kendi bilgisayarınızda derlenen topluluk paketleri. CachyOS tarafından incelenmemiştir.</translation>
     </message>
     <message>
+        <location filename="../qml/AurPage.qml" line="48"/>
+        <source>Done</source>
+        <translation>Bitti</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="48"/>
+        <source>Select</source>
+        <translation>Seç</translation>
+    </message>
+    <message>
         <location filename="../qml/AurPage.qml" line="46"/>
         <source>Review and update all</source>
         <translation>Hepsini incele ve güncelle</translation>
@@ -843,6 +951,11 @@
         <location filename="../qml/AurPage.qml" line="71"/>
         <source>%1, held back</source>
         <translation>%1, engellendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="84"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → en yeni commit</translation>
     </message>
     <message>
         <location filename="../qml/AurPage.qml" line="73"/>
@@ -870,6 +983,11 @@
         <location filename="../qml/AurPage.qml" line="80"/>
         <source>Version %1 is held back in pacman.conf</source>
         <translation>%1 sürümü pacman.conf dosyasında engellendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="94"/>
+        <source>Update from %1 to the newest commit of its source</source>
+        <translation>%1 sürümünden kaynağındaki en yeni commit&apos;e güncelle</translation>
     </message>
     <message>
         <location filename="../qml/AurPage.qml" line="81"/>
@@ -990,6 +1108,16 @@
         <translation>Sadece uygulamaları göster</translation>
     </message>
     <message>
+        <location filename="../qml/BrowsePage.qml" line="63"/>
+        <source>Done</source>
+        <translation>Bitti</translation>
+    </message>
+    <message>
+        <location filename="../qml/BrowsePage.qml" line="63"/>
+        <source>Select</source>
+        <translation>Seç</translation>
+    </message>
+    <message>
         <location filename="../qml/BrowsePage.qml" line="126"/>
         <source>Nothing here yet.</source>
         <translation>Burada bir şey yok.</translation>
@@ -1041,6 +1169,26 @@
         <translation>Kaldır</translation>
     </message>
     <message>
+        <location filename="../qml/DetailsPage.qml" line="76"/>
+        <source>In removal</source>
+        <translation>Kaldırılacak</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="76"/>
+        <source>Add to removal</source>
+        <translation>Kaldırılacaklara ekle</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="77"/>
+        <source>Selected</source>
+        <translation>Seçildi</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="77"/>
+        <source>Add to install</source>
+        <translation>Yükleneceklere ekle</translation>
+    </message>
+    <message>
         <location filename="../qml/DetailsPage.qml" line="72"/>
         <source>Package</source>
         <translation>Paket</translation>
@@ -1069,6 +1217,16 @@
         <location filename="../qml/DetailsPage.qml" line="92"/>
         <source>Installed size</source>
         <translation>Yüklenmiş boyutu</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="111"/>
+        <source>Build date</source>
+        <translation>Derleme tarihi</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="115"/>
+        <source>Install date</source>
+        <translation>Yükleme tarihi</translation>
     </message>
     <message>
         <location filename="../qml/DetailsPage.qml" line="96"/>
@@ -1280,6 +1438,81 @@
 <context>
     <name>HomePage</name>
     <message>
+        <location filename="../qml/HomePage.qml" line="17"/>
+        <source>Audio</source>
+        <translation>Ses</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="18"/>
+        <source>Browsers</source>
+        <translation>Tarayıcılar</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="19"/>
+        <source>Communication</source>
+        <translation>İletişim</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="20"/>
+        <source>Development</source>
+        <translation>Geliştirme</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="21"/>
+        <source>Games</source>
+        <translation>Oyunlar</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="22"/>
+        <source>Graphics</source>
+        <translation>Grafikler</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="23"/>
+        <source>Hardware Tools</source>
+        <translation>Donanım Araçları</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="24"/>
+        <source>Internet</source>
+        <translation>İnternet</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="25"/>
+        <source>Mail</source>
+        <translation>Posta</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="26"/>
+        <source>Multimedia</source>
+        <translation>Çoklu Ortam</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="27"/>
+        <source>Office</source>
+        <translation>Ofis</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="28"/>
+        <source>Security</source>
+        <translation>Güvenlik</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="29"/>
+        <source>System</source>
+        <translation>Sistem</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="30"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/HomePage.qml" line="31"/>
+        <source>Virtualization</source>
+        <translation>Sanallaştırma</translation>
+    </message>
+    <message>
         <location filename="../qml/HomePage.qml" line="49"/>
         <source>Software for CachyOS</source>
         <translation>CachyOS için yazılım</translation>
@@ -1311,41 +1544,6 @@
     </message>
 </context>
 <context>
-    <name></name>
-    <message id="theme.classic.name">
-        <source>theme.classic.name</source>
-        <translation>Klasik</translation>
-    </message>
-    <message id="theme.classic.hint">
-        <source>theme.classic.hint</source>
-        <translation>Orijinal turkuaz görünüm</translation>
-    </message>
-    <message id="theme.midnight.name">
-        <source>theme.midnight.name</source>
-        <translation>Gece yarısı</translation>
-    </message>
-    <message id="theme.midnight.hint">
-        <source>theme.midnight.hint</source>
-        <translation>CachyOS logosunun renkleriyle beraber mavi-siyah</translation>
-    </message>
-    <message id="theme.graphite.name">
-        <source>theme.graphite.name</source>
-        <translation>Grafit</translation>
-    </message>
-    <message id="theme.graphite.hint">
-        <source>theme.graphite.hint</source>
-        <translation>Nötr griler ve bir parlak nane yeşili</translation>
-    </message>
-    <message id="theme.aurora.name">
-        <source>theme.aurora.name</source>
-        <translation>Aurora</translation>
-    </message>
-    <message id="theme.aurora.hint">
-        <source>theme.aurora.hint</source>
-        <translation>Camgöbeği vurgulu çivit mavisi</translation>
-    </message>
-</context>
-<context>
     <name>Look</name>
     <message>
         <location filename="../qml/Look.qml" line="103"/>
@@ -1360,6 +1558,16 @@
         <location filename="../qml/Look.qml" line="292"/>
         <source>Community palette by %1</source>
         <translation>%1 tarafından oluşturulan topluluk paleti</translation>
+    </message>
+    <message>
+        <location filename="../qml/Look.qml" line="61"/>
+        <source>Custom theme · %1</source>
+        <translation>Kişisel tema · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Look.qml" line="61"/>
+        <source>Custom theme</source>
+        <translation>Kişisel tema</translation>
     </message>
     <message>
         <location filename="../qml/Look.qml" line="382"/>
@@ -1471,6 +1679,98 @@
     </message>
 </context>
 <context>
+    <name>PackageRow</name>
+    <message>
+        <location filename="../qml/PackageRow.qml" line="95"/>
+        <source>Will be removed</source>
+        <translation>Kaldırılacak</translation>
+    </message>
+    <message>
+        <location filename="../qml/PackageRow.qml" line="95"/>
+        <source>Will be installed</source>
+        <translation>Yüklenecek</translation>
+    </message>
+</context>
+<context>
+    <name>SelectToggle</name>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="20"/>
+        <source>Deselect %1</source>
+        <translation>%1 Seçimi kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="20"/>
+        <source>Select %1</source>
+        <translation>%1 Seç</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Remove from selection</source>
+        <translation>Seçimden kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Add to removal</source>
+        <translation>Kaldırılacaklara ekle</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Add to install</source>
+        <translation>Yükleneceklere ekle</translation>
+    </message>
+</context>
+<context>
+    <name>SelectionBar</name>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="49"/>
+        <source>%n package(s) selected</source>
+        <translation>
+            <numerusform>%n paket seçildi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="80"/>
+        <source>Clear</source>
+        <translation>Temizle</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="88"/>
+        <source>Remove (%1)</source>
+        <translation>Kaldır (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="89"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>%n paketi kaldır</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="97"/>
+        <source>Install (%1)</source>
+        <translation>Yükle (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="98"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>%n paketi yükle</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="105"/>
+        <source>Review AUR (%1)</source>
+        <translation>AUR&apos;u incele (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="106"/>
+        <source>Review %n AUR package(s)</source>
+        <translation>
+            <numerusform>%n AUR paketini incele</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>SettingsPage</name>
     <message>
         <location filename="../qml/SettingsPage.qml" line="28"/>
@@ -1498,9 +1798,44 @@
         <translation>Karanlık</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsPage.qml" line="72"/>
+        <source>Transparent background</source>
+        <translation>Saydam arka plan</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="73"/>
+        <source>Show the desktop through the window and sidebar. Your compositor controls the blur.</source>
+        <translation>Masaüstünü pencere ve kenar çubuğu aracılığıyla gösterin. Bulanıklık ayarını kompozitörünüz kontrol eder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="74"/>
+        <source>Restart the app to enable transparency.</source>
+        <translation>Saydamlığı etkinleştirmek için uygulamayı yeniden başlatın.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="82"/>
+        <source>Background opacity</source>
+        <translation>Arka plan opaklığı</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="83"/>
+        <source>Drag the slider or enter a percentage. Lower values show more of the desktop.</source>
+        <translation>Kaydırıcıyı sürükleyin veya bir yüzde değeri girin. Daha düşük değerler, masaüstünü daha çok gösterir.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="120"/>
+        <source>Background opacity in percent</source>
+        <translation>Yüzdesel olarak arka plan opaklığı</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsPage.qml" line="61"/>
         <source>Colours</source>
         <translation>Renkler</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="154"/>
+        <source>Reload themes</source>
+        <translation>Temaları yeniden yükle</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="133"/>
@@ -1613,10 +1948,24 @@
 </context>
 <context>
     <name>Transaction</name>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="77"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>%n paket yükle</numerusform>
+        </translation>
+    </message>
     <message>
         <location filename="../src/transaction.cpp" line="81"/>
         <source>Install %1</source>
         <translation>%1 yükle</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="81"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>%n paket kaldır</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="83"/>
@@ -1626,7 +1975,7 @@
     <message>
         <location filename="../src/transaction.cpp" line="84"/>
         <source>Update the system</source>
-        <translation>Sistemi güncelle</translation>
+        <translation>Sistem güncellemesi</translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="85"/>
@@ -1710,6 +2059,16 @@
         </translation>
     </message>
     <message>
+        <location filename="../src/transaction.cpp" line="118"/>
+        <source>Replace and update</source>
+        <translation>Değiştir ve güncelle</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="118"/>
+        <source>Replace and install</source>
+        <translation>Değiştir ve yükle</translation>
+    </message>
+    <message>
         <location filename="../src/transaction.cpp" line="119"/>
         <source>Remove</source>
         <translation>Kaldır</translation>
@@ -1739,10 +2098,12 @@
         <source>%1 is missing. Reinstall the package installer.</source>
         <translation>%1 eksik. Paket yükleyicisini yeniden yükleyin.</translation>
     </message>
-    <message>
-        <location filename="../src/transaction.cpp" line="296"/>
-        <source>Could not start %1</source>
-        <translation>%1 başlatılamadı</translation>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="331"/>
+        <source>%1 cannot be removed: %n installed package(s) depend on them.</source>
+        <translation>
+            <numerusform>%1 kaldırılamıyor: yüklü olan %n paket ona bağımlı.</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/transaction.cpp" line="339"/>
@@ -1777,6 +2138,11 @@
         <translation>Yapılacak bir şey yok.</translation>
     </message>
     <message>
+        <location filename="../src/transaction.cpp" line="296"/>
+        <source>Could not start %1</source>
+        <translation>%1 başlatılamadı</translation>
+    </message>
+    <message>
         <location filename="../src/transaction.cpp" line="366"/>
         <source>
 The unused runtimes could not be removed (exit code %1).
@@ -1795,6 +2161,11 @@ The operation failed (exit code %1).
 </source>
         <translation>İşlem başarısız oldu (çıkış kodu %1).</translation>
     </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="453"/>
+        <source>Packages were installed, but the optional add-ons could not be marked as dependencies.</source>
+        <translation>Paketler yükledi fakat isteğe bağlı eklentiler bağımlılık olarak işaretlenemedi.</translation>
+    </message>
 </context>
 <context>
     <name>TransactionDialog</name>
@@ -1802,6 +2173,26 @@ The operation failed (exit code %1).
         <location filename="../qml/TransactionDialog.qml" line="58"/>
         <source>Working out what will change…</source>
         <translation>Nelerin değişeceğini belirleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="77"/>
+        <source>Conflicting packages to remove: %1</source>
+        <translation>Kaldırılacak çakışan paketler: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="146"/>
+        <source>Optional add-ons</source>
+        <translation>İsteğe bağlı eklentiler</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="147"/>
+        <source>%1 of %2 selected</source>
+        <translation>%1/%2 seçildi</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="204"/>
+        <source>Recommended</source>
+        <translation>Önerilen</translation>
     </message>
     <message>
         <location filename="../qml/TransactionDialog.qml" line="92"/>
@@ -1812,6 +2203,36 @@ The operation failed (exit code %1).
         <location filename="../qml/TransactionDialog.qml" line="110"/>
         <source>The update notices could not be checked. If CachyOS published one, it will only appear in the details of this update.</source>
         <translation>Güncelleme bildirimleri kontrol edilemedi. Eğer CachyOS bir bildirim yayımladıysa, bu yalnızca söz konusu güncellemenin ayrıntılarında görülebilecektir.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="280"/>
+        <source>Package changes</source>
+        <translation>Paket değişiklikleri</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="281"/>
+        <source>Updating…</source>
+        <translation>Güncelleniyor...</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="305"/>
+        <source>Replaced</source>
+        <translation>Değiştirildi</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="305"/>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="306"/>
+        <source>Update</source>
+        <translation>Güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="306"/>
+        <source>Install</source>
+        <translation>Yükle</translation>
     </message>
     <message>
         <location filename="../qml/TransactionDialog.qml" line="195"/>
@@ -2244,6 +2665,11 @@ The operation failed (exit code %1).
             <numerusform>Bu, %n gün önce ilk kez gönderildi, bu yüzden henüz çok az kişi tarafından incelenmiş.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../src/pkgscan.cpp" line="853"/>
+        <source>This package changed very recently</source>
+        <translation>Bu paket çok yakın zamanda değişmiş</translation>
+    </message>
     <message numerus="yes">
         <location filename="../src/pkgscan.cpp" line="854"/>
         <source>The last change is %n hour(s) old. Malicious updates are usually found and removed within days.</source>
@@ -2251,22 +2677,17 @@ The operation failed (exit code %1).
             <numerusform>Son değişiklik %n saat önce yapıldı. Zararlı güncellemeler genellikle birkaç gün içinde tespit edilip kaldırılır.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../src/pkgscan.cpp" line="858"/>
+        <source>Hardly anybody uses this package</source>
+        <translation>Bu paketi neredeyse hiç kimse kullanmıyor</translation>
+    </message>
     <message numerus="yes">
         <location filename="../src/pkgscan.cpp" line="859"/>
         <source>It has %n vote(s). Problems in rarely used packages stay unnoticed for longer.</source>
         <translation>
             <numerusform>%n oyu var. Nadiren kullanılan paketlerdeki sorunlar daha uzun süre fark edilmeden kalır.</numerusform>
         </translation>
-    </message>
-    <message>
-        <location filename="../src/pkgscan.cpp" line="853"/>
-        <source>This package changed very recently</source>
-        <translation>Bu paket çok yakın zamanda değişmiş</translation>
-    </message>
-    <message>
-        <location filename="../src/pkgscan.cpp" line="858"/>
-        <source>Hardly anybody uses this package</source>
-        <translation>Bu paketi neredeyse hiç kimse kullanmıyor</translation>
     </message>
 </context>
 </TS>
