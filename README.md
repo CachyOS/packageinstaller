@@ -62,6 +62,8 @@ Flatpak apps and add AppImage files to the menu.
   the database lock, pacman stops if it would remove an unapproved package.
   When replacing packages it also checks incoming names against the preview.
   If a refresh changes these lists, open the preview again to review the changes.
+- **Command line**: `cachyos-pi --updates` opens the window on the updates
+  page, for an update notifier or a panel button to start it there.
 
 ## Screenshots
 
