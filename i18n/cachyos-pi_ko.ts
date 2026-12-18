@@ -18,7 +18,7 @@
     <name>AppImageClient</name>
     <message>
         <location filename="../src/appimageclient.cpp" line="345"/>
-  <source>Could not copy the file to % 1. </source>
+  <source>Could not copy the file to %1. </source>
     <translation>이곳에 파일을 복사하지 못했습니다: %1</translation>
     </message>
     <message>
