@@ -2164,7 +2164,7 @@ The operation failed (exit code %1).
     <message>
         <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Work out where this source really comes from.</source>
-  < translation > 이 소스가 실제로 어디서 오는지 확인해 보세요.</translation>
+        <translation>이 소스가 실제로 어디서 오는지 확인해 보세요.</translation>
     </message>
     <message>
         <location filename="../src/pkgscan.cpp" line="601"/>
