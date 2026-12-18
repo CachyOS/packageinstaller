@@ -43,10 +43,10 @@ ScrollPage {
         description: root.pkg.longDescription.length > 0 ? root.pkg.longDescription
             : root.pkg.description !== root.pkg.summary ? root.pkg.description : ""
         onBack: root.back()
+        actionWidth: 164
 
         PillButton {
             visible: !root.pkg.installed
-            implicitWidth: 164
             size: "large"
             text: qsTr("Install")
             onClicked: Backend.install(root.pkgName)
@@ -54,7 +54,6 @@ ScrollPage {
 
         PillButton {
             visible: root.pkg.installed && root.pkg.upgradable
-            implicitWidth: 164
             size: "large"
             text: qsTr("Update system")
             onClicked: root.showUpdates()
@@ -62,7 +61,6 @@ ScrollPage {
 
         PillButton {
             visible: root.pkg.installed
-            implicitWidth: 164
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.remove(root.pkgName)
@@ -70,7 +68,6 @@ ScrollPage {
 
         PillButton {
             visible: root.known && (root.pkg.installed || !root.pkg.foreign)
-            implicitWidth: 164
             tone: root.selected && root.pkg.installed ? "danger" : "soft"
             text: root.pkg.installed
                 ? (root.selected ? qsTr("In removal") : qsTr("Add to removal"))

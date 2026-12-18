@@ -35,7 +35,6 @@ ScrollPage {
 
         PillButton {
             visible: !root.app.installed && root.app.available
-            implicitWidth: 150
             size: "large"
             text: qsTr("Install")
             onClicked: Backend.installFlatpak(root.appId)
@@ -43,7 +42,6 @@ ScrollPage {
 
         PillButton {
             visible: root.app.upgradable
-            implicitWidth: 150
             size: "large"
             text: qsTr("Update all")
             onClicked: Backend.updateFlatpaks()
@@ -51,7 +49,6 @@ ScrollPage {
 
         PillButton {
             visible: root.app.installed
-            implicitWidth: 150
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.removeFlatpak(root.app.key)
