@@ -1,0 +1,58 @@
+{
+    "name": "Classic",
+    "hint": "The original teal look",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#0e1315",
+        "sidebar": "#0a0e10",
+        "surface": "#171e21",
+        "surfaceHover": "#1e272b",
+        "surfaceAlt": "#212b30",
+        "border": "#263136",
+        "text": "#e9eff1",
+        "textMuted": "#8c9da4",
+        "accent": "#22d3b7",
+        "accentHover": "#4be0c9",
+        "accentSoft": "#12332f",
+        "onAccent": "#04211c",
+        "arch": "#5ab0f2",
+        "archSoft": "#14293a",
+        "danger": "#ff7a7a",
+        "dangerSoft": "#3a1c1e",
+        "warning": "#f4c05a",
+        "warningSoft": "#372c14"
+    },
+    "light": {
+        "window": "#f3f5f6",
+        "sidebar": "#e9edef",
+        "surface": "#ffffff",
+        "surfaceHover": "#f7fafa",
+        "surfaceAlt": "#e8edef",
+        "border": "#d9e0e3",
+        "text": "#132022",
+        "textMuted": "#5a6b71",
+        "accent": "#0a9f88",
+        "accentHover": "#0b8f7b",
+        "accentSoft": "#d6f3ee",
+        "onAccent": "#ffffff",
+        "arch": "#1273c4",
+        "archSoft": "#dcedfb",
+        "danger": "#c62f2f",
+        "dangerSoft": "#fbe3e3",
+        "warning": "#9a6400",
+        "warningSoft": "#fbefd3"
+    },
+    "hero": {
+        "stops": [
+            "#0b7f6f",
+            "#10a48d",
+            "#1c6fb8"
+        ],
+        "text": "#ffffff",
+        "sub": "#e6fffa",
+        "button": "#eafffb",
+        "buttonHover": "#ffffff",
+        "ink": "#075f53",
+        "image": "builtin:cachyos-pi"
+    }
+}

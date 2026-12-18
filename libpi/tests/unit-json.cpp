@@ -66,12 +66,14 @@ TEST_CASE("accessors")
 
     SECTION("present and of the right type")
     {
+        CHECK(pi::json::string(obj["s"]) == "x"sv);
         CHECK(pi::json::string(obj, "s"sv) == "x"sv);
         CHECK(pi::json::owned_string(obj, "s"sv) == std::string{"x"});
         CHECK(pi::json::int64(obj, "n"sv) == -3);
     }
     SECTION("wrong type")
     {
+        CHECK_FALSE(pi::json::string(obj["n"]));
         CHECK_FALSE(pi::json::string(obj, "n"sv));
         CHECK_FALSE(pi::json::int64(obj, "s"sv));
         CHECK_FALSE(pi::json::int64(obj, "big"sv));

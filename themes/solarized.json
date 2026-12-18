@@ -1,0 +1,58 @@
+{
+    "name": "Solarized",
+    "author": "Ethan Schoonover",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#002b36",
+        "sidebar": "#00222a",
+        "surface": "#073642",
+        "surfaceHover": "#103c48",
+        "surfaceAlt": "#19424d",
+        "border": "#294e57",
+        "text": "#eee8d5",
+        "textMuted": "#93a19f",
+        "accent": "#56a5dc",
+        "accentHover": "#7bb9e4",
+        "accentSoft": "#114357",
+        "onAccent": "#002b36",
+        "arch": "#989cd6",
+        "archSoft": "#1e4256",
+        "danger": "#e56563",
+        "dangerSoft": "#2e373f",
+        "warning": "#c09b26",
+        "warningSoft": "#264133"
+    },
+    "light": {
+        "window": "#eee8d5",
+        "sidebar": "#dfdccb",
+        "surface": "#fdf6e3",
+        "surfaceHover": "#ece8d6",
+        "surfaceAlt": "#dcd9c9",
+        "border": "#c7c8bc",
+        "text": "#073642",
+        "textMuted": "#586e75",
+        "accent": "#1e6ca4",
+        "accentHover": "#1a5c8b",
+        "accentSoft": "#cdd4cd",
+        "onAccent": "#fdf6e3",
+        "arch": "#595da1",
+        "archSoft": "#d6d2cd",
+        "danger": "#ca2e2b",
+        "dangerSoft": "#e9cebd",
+        "warning": "#b74414",
+        "warningSoft": "#e6d1ba"
+    },
+    "hero": {
+        "stops": [
+            "#184d64",
+            "#296686",
+            "#405a79"
+        ],
+        "text": "#ffffff",
+        "sub": "#e1eff9",
+        "button": "#56a5dc",
+        "buttonHover": "#7bb9e4",
+        "ink": "#002b36",
+        "image": "builtin:cachyos-logo"
+    }
+}
