@@ -90,7 +90,8 @@ class PackageFilter : public QSortFilterProxyModel {
     void updateCount();
 
     QString m_query;
-    QString m_needle;  ///< the query in lower case; empty unless the query is plain ASCII
+    QString m_needle;      ///< the query in lower case; empty unless the query is plain ASCII
+    QString m_nameNeedle;  ///< spaces in a package name query match hyphens
     QString m_category;
     Mode m_mode = All;
     QStringList m_names;
