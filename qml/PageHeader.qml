@@ -17,7 +17,7 @@ Column {
     Item {
         id: bar
         width: root.width
-        height: root.compact ? 34 : 56
+        height: root.compact ? 34 : Math.max(56, titles.height)
 
         Column {
             id: titles
@@ -35,7 +35,7 @@ Column {
                 id: subtitleLabel
                 visible: text.length > 0
                 width: titles.width
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
         }
 
