@@ -6,6 +6,9 @@ Flatpak apps and add AppImage files to the menu.
 
 - **Repositories** are read directly through libalpm; nothing runs as root until
   you confirm an operation.
+- **System updates** show progress for each phase. Downloads use the total bytes
+  transferred, installation tracks packages, and hooks count as they finish.
+  The bar stays animated while pacman has no percentage to report.
 - **Icons and app metadata** come from the system AppStream catalog
   (`archlinux-appstream-data`, and any other catalog in `/usr/share/swcatalog`).
   Packages without AppStream data fall back to the icon theme and then to a

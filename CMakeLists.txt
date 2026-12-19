@@ -151,6 +151,7 @@ qt_add_executable(${PROJECT_NAME}
     src/icontheme.hpp src/icontheme.cpp
     src/graphics.hpp src/graphics.cpp
     src/transaction.hpp src/transaction.cpp
+    src/pacmanoutput.hpp src/pacmanoutput.cpp
     src/updatenotice.hpp src/updatenotice.cpp
     src/wheelscroll.hpp src/wheelscroll.cpp
     src/packageselection.hpp src/backend.hpp src/backend.cpp)
@@ -328,6 +329,7 @@ if(BUILD_TESTING)
     add_test(NAME helper COMMAND test-helper)
 
     qt_add_executable(test-transaction tests/test_transaction.cpp src/transaction.cpp src/transaction.hpp
+        src/pacmanoutput.cpp src/pacmanoutput.hpp
         $<TARGET_OBJECTS:pi_doctest_main>)
     target_compile_definitions(test-transaction PRIVATE PI_HELPER_PATH="/missing" DOCTEST_CONFIG_SUPER_FAST_ASSERTS)
     target_include_directories(test-transaction PRIVATE src libpi/tests)

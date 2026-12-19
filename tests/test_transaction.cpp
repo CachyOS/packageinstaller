@@ -7,6 +7,70 @@
 
 using namespace Qt::StringLiterals;
 
+TEST_CASE("pacman redraws use the total across parallel transfers") {
+    PacmanOutput out;
+    CHECK(out.feed(u"\x1b[?25l\x1b[1;34m::\x1b[0;1m Synchronizing package databases...\r\n") == u":: Synchronizing package databases...\n");
+    CHECK(out.phase == PacmanOutput::Refresh);
+    out.feed(u" core    1 MiB  [##--]  50%\r");
+    CHECK(out.percent == -1);
+    out.feed(u"\x1b[1F core is up to date\x1b[K\x1b[1E:: Starting full system upgrade...\r\n");
+    CHECK(out.phase == PacmanOutput::Prepare);
+    out.feed(u":: Retrieving packages...\r\n Total ( 0/12)  0.0 B  [----]   0%\r\r\n");
+    CHECK(out.phase == PacmanOutput::Download);
+    CHECK(out.percent == 0);
+    CHECK(out.feed(u"\x1b[3F package  99 MiB  [###-]  99%\r\x1b[2").isEmpty());
+    CHECK(out.percent == 0);
+    CHECK(out.feed(u"E Total ( 1/12)   42 MiB  [--\x1b[1;33").isEmpty());
+    CHECK(out.feed(u"mC\x1b[m o ]  42%\r") == u"Total ( 1/12) 42 MiB\r");
+    CHECK(out.percent == 42);
+    out.feed(u" package  100 MiB [####] 100%\r");
+    CHECK(out.percent == 42);
+    out.feed(u" Total (12/12) 100 MiB [####] 100%\r\r\n");
+    CHECK(out.percent == 100);
+    out.feed(u"( 1/12) checking package integrity [#---]  27%\r");
+    CHECK(out.phase == PacmanOutput::Integrity);
+    CHECK(out.percent == 27);
+}
+
+TEST_CASE("NoProgressBar and unknown output keep the bar indeterminate") {
+    PacmanOutput out;
+    out.feed(u":: Retrieving packages...\n pkg downloading...\n");
+    CHECK(out.phase == PacmanOutput::Download);
+    CHECK(out.percent == -1);
+    out.feed(u"checking keyring...\nchecking package integrity...\n");
+    CHECK(out.phase == PacmanOutput::Unknown);
+    out.feed(u":: Processing package changes...\nupgrading pkg...\n");
+    CHECK(out.phase == PacmanOutput::Install);
+    CHECK(out.percent == -1);
+    out.feed(u":: Unknown stage...\n(1/0) invalid [###] 100%\r");
+    CHECK(out.phase == PacmanOutput::Unknown);
+    CHECK(out.percent == -1);
+}
+
+TEST_CASE("a single download, package operations and hooks each have their own scale") {
+    PacmanOutput out;
+    out.feed(u":: Retrieving packages...\n pkg 2 MiB [##--] 50%\r");
+    CHECK(out.percent == 50);
+    out.feed(u":: Running pre-transaction hooks...\r\n(1/1) Before\n");
+    CHECK(out.phase == PacmanOutput::PreHooks);
+    CHECK(out.percent == 0);
+    out.feed(u":: Processing package changes...\n(1/1) removing old [####] 100%\r\n");
+    CHECK(out.phase == PacmanOutput::Remove);
+    CHECK(out.percent == 100);
+    out.feed(u"(1/4) upgrading one [####] 100%\r\n(2/4) installing two [##--] 50%\r");
+    CHECK(out.phase == PacmanOutput::Install);
+    CHECK(out.percent == 37);
+    out.feed(u"(4/4) upgrading four [####] 100%\r\n:: Running post-transaction hooks...\n");
+    CHECK(out.phase == PacmanOutput::PostHooks);
+    CHECK(out.percent == -1);
+    out.feed(u"( 3/10) Rebuilding initramfs...\n");
+    CHECK(out.percent == 20);
+    out.feed(u"(0/0) invalid\nscript output 100%\n");
+    CHECK(out.percent == 20);
+    out.feed(u"(10/10) Last hook\n");
+    CHECK(out.percent == 90);
+}
+
 TEST_CASE("only the latest preview and its chosen add-ons reach the helper") {
     int argc    = 1;
     char name[] = "test-transaction";
@@ -155,4 +219,32 @@ TEST_CASE("only the latest preview and its chosen add-ons reach the helper") {
     tx.confirm();
     REQUIRE(done.wait());
     CHECK((tx.lastLine().endsWith(u"replace upgrade legacy -- new codec --"_s) || tx.lastLine().endsWith(u"replace upgrade legacy -- codec new --"_s)));
+    tx.dismiss();
+
+    // Both output streams go to the terminal, but stdin must still be /dev/null.
+    script("pkexec", R"(
+        [ -t 1 ] && [ -t 2 ] && [ ! -t 0 ] || exit 127
+        echo 'cachyos-pi-helper: running pacman -Syu' >&2
+        echo ':: Processing package changes...'
+        printf '(2/4) upgrading test [##--] 50%%\r'
+        printf '\033[31merror: failed\033[0m' >&2
+        exit 126
+    )");
+    tx.prepare(Transaction::Upgrade, {});
+    REQUIRE(changed.wait());
+    QSignalSpy progress(&tx, &Transaction::progressChanged);
+    tx.confirm();
+    REQUIRE(done.wait());
+    CHECK_FALSE(tx.success());
+    CHECK(tx.failureReason().isEmpty());
+    CHECK_FALSE(progress.isEmpty());
+    CHECK(tx.progress() == 37);
+    CHECK(tx.progressLabel() == u"Installing packages"_s);
+    CHECK(tx.log()->index(2, 0).data().toString() == u"error: failed"_s);
+    tx.dismiss();
+    tx.prepare(Transaction::Install, {u"app"_s});
+    CHECK(tx.progress() == -1);
+    CHECK(tx.progressLabel().isEmpty());
+    REQUIRE(changed.wait());
+    tx.cancel();
 }

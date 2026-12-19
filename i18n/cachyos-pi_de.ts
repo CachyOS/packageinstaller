@@ -1625,6 +1625,66 @@
 <context>
     <name>Transaction</name>
     <message>
+        <location filename="../src/transaction.cpp" line="79"/>
+        <source>Refreshing package databases</source>
+        <translation>Paketdatenbanken werden aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="80"/>
+        <source>Preparing the update</source>
+        <translation>Aktualisierung wird vorbereitet</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="81"/>
+        <source>Downloading packages</source>
+        <translation>Pakete werden heruntergeladen</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="82"/>
+        <source>Checking keys</source>
+        <translation>Schlüssel werden geprüft</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="83"/>
+        <source>Checking package integrity</source>
+        <translation>Paketintegrität wird geprüft</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="84"/>
+        <source>Loading package files</source>
+        <translation>Paketdateien werden geladen</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="85"/>
+        <source>Checking for file conflicts</source>
+        <translation>Dateikonflikte werden geprüft</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="86"/>
+        <source>Checking available disk space</source>
+        <translation>Verfügbarer Speicherplatz wird geprüft</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="87"/>
+        <source>Running pre-transaction hooks</source>
+        <translation>Hooks vor der Transaktion werden ausgeführt</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="88"/>
+        <source>Removing packages</source>
+        <translation>Pakete werden entfernt</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="89"/>
+        <source>Installing packages</source>
+        <translation>Pakete werden installiert</translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="90"/>
+        <source>Running post-transaction hooks</source>
+        <translation>Hooks nach der Transaktion werden ausgeführt</translation>
+    </message>
+    <message>
         <location filename="../src/transaction.cpp" line="81"/>
         <source>Install %1</source>
         <translation>%1 installieren</translation>
@@ -1817,6 +1877,11 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
 </context>
 <context>
     <name>TransactionDialog</name>
+    <message>
+        <location filename="../qml/TransactionDialog.qml" line="354"/>
+        <source>%1%</source>
+        <translation>%1 %</translation>
+    </message>
     <message>
         <location filename="../qml/TransactionDialog.qml" line="58"/>
         <source>Working out what will change…</source>
