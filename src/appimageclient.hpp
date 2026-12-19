@@ -36,6 +36,8 @@ struct AppImageItem {
     Q_PROPERTY(bool terminal MEMBER terminal FINAL)
     Q_PROPERTY(QString source MEMBER source FINAL)
     Q_PROPERTY(QString update MEMBER update FINAL)
+    Q_PROPERTY(bool direct MEMBER direct FINAL)
+    Q_PROPERTY(bool checkDownload MEMBER checkDownload FINAL)
 
  public:
     QString id;  ///< name of the menu entry without ".desktop"
@@ -47,8 +49,10 @@ struct AppImageItem {
     bool missing  = false;
     bool owned    = false;  ///< the file is one this app put into the install folder
     bool terminal = false;  ///< a command line tool
-    QString source;         ///< "owner/repo" on GitHub when the file came from there
+    QString source;         ///< the GitHub project or the download host
     QString update;         ///< the newer release that can be installed; empty when there is none known
+    bool direct        = false;
+    bool checkDownload = false;
 
     friend bool operator==(const AppImageItem&, const AppImageItem&) = default;
 };
@@ -142,7 +146,7 @@ class AppImageClient : public QObject {
     Q_PROPERTY(QString subject READ subject NOTIFY busyChanged FINAL)
     /// The file is still being downloaded.
     Q_PROPERTY(bool downloading READ downloading NOTIFY busyChanged FINAL)
-    /// How much of the download is there, in percent.
+    /// How much of the download is there, in percent; -1 when the size is unknown.
     Q_PROPERTY(int progress READ progress NOTIFY progressChanged FINAL)
     /// A GitHub link is being looked up.
     Q_PROPERTY(bool lookingUp READ lookingUp NOTIFY offerChanged FINAL)
@@ -192,17 +196,22 @@ class AppImageClient : public QObject {
     /// Copies the file, reads its menu entry and icon (which runs the file's own extractor)
     /// and adds it to the menu.
     Q_INVOKABLE void add(const QUrl& file);
+    Q_INVOKABLE bool isDownloadUrl(const QString& link) const;
+    /// Downloads a direct HTTPS link and remembers it for updates.
+    Q_INVOKABLE void addFromUrl(const QString& link);
     /// Asks GitHub for the newest release of the repository `link` names; `offer` has the answer.
     Q_INVOKABLE void lookUp(const QString& link);
     /// Forgets the answer, and the question if it is still on its way.
     Q_INVOKABLE void clearOffer();
     /// Downloads file number `file` of `offer` and adds it like a file the user picked.
     Q_INVOKABLE void addOffered(int file);
-    /// Looks for newer releases of the apps that came from a repository. Without `now`,
-    /// GitHub is only asked when the last answers are some hours old.
+    /// Checks for newer releases and changed downloads. Without `now`, remote sources
+    /// are only contacted when the last check is some hours old.
     Q_INVOKABLE void checkUpdates(bool now = true);
     /// Downloads the newer release of an app and replaces its file.
     Q_INVOKABLE void update(const QString& id);
+    /// Redownloads the direct source of the shown file and replaces it if it changed.
+    Q_INVOKABLE void updateFromUrl(const QString& id, const QString& path);
     /// True once per run of the app, when there are AppImages of other programs to ask about.
     Q_INVOKABLE bool takeImportPrompt();
     /// Moves the AppImages of `imports` over: each is added like a file the user picked and
@@ -236,6 +245,7 @@ class AppImageClient : public QObject {
     void setMessage(const QString& error, const QString& added);
     void setBusy(bool busy, const QString& subject = {});
     void download(const appimage::Source& source, const appimage::Asset& asset, const QString& replaces = {});
+    void startDownload(const QUrl& url, std::unique_ptr<Download> download);
     void onDownloaded();
 
     QFutureWatcher<AppImageResult> m_watcher;
@@ -258,6 +268,7 @@ class AppImageClient : public QObject {
     std::unique_ptr<Download> m_download;
     /// The newest release of each repository that was asked about, by sourceValue().
     QHash<QString, appimage::Release> m_releases;
+    QHash<QString, appimage::DownloadValidators> m_urlChecks;
     int m_checks         = 0;  ///< questions about newer releases that are on their way
     int m_progress       = 0;
     bool m_busy          = false;

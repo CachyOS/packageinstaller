@@ -2,6 +2,7 @@
 #include "appimagesource.hpp"
 #include "appimagedesktop.hpp"
 
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -41,6 +42,44 @@ QStringView withoutV(QStringView name) {
 }  // namespace
 
 namespace appimage {
+
+QUrl parseDownloadUrl(const QString& link) {
+    const QUrl url(link.trimmed(), QUrl::StrictMode);
+    if (!url.isValid() || url.scheme() != "https"_L1 || url.host().isEmpty() || url.authority().contains(u'@')) {
+        return {};
+    }
+    return url.adjusted(QUrl::RemoveFragment);
+}
+
+QString directSourceValue(const QUrl& url) {
+    return u"url:"_s + QString::fromLatin1(url.toEncoded());
+}
+
+QUrl directSourceFromValue(const QString& value) {
+    return value.startsWith("url:"_L1) ? parseDownloadUrl(value.mid(4)) : QUrl();
+}
+
+DownloadValidators downloadValidators(const QUrl& url, const QByteArray& etag, const QDateTime& lastModified) {
+    DownloadValidators validators{.etag = {}, .lastModified = lastModified.toUTC()};
+    if (etag.size() >= 2 && etag.front() == '"' && etag.indexOf('"', 1) == etag.size() - 1) {
+        // A CDN can redirect to a different file or issue a new signature for the same file.
+        auto resource = url.adjusted(QUrl::RemoveQuery | QUrl::RemoveFragment).toEncoded();
+        resource += '\n';
+        resource += etag;
+        validators.etag = QCryptographicHash::hash(resource, QCryptographicHash::Sha256);
+    }
+    return validators;
+}
+
+DownloadChange compareDownloads(const DownloadValidators& installed, const DownloadValidators& offered) {
+    if (!installed.etag.isEmpty() && !offered.etag.isEmpty()) {
+        return installed.etag == offered.etag ? DownloadChange::Same : DownloadChange::Changed;
+    }
+    if (installed.lastModified.isValid() && offered.lastModified.isValid()) {
+        return installed.lastModified == offered.lastModified ? DownloadChange::Same : DownloadChange::Changed;
+    }
+    return DownloadChange::Unknown;
+}
 
 std::optional<Source> parseSource(const QString& link) {
     auto text = link.trimmed();

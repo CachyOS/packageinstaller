@@ -36,6 +36,7 @@ constexpr qint64 MAX_EXTRACT_BYTES = 1024LL * 1024 * 1024;  ///< what reading th
 constexpr qint64 MAX_RELEASE_BYTES = 8 * 1024 * 1024;       ///< the description of a release
 constexpr qint64 CHECK_INTERVAL    = 6 * 60 * 60;           ///< seconds between two looks for newer releases
 constexpr auto LAST_CHECK_KEY      = "appimage/lastUpdateCheck"_L1;
+constexpr auto LAST_URL_CHECK_KEY  = "appimage/lastUrlCheck"_L1;
 constexpr qint64 MAX_IMPORT_BYTES  = 4 * 1024 * 1024;  ///< the lists and configuration of other programs
 
 using Cancel = std::shared_ptr<std::atomic_bool>;
@@ -242,8 +243,10 @@ bool nameTaken(const QString& desktopName, const QString& takenOver = {}) {
 struct Fetched {
     QString name;
     appimage::Tracking tracking;
-    QString replaces;        ///< the menu entry this is an update of; empty for a new app
+    QString replaces;                 ///< the menu entry this is an update of; empty for a new app
     bool takesOver = false;  ///< the file is one another program manages: its menu entry may be replaced
+    QString replacesPath    = {};     ///< for a direct update, what was installed when the download began
+    QByteArray replacesHash = {};
 };
 
 /// True when `existing`, an entry of ours, is an earlier copy of the app that is being
@@ -379,6 +382,31 @@ AppImageResult install(const QString& source, const Cancel& cancel, const Fetche
     QLockFile lock(lockPath());
     if (!lock.tryLock(0)) {
         return {AppImageClient::tr("Another window of this app is adding or removing an AppImage. Try again when it has finished."), {}};
+    }
+    if (!fetched.replacesPath.isEmpty()) {
+        const auto menuPath  = menuDirectory() + u'/' + fetched.replaces;
+        const auto text      = readText(menuPath, appimage::MAX_ENTRY_BYTES);
+        const auto keys      = appimage::mainGroup(text);
+        const auto installed = appimage::tracking(keys);
+        if (QFileInfo(menuPath).isSymLink() || !ownedFile(fetched.replacesPath)
+            || keys.value(appimage::PATH_KEY) != fetched.replacesPath
+            || installed.source != fetched.tracking.source || installed.sha256 != fetched.replacesHash) {
+            return {AppImageClient::tr("The list of AppImages changed in the meantime. Nothing was updated."), {}};
+        }
+        if (installed.sha256 == fetched.tracking.sha256 && QFileInfo::exists(fetched.replacesPath)) {
+            if (cancel->load()) {
+                return cancelled;
+            }
+            if (installed.validators != fetched.tracking.validators) {
+                const auto updated = appimage::refreshDownloadValidators(text, fetched.tracking.validators).toUtf8();
+                QSaveFile entry(menuPath);
+                if (updated.isEmpty() || !entry.open(QIODevice::WriteOnly) || entry.write(updated) != updated.size() || !entry.commit()) {
+                    return {AppImageClient::tr("Could not save the update information for %1.").arg(keys.value(u"Name"_s)), {}};
+                }
+            }
+            const auto name = keys.value(u"Name"_s);
+            return {{}, name, AppImageClient::tr("%1 is already up to date.").arg(name)};
+        }
     }
 
     // Work on a private copy inside the install folder: its name is new and ours alone, and
@@ -811,6 +839,39 @@ QNetworkRequest request(const QUrl& url) {
     return req;
 }
 
+QNetworkRequest directRequest(const QUrl& url) {
+    auto req = request(url);
+    req.setRawHeader("Accept-Encoding", "identity");
+    req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);
+    return req;
+}
+
+void allowHttpsRedirects(QNetworkReply* reply) {
+    QObject::connect(reply, &QNetworkReply::redirected, reply, [reply](const QUrl& target) {
+        if (appimage::parseDownloadUrl(QString::fromLatin1(reply->url().resolved(target).toEncoded())).isEmpty()) {
+            reply->abort();
+        } else {
+            reply->redirectAllowed();
+        }
+    });
+}
+
+int httpStatus(const QNetworkReply* reply) {
+    return reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+}
+
+appimage::DownloadValidators validators(const QNetworkReply* reply) {
+    return appimage::downloadValidators(reply->url(), reply->rawHeader("ETag"), reply->header(QNetworkRequest::LastModifiedHeader).toDateTime());
+}
+
+bool timeToCheck(QLatin1StringView key, bool now) {
+    const auto last = QSettings().value(key).toDateTime();
+    const auto age  = last.secsTo(QDateTime::currentDateTimeUtc());
+    return now || !last.isValid() || age < 0 || age > CHECK_INTERVAL;
+}
+
 /// Asks GitHub about the newest release of `source`. `load` says whether an answer that
 /// was kept from an earlier question will do.
 QNetworkReply* askRelease(QNetworkAccessManager& network, const appimage::Source& source, QNetworkRequest::CacheLoadControl load) {
@@ -879,14 +940,40 @@ const appimage::Asset* newerAsset(const QHash<QString, appimage::Release>& relea
 }  // namespace
 
 struct AppImageClient::Download {
-    appimage::Asset asset;
     Fetched fetched;  ///< what install() is told about it
     QNetworkReply* reply = nullptr;
     QFile file;
     QCryptographicHash hash{QCryptographicHash::Sha256};
+    QByteArray expectedHash;
+    qint64 expectedSize = -1;
     qint64 received = 0;
+    bool direct         = false;
     bool broken     = false;  ///< more than announced arrived, or it could not be written
     bool cancelled  = false;
+
+    qint64 size() const {
+        if (!direct) {
+            return expectedSize;
+        }
+        bool ok           = false;
+        const auto length = reply->header(QNetworkRequest::ContentLengthHeader).toLongLong(&ok);
+        return ok && length >= 0 ? length : -1;
+    }
+    void writeAvailable() {
+        if (direct && httpStatus(reply) != 200) {
+            reply->readAll();
+            return;
+        }
+        const auto chunk  = reply->readAll();
+        const auto length = size();
+        const auto limit  = length >= 0 ? std::min(length, appimage::MAX_DOWNLOAD_BYTES) : appimage::MAX_DOWNLOAD_BYTES;
+        received += chunk.size();
+        if (received > limit || length > appimage::MAX_DOWNLOAD_BYTES || file.write(chunk) != chunk.size()) {
+            broken = true;
+        } else if (direct || !expectedHash.isEmpty()) {
+            hash.addData(chunk);
+        }
+    }
 };
 
 AppImageClient::AppImageClient(QObject* parent) : QObject(parent), m_cancel(std::make_shared<std::atomic_bool>(false)) {
@@ -966,6 +1053,23 @@ void AppImageClient::add(const QUrl& file) {
     clearMessage();
     setBusy(true, file.fileName());
     m_watcher.setFuture(QtConcurrent::run(install, file.toLocalFile(), m_cancel, Fetched{.name = {}, .tracking = {}, .replaces = {}}));
+}
+
+bool AppImageClient::isDownloadUrl(const QString& link) const {
+    return !appimage::parseDownloadUrl(link).isEmpty();
+}
+
+void AppImageClient::addFromUrl(const QString& link) {
+    const auto url = appimage::parseDownloadUrl(link);
+    if (url.isEmpty()) {
+        setMessage(tr("Enter a direct HTTPS link to an AppImage."), {});
+        return;
+    }
+    auto transfer                     = std::make_unique<Download>();
+    transfer->direct                  = true;
+    transfer->fetched.name            = url.fileName().isEmpty() ? url.host() : url.fileName();
+    transfer->fetched.tracking.source = appimage::directSourceValue(url);
+    startDownload(url, std::move(transfer));
 }
 
 bool AppImageClient::takeImportPrompt() {
@@ -1074,7 +1178,37 @@ void AppImageClient::update(const QString& id) {
     download(*source, *asset, desktopName);
 }
 
+void AppImageClient::updateFromUrl(const QString& id, const QString& path) {
+    const auto desktopName = id + u".desktop"_s;
+    const auto keys        = managedEntries().value(desktopName);
+    const auto tracked     = appimage::tracking(keys);
+    const auto url         = appimage::directSourceFromValue(tracked.source);
+    if (url.isEmpty() || keys.value(appimage::PATH_KEY) != path || !ownedFile(path)) {
+        setMessage(tr("The list of AppImages changed in the meantime. Nothing was updated."), {});
+        refresh();
+        return;
+    }
+    auto transfer                     = std::make_unique<Download>();
+    transfer->direct                  = true;
+    transfer->fetched.name            = QFileInfo(path).fileName();
+    transfer->fetched.tracking.source = tracked.source;
+    transfer->fetched.replaces        = desktopName;
+    transfer->fetched.replacesPath    = path;
+    transfer->fetched.replacesHash    = tracked.sha256;
+    startDownload(url, std::move(transfer));
+}
+
 void AppImageClient::download(const appimage::Source& source, const appimage::Asset& asset, const QString& replaces) {
+    auto transfer          = std::make_unique<Download>();
+    transfer->expectedSize = asset.size;
+    transfer->expectedHash = asset.sha256;
+    transfer->fetched      = {.name = asset.name,
+        .tracking              = {.source = appimage::sourceValue(source), .asset = asset.id, .variant = appimage::variant(asset.name), .release = m_releases.value(appimage::sourceValue(source)).tag},
+        .replaces              = replaces};
+    startDownload(asset.url, std::move(transfer));
+}
+
+void AppImageClient::startDownload(const QUrl& url, std::unique_ptr<Download> download) {
     if (m_busy) {
         return;
     }
@@ -1086,12 +1220,6 @@ void AppImageClient::download(const appimage::Source& source, const appimage::As
             QFile::remove(stale.filePath());
         }
     }
-    auto download     = std::make_unique<Download>();
-    download->asset   = asset;
-    download->fetched = {.name = asset.name,
-        .tracking = {.source = appimage::sourceValue(source), .asset = asset.id, .variant = appimage::variant(asset.name),
-            .release = m_releases.value(appimage::sourceValue(source)).tag},
-        .replaces = replaces};
     // next to where it will end up: install() takes it over as its working copy
     download->file.setFileName(privatePath("part"_L1));
     if (!QDir().mkpath(installDirectory()) || !download->file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
@@ -1099,32 +1227,33 @@ void AppImageClient::download(const appimage::Source& source, const appimage::As
         return;
     }
     download->file.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-    auto req = request(asset.url);
+    auto req = download->direct ? directRequest(url) : request(url);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
-    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    if (!download->direct) {
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    }
     download->reply = m_network.get(req);
+    if (download->direct) {
+        allowHttpsRedirects(download->reply);
+    }
     m_download      = std::move(download);
-    m_progress      = 0;
+    m_progress      = m_download->direct ? -1 : 0;
     emit progressChanged();
     connect(m_download->reply, &QNetworkReply::readyRead, this, [this] {
-        auto& current    = *m_download;
-        const auto chunk = current.reply->readAll();
-        current.received += chunk.size();
-        if (current.received > current.asset.size || current.file.write(chunk) != chunk.size()) {
-            current.broken = true;
+        auto& current = *m_download;
+        current.writeAvailable();
+        if (current.broken) {
             current.reply->abort();  // ends in onDownloaded(), `current` is gone after it
             return;
         }
-        if (!current.asset.sha256.isEmpty()) {
-            current.hash.addData(chunk);
-        }
-        if (const auto percent = static_cast<int>(current.received * 100 / current.asset.size); percent != m_progress) {
+        const auto size = current.size();
+        if (const auto percent = size > 0 ? static_cast<int>(current.received * 100 / size) : -1; percent != m_progress) {
             m_progress = percent;
             emit progressChanged();
         }
     });
     connect(m_download->reply, &QNetworkReply::finished, this, &AppImageClient::onDownloaded);
-    setBusy(true, asset.name);
+    setBusy(true, m_download->fetched.name);
 }
 
 void AppImageClient::cancelDownload() {
@@ -1138,22 +1267,37 @@ void AppImageClient::onDownloaded() {
     const auto download = std::move(m_download);
     download->reply->deleteLater();
     const auto path     = download->file.fileName();
+    if (download->reply->error() == QNetworkReply::NoError && download->reply->bytesAvailable() > 0) {
+        download->writeAvailable();
+    }
     const bool complete = download->reply->error() == QNetworkReply::NoError && !download->broken && download->file.flush();
     download->file.close();
+    const auto size = download->size();
+    const auto name = download->fetched.name;
+    const auto hash = download->hash.result();
     QString error;
     if (download->cancelled) {
         // the user knows
-    } else if (!complete) {
-        error = tr("%1 could not be downloaded. Check the connection and the free space in %2.").arg(download->asset.name, installDirectory());
-    } else if (download->received != download->asset.size
-        || (!download->asset.sha256.isEmpty() && download->hash.result() != download->asset.sha256)) {
-        error = tr("The file that arrived is not the one GitHub lists as %1, so it was not added.").arg(download->asset.name);
+    } else if (!complete || (download->direct && (httpStatus(download->reply) != 200 || download->received == 0 || (size >= 0 && download->received != size)))) {
+        error = tr("%1 could not be downloaded. Check the connection and the free space in %2.").arg(name, installDirectory());
+    } else if (!download->direct && (download->received != size || (!download->expectedHash.isEmpty() && hash != download->expectedHash))) {
+        error = tr("The file that arrived is not the one GitHub lists as %1, so it was not added.").arg(name);
     }
     if (download->cancelled || !error.isEmpty()) {
         QFile::remove(path);
         setBusy(false);
         setMessage(error, {});
         return;
+    }
+    if (download->direct) {
+        auto& tracking      = download->fetched.tracking;
+        tracking.sha256     = hash;
+        tracking.validators = validators(download->reply);
+        m_urlChecks.insert(tracking.source, tracking.validators);
+        const auto fileName = download->reply->url().fileName();
+        if (download->fetched.replaces.isEmpty() && fileName.endsWith(".AppImage"_L1, Qt::CaseInsensitive)) {
+            download->fetched.name = fileName;
+        }
     }
     emit busyChanged();  // not downloading any more
     m_watcher.setFuture(QtConcurrent::run(install, path, m_cancel, download->fetched));
@@ -1164,46 +1308,73 @@ void AppImageClient::checkUpdates(bool now) {
         return;
     }
     QHash<QString, appimage::Source> sources;
+    QHash<QString, QUrl> directUrls;
     const auto entries = managedEntries();
     for (const auto& keys : entries) {
         const auto value = appimage::tracking(keys).source;
         if (const auto source = appimage::sourceFromValue(value)) {
             sources.insert(value, *source);
+        } else if (const auto url = appimage::directSourceFromValue(value); !url.isEmpty() && ownedFile(keys.value(appimage::PATH_KEY))) {
+            directUrls.insert(value, url);
         }
     }
-    if (sources.isEmpty()) {
+    // Between two real looks the answers GitHub gave last time are read back from disk.
+    const bool fresh = !sources.isEmpty() && timeToCheck(LAST_CHECK_KEY, now);
+    if (!fresh) {
+        sources.removeIf([this](const auto& source) { return m_releases.contains(source.key()); });
+    }
+    if (!directUrls.isEmpty() && !timeToCheck(LAST_URL_CHECK_KEY, now)) {
+        directUrls.clear();
+    }
+    if (sources.isEmpty() && directUrls.isEmpty()) {
         return;
     }
-    // Between two real looks the answers GitHub gave last time are read back from disk.
-    const auto last  = QSettings().value(LAST_CHECK_KEY).toDateTime();
-    const auto age   = last.secsTo(QDateTime::currentDateTimeUtc());
-    const bool fresh = now || !last.isValid() || age < 0 || age > CHECK_INTERVAL;
-    if (!fresh && std::ranges::all_of(sources.keys(), [this](const QString& value) { return m_releases.contains(value); })) {
-        return;  // nothing the last answers do not tell already
-    }
     m_checkError.clear();
+    const auto checked = [this, fresh, checkedUrls = !directUrls.isEmpty(), now] {
+        if (--m_checks > 0) {
+            return;
+        }
+        const auto time = QDateTime::currentDateTimeUtc();
+        if (fresh) {
+            QSettings().setValue(LAST_CHECK_KEY, time);
+        }
+        if (checkedUrls) {
+            QSettings().setValue(LAST_URL_CHECK_KEY, time);
+        }
+        if (now && !m_busy) {
+            setMessage(m_checkError, {});
+        }
+        refresh();
+        emit checkingChanged();
+    };
     for (const auto& [value, source] : sources.asKeyValueRange()) {
         auto* reply = askRelease(m_network, source, fresh ? QNetworkRequest::PreferNetwork : QNetworkRequest::AlwaysCache);
         ++m_checks;
-        connect(reply, &QNetworkReply::finished, this, [this, reply, value, source, fresh, now] {
+        connect(reply, &QNetworkReply::finished, this, [this, reply, value, source, fresh, checked] {
             reply->deleteLater();
             if (const auto release = readRelease(reply, source)) {
                 m_releases.insert(value, *release);
             } else if (fresh) {
                 m_checkError = release.error();
             }
-            if (--m_checks > 0) {
-                return;
+            checked();
+        });
+    }
+    for (const auto& [value, url] : directUrls.asKeyValueRange()) {
+        auto* reply = m_network.head(directRequest(url));
+        allowHttpsRedirects(reply);
+        ++m_checks;
+        connect(reply, &QNetworkReply::finished, this, [this, reply, value, url, checked] {
+            reply->deleteLater();
+            if (reply->error() == QNetworkReply::NoError && httpStatus(reply) == 200) {
+                m_urlChecks.insert(value, validators(reply));
+            } else {
+                m_urlChecks.remove(value);
+                if (httpStatus(reply) != 405 && httpStatus(reply) != 501) {
+                    m_checkError = tr("Could not check the AppImage download from %1.").arg(url.host());
+                }
             }
-            if (fresh) {
-                // also after a failure: a project that is gone is not asked about on every start
-                QSettings().setValue(LAST_CHECK_KEY, QDateTime::currentDateTimeUtc());
-            }
-            if (now && !m_busy) {
-                setMessage(m_checkError, {});
-            }
-            refresh();
-            emit checkingChanged();
+            checked();
         });
     }
     emit checkingChanged();
@@ -1261,9 +1432,18 @@ void AppImageClient::refresh() {
         const QFileInfo file(path);
         const auto tracked = appimage::tracking(keys);
         const auto source  = appimage::sourceFromValue(tracked.source);
+        const auto directUrl = appimage::directSourceFromValue(tracked.source);
+        const bool direct    = !directUrl.isEmpty();
         QString update;
+        bool checkDownload = false;
         if (source) {
             newerAsset(m_releases, tracked, &update);
+        } else if (direct && ownedFile(path)) {
+            const auto change = appimage::compareDownloads(tracked.validators, m_urlChecks.value(tracked.source));
+            if (change == appimage::DownloadChange::Changed) {
+                update = tr("New download available from %1").arg(directUrl.host());
+            }
+            checkDownload = change == appimage::DownloadChange::Unknown || !file.exists();
         }
         apps << AppImageItem{
             .id      = id,
@@ -1276,9 +1456,11 @@ void AppImageClient::refresh() {
             // false for an entry that was edited to point somewhere else: its file is left alone
             .owned = ownedFile(path),
             // a command line tool: there is nothing to open without a terminal
-            .terminal = keys.value(u"Terminal"_s) == "true"_L1,
-            .source   = source ? source->slug() : QString(),
-            .update   = update,
+            .terminal      = keys.value(u"Terminal"_s) == "true"_L1,
+            .source        = source ? source->slug() : directUrl.host(),
+            .update        = update,
+            .direct        = direct,
+            .checkDownload = checkDownload,
         };
         const auto icon = keys.value(u"Icon"_s);
         if (icon.startsWith(u'/')) {

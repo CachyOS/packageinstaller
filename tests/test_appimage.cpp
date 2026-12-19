@@ -9,6 +9,7 @@
 
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimeZone>
 
 using namespace Qt::StringLiterals;
 
@@ -29,6 +30,67 @@ class TestAppImage : public QObject {
     Q_OBJECT
 
  private slots:
+    void directSource() {
+        const auto url = appimage::parseDownloadUrl(u" https://downloads.example.org/latest?arch=x86_64&name=A%20B#top "_s);
+        QVERIFY(!url.isEmpty());
+        const auto saved = appimage::directSourceValue(url);
+        QCOMPARE(saved, u"url:https://downloads.example.org/latest?arch=x86_64&name=A%20B"_s);
+        QCOMPARE(appimage::directSourceFromValue(saved), url);
+        QVERIFY(!appimage::sourceFromValue(saved));
+        QVERIFY(appimage::directSourceFromValue(u"github:owner/project"_s).isEmpty());
+        for (const auto& bad : {u"http://example.org/a"_s, u"file:///tmp/a.AppImage"_s, u"https:/a.AppImage"_s,
+                 u"https://user:pass@example.org/a"_s, u"https://@example.org/a"_s, u"https://example.org/a%xx"_s}) {
+            QVERIFY2(appimage::parseDownloadUrl(bad).isEmpty(), qPrintable(bad));
+        }
+    }
+
+    void directChanges() {
+        using appimage::DownloadChange;
+        const QUrl url(u"https://example.org/latest?signature=first"_s);
+        const auto modified  = QDateTime::fromSecsSinceEpoch(100, QTimeZone::UTC);
+        const auto newer     = modified.addSecs(10);
+        const auto installed = appimage::downloadValidators(url, "\"one\"", modified);
+        const auto same      = appimage::downloadValidators(QUrl(u"https://example.org/latest?signature=second"_s), "\"one\"", newer);
+        QCOMPARE(appimage::compareDownloads(installed, same), DownloadChange::Same);
+        const auto changed = appimage::downloadValidators(url, "\"two\"", modified);
+        QCOMPARE(appimage::compareDownloads(installed, changed), DownloadChange::Changed);
+        const auto moved = appimage::downloadValidators(QUrl(u"https://example.org/other"_s), "\"one\"", modified);
+        QCOMPARE(appimage::compareDownloads(installed, moved), DownloadChange::Changed);
+
+        const auto weak = appimage::downloadValidators(url, "W/\"two\"", modified);
+        QVERIFY(weak.etag.isEmpty());
+        QCOMPARE(appimage::compareDownloads(installed, weak), DownloadChange::Same);
+        QCOMPARE(appimage::compareDownloads(installed, appimage::downloadValidators(url, {}, newer)), DownloadChange::Changed);
+        QCOMPARE(appimage::compareDownloads(installed, {}), DownloadChange::Unknown);
+    }
+
+    void directTracking() {
+        const QUrl url(u"https://example.org/downloads/editor.AppImage?platform=linux"_s);
+        const auto installed = appimage::Tracking{
+            .source     = appimage::directSourceValue(url),
+            .variant    = {},
+            .release    = {},
+            .sha256     = QByteArray(32, 's'),
+            .validators = appimage::downloadValidators(url, "\"one\"", QDateTime::fromSecsSinceEpoch(100, QTimeZone::UTC)),
+        };
+        const auto original = u"[Desktop Entry]\nType=Application\nName=Editor\nExec=editor\n"_s;
+        const auto desktop  = appimage::integrate(original, u"/h/Applications/Editor.AppImage"_s, {}, installed)
+            + u"\n[Desktop Action Edit]\nExec=editor --edit\nX-CachyOS-PI-ETag=01\n"_s;
+        const auto tracked = appimage::tracking(appimage::mainGroup(desktop));
+        QCOMPARE(tracked.source, installed.source);
+        QCOMPARE(tracked.sha256, installed.sha256);
+        QCOMPARE(tracked.validators, installed.validators);
+
+        const auto newValidators = appimage::downloadValidators(url, "\"two\"", {});
+        const auto refreshed     = appimage::refreshDownloadValidators(desktop, newValidators);
+        const auto after         = appimage::tracking(appimage::mainGroup(refreshed));
+        QCOMPARE(after.source, tracked.source);
+        QCOMPARE(after.sha256, tracked.sha256);
+        QCOMPARE(after.validators, newValidators);
+        QVERIFY(refreshed.endsWith(u"\n[Desktop Action Edit]\nExec=editor --edit\nX-CachyOS-PI-ETag=01\n"_s));
+        QCOMPARE(appimage::mainGroup(refreshed).value(u"Exec"_s), u"/h/Applications/Editor.AppImage"_s);
+    }
+
     void quoting() {
         QCOMPARE(appimage::quoteExec(u"/home/u/Applications/Editor-1.2.AppImage"_s),
             u"/home/u/Applications/Editor-1.2.AppImage"_s);

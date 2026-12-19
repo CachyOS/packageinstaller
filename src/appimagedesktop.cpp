@@ -10,6 +10,20 @@ using namespace Qt::StringLiterals;
 namespace appimage {
 
 namespace {
+    constexpr QLatin1StringView SHA256_KEY{"X-CachyOS-PI-Sha256"};
+    constexpr QLatin1StringView ETAG_KEY{"X-CachyOS-PI-ETag"};
+    constexpr QLatin1StringView LAST_MODIFIED_KEY{"X-CachyOS-PI-LastModified"};
+
+    QStringList validatorLines(const appimage::DownloadValidators& validators) {
+        QStringList lines;
+        if (!validators.etag.isEmpty()) {
+            lines << ETAG_KEY + u'=' + QString::fromLatin1(validators.etag.toHex());
+        }
+        if (validators.lastModified.isValid()) {
+            lines << LAST_MODIFIED_KEY + u'=' + validators.lastModified.toString(Qt::ISODate);
+        }
+        return lines;
+    }
 
 bool isGroupHeader(const QString& line) {
     return line.startsWith(u'[') && line.endsWith(u']');
@@ -242,7 +256,10 @@ QString integrate(const QString& desktopFile, const QString& appImagePath, const
         out << u"Actions="_s + actions.join(u';') + u';';
     }
     out << PATH_KEY + u'=' + appImagePath;
-    if (!tracking.source.isEmpty()) {
+    if (!directSourceFromValue(tracking.source).isEmpty()) {
+        out << SOURCE_KEY + u'=' + tracking.source << SHA256_KEY + u'=' + QString::fromLatin1(tracking.sha256.toHex());
+        out << validatorLines(tracking.validators);
+    } else if (!tracking.source.isEmpty()) {
         out << SOURCE_KEY + u'=' + tracking.source << ASSET_KEY + u'=' + QString::number(tracking.asset)
             << VARIANT_KEY + u'=' + tracking.variant;
         if (!tracking.release.isEmpty()) {
@@ -271,10 +288,37 @@ QString integrate(const QString& desktopFile, const QString& appImagePath, const
 }
 
 Tracking tracking(const QHash<QString, QString>& mainGroup) {
-    return {.source  = mainGroup.value(SOURCE_KEY),
-            .asset   = mainGroup.value(ASSET_KEY).toLongLong(),
-            .variant = mainGroup.value(VARIANT_KEY),
-            .release = mainGroup.value(RELEASE_KEY)};
+    return {.source = mainGroup.value(SOURCE_KEY),
+        .asset      = mainGroup.value(ASSET_KEY).toLongLong(),
+        .variant    = mainGroup.value(VARIANT_KEY),
+        .release    = mainGroup.value(RELEASE_KEY),
+        .sha256     = QByteArray::fromHex(mainGroup.value(SHA256_KEY).toLatin1()),
+        .validators = {.etag = QByteArray::fromHex(mainGroup.value(ETAG_KEY).toLatin1()),
+            .lastModified    = QDateTime::fromString(mainGroup.value(LAST_MODIFIED_KEY), Qt::ISODate)}};
+}
+
+QString refreshDownloadValidators(const QString& desktopFile, const DownloadValidators& validators) {
+    QStringList output;
+    bool inEntry    = false;
+    bool foundEntry = false;
+    for (const auto& raw : desktopFile.split(u'\n')) {
+        const auto line = raw.trimmed();
+        if (isGroupHeader(line)) {
+            inEntry = !foundEntry && line == "[Desktop Entry]"_L1;
+            if (inEntry) {
+                foundEntry = true;
+                output << raw << validatorLines(validators);
+                continue;
+            }
+        }
+        const auto equals = line.indexOf(u'=');
+        const auto key    = equals > 0 ? QStringView(line).left(equals).trimmed() : QStringView();
+        if (!inEntry || (key != ETAG_KEY && key != LAST_MODIFIED_KEY)) {
+            output << raw;
+        }
+    }
+    const auto entry = output.join(u'\n');
+    return foundEntry && entry.toUtf8().size() <= MAX_ENTRY_BYTES ? entry : QString();
 }
 
 QString safeName(const QString& name) {

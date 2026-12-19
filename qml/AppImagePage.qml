@@ -161,6 +161,12 @@ Item {
             },
             PillButton {
                 enabled: !root.client.busy
+                tone: "soft"
+                text: qsTr("From URL…")
+                onClicked: urlDialog.open()
+            },
+            PillButton {
+                enabled: !root.client.busy
                 text: qsTr("Add AppImage…")
                 onClicked: fileDialog.open()
             }
@@ -214,9 +220,11 @@ Item {
             PlainText {
                 anchors.verticalCenter: parent.verticalCenter
                 width: status.width - (status.working ? 32 : 0) - (stop.visible ? stop.width + 10 : 0)
-                text: root.client.downloading ? qsTr("Downloading %1… %2 %").arg(root.client.subject).arg(root.client.progress)
+                text: root.client.downloading
+                    ? (root.client.progress < 0 ? qsTr("Downloading %1…").arg(root.client.subject)
+                        : qsTr("Downloading %1… %2 %").arg(root.client.subject).arg(root.client.progress))
                     : root.client.busy ? qsTr("Adding %1…").arg(root.client.subject)
-                    : root.client.checking ? qsTr("Looking for newer releases…")
+                    : root.client.checking ? qsTr("Looking for AppImage updates…")
                     : [root.client.error, root.client.added].filter(part => part.length > 0).join("\n")
                 color: status.working ? Look.textMuted : root.client.error.length > 0 ? Look.danger : Look.accent
                 wrapMode: Text.WordWrap
@@ -247,7 +255,7 @@ Item {
 
             required property appImageItem modelData
             // where newer releases come from
-            readonly property string origin: root.origin(modelData.source)
+            readonly property string origin: modelData.direct ? modelData.source : root.origin(modelData.source)
             readonly property bool hasUpdate: modelData.update.length > 0
 
             width: list.rowWidth
@@ -292,7 +300,8 @@ Item {
                 Muted {
                     width: texts.width
                     text: row.modelData.missing ? qsTr("The file is gone: %1").arg(row.modelData.path)
-                        : row.hasUpdate ? qsTr("Release %1 is available from %2").arg(row.modelData.update).arg(row.origin)
+                        : row.hasUpdate ? (row.modelData.direct ? row.modelData.update
+                            : qsTr("Release %1 is available from %2").arg(row.modelData.update).arg(row.origin))
                         : [row.modelData.summary, row.modelData.version, row.modelData.size, row.origin].filter(part => part.length > 0).join(" · ")
                     color: row.modelData.missing ? Look.warning : row.hasUpdate ? Look.accent : Look.textMuted
                     elide: Text.ElideRight
@@ -307,12 +316,21 @@ Item {
                 spacing: 8
 
                 PillButton {
-                    visible: row.hasUpdate
-                    enabled: !root.client.busy
+                    visible: row.hasUpdate || row.modelData.checkDownload
+                    enabled: !root.client.busy && (!row.modelData.direct || !root.client.checking)
                     size: "small"
-                    text: qsTr("Update")
-                    Accessible.name: qsTr("Update %1").arg(row.modelData.name)
-                    onClicked: root.client.update(row.modelData.id)
+                    text: row.hasUpdate ? qsTr("Update") : qsTr("Check download…")
+                    Accessible.name: row.hasUpdate ? qsTr("Update %1").arg(row.modelData.name)
+                        : qsTr("Check download for %1").arg(row.modelData.name)
+                    onClicked: {
+                        if (row.modelData.direct) {
+                            urlDialog.targetApp = row.modelData;
+                            urlDialog.updating = true;
+                            urlDialog.open();
+                        } else {
+                            root.client.update(row.modelData.id);
+                        }
+                    }
                 }
 
                 PillButton {
@@ -344,7 +362,7 @@ Item {
         anchors.centerIn: list
         plain: true
         title: qsTr("No AppImages added yet")
-        text: qsTr("Drop an AppImage file here, choose one with “Add AppImage…” or take one from a project on GitHub. It is copied to %1 and gets a menu entry.").arg(root.client.directory)
+        text: qsTr("Drop an AppImage here, choose a file, or add one from GitHub or a download URL. It is copied to %1 and gets a menu entry.").arg(root.client.directory)
     }
 
     Sheet {
@@ -388,6 +406,85 @@ Item {
                     onClicked: {
                         addDialog.close();
                         root.client.add(root.candidate.url);
+                    }
+                }
+            }
+        }
+    }
+
+    Sheet {
+        id: urlDialog
+        property appImageItem targetApp
+        property bool updating: false
+        firstButton: updating ? cancelUrl : urlField
+        onOpened: if (!updating) urlField.selectAll()
+        onClosed: {
+            updating = false;
+            urlField.clear();
+        }
+
+        contentItem: Column {
+            id: urlBody
+            spacing: 14
+            Heading {
+                width: urlBody.width
+                text: urlDialog.updating ? qsTr("Check the download for %1?").arg(urlDialog.targetApp.name)
+                    : qsTr("Add an AppImage from a URL")
+            }
+            Muted {
+                width: urlBody.width
+                text: urlDialog.updating
+                    ? qsTr("The AppImage is downloaded from %1. If the file has changed, it replaces the installed copy.").arg(urlDialog.targetApp.source)
+                    : qsTr("Enter a direct HTTPS download link from a source you trust. The link is saved and checked for updates.")
+                wrapMode: Text.WordWrap
+            }
+            Muted {
+                width: urlBody.width
+                text: qsTr("To read the name and icon, the AppImage is run without a sandbox.")
+                wrapMode: Text.WordWrap
+            }
+            TextField {
+                id: urlField
+                visible: !urlDialog.updating
+                width: urlBody.width
+                implicitHeight: 40
+                leftPadding: 14
+                rightPadding: 14
+                font.pixelSize: Look.fontBody
+                color: Look.text
+                placeholderText: "https://example.org/downloads/App.AppImage"
+                placeholderTextColor: Look.textMuted
+                selectionColor: Look.accent
+                selectedTextColor: Look.onAccent
+                selectByMouse: true
+                Accessible.name: qsTr("Direct AppImage download URL")
+                onAccepted: if (addUrl.enabled) addUrl.clicked()
+                background: Rectangle {
+                    radius: height / 2
+                    color: Look.surface
+                    border.width: urlField.activeFocus ? 2 : 1
+                    border.color: urlField.activeFocus ? Look.accent : Look.border
+                }
+            }
+            Row {
+                anchors.right: urlBody.right
+                spacing: 8
+                PillButton {
+                    id: cancelUrl
+                    tone: "soft"
+                    text: qsTr("Cancel")
+                    onClicked: urlDialog.close()
+                }
+                PillButton {
+                    id: addUrl
+                    enabled: !root.client.busy && (urlDialog.updating || root.client.isDownloadUrl(urlField.text))
+                    text: urlDialog.updating ? qsTr("Download and update") : qsTr("Download and add")
+                    onClicked: {
+                        if (urlDialog.updating)
+                            root.client.updateFromUrl(urlDialog.targetApp.id, urlDialog.targetApp.path);
+                        else
+                            root.client.addFromUrl(urlField.text);
+                        urlDialog.close();
                     }
                 }
             }

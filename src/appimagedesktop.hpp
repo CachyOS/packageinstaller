@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "appimagesource.hpp"
+
 #include <QHash>
 #include <QString>
 #include <QStringList>
@@ -10,7 +12,7 @@ namespace appimage {
 
 /// Key naming the managed AppImage file in a desktop entry written by integrate().
 inline constexpr QLatin1StringView PATH_KEY{"X-CachyOS-PI-AppImage"};
-/// Keys of a file that came from the releases of a repository, see appimagesource.hpp.
+/// The source of a download and the GitHub release fields, see appimagesource.hpp.
 inline constexpr QLatin1StringView SOURCE_KEY{"X-CachyOS-PI-Source"};
 inline constexpr QLatin1StringView ASSET_KEY{"X-CachyOS-PI-Asset"};
 inline constexpr QLatin1StringView VARIANT_KEY{"X-CachyOS-PI-Variant"};
@@ -20,10 +22,12 @@ inline constexpr qint64 MAX_ENTRY_BYTES = 256 * 1024;
 
 /// Where a managed AppImage was downloaded from, so that a newer release can be found.
 struct Tracking {
-    QString source;   ///< the repository, as sourceValue() writes it; empty for a file added by hand
+    QString source;   ///< the repository or direct URL; empty for a file added by hand
     qint64 asset = 0; ///< the upload that is installed; 0 when only `release` is known
     QString variant;  ///< which file of a release it is, see variant()
     QString release;  ///< the release it is from; may lack the "v" of a tag
+    QByteArray sha256             = {};  ///< for direct downloads
+    DownloadValidators validators = {};
 };
 
 /// The keys of the [Desktop Entry] group of a desktop file; other groups are ignored and
@@ -53,6 +57,9 @@ QString integrate(const QString& desktopFile, const QString& appImagePath, const
 
 /// What integrate() stored about the source of a file; without a source when there is none.
 Tracking tracking(const QHash<QString, QString>& mainGroup);
+
+/// Updates the validators of a managed entry when the downloaded file has the same hash.
+QString refreshDownloadValidators(const QString& desktopFile, const DownloadValidators& validators);
 
 /// A file name that is safe to use as it is: letters, digits and ". _ + -" only.
 QString safeName(const QString& name);
