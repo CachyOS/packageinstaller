@@ -8,10 +8,15 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QSocketNotifier>
 #include <QWindow>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <cerrno>
 #include <csignal>
+#include <cstdlib>
+#include <fcntl.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -67,6 +72,25 @@ Transaction::~Transaction() {
 
 bool Transaction::isFlatpak() const {
     return std::ranges::contains(FLATPAK_KINDS, m_kind);
+}
+
+QString Transaction::progressLabel() const {
+    switch (m_pacman.phase) {
+    case PacmanOutput::Refresh: return tr("Refreshing package databases");
+    case PacmanOutput::Prepare: return tr("Preparing the update");
+    case PacmanOutput::Download: return tr("Downloading packages");
+    case PacmanOutput::Keyring: return tr("Checking keys");
+    case PacmanOutput::Integrity: return tr("Checking package integrity");
+    case PacmanOutput::Load: return tr("Loading package files");
+    case PacmanOutput::Conflicts: return tr("Checking for file conflicts");
+    case PacmanOutput::Space: return tr("Checking available disk space");
+    case PacmanOutput::PreHooks: return tr("Running pre-transaction hooks");
+    case PacmanOutput::Remove: return tr("Removing packages");
+    case PacmanOutput::Install: return tr("Installing packages");
+    case PacmanOutput::PostHooks: return tr("Running post-transaction hooks");
+    case PacmanOutput::Unknown: break;
+    }
+    return {};
 }
 
 QString Transaction::title() const {
@@ -244,11 +268,13 @@ void Transaction::begin(Kind kind, const QStringList& targets) {
     m_planError.clear();
     m_log.setStringList({});
     m_decoder.resetState();
+    m_pacman = {};
     m_partial.clear();
     m_lastLine.clear();
     m_helperStarted = false;
     m_success = false;
     m_failureReason.clear();
+    emit progressChanged();
     emit lastLineChanged();
 
     if ((usesHelper() || kind == AurInstall) && !QFileInfo(helperPath()).isExecutable()) {
@@ -376,6 +402,60 @@ void Transaction::replan() {
     });
 }
 
+// pacman suppresses its progress bars on a pipe. Give it a fixed-width terminal
+// for output only. If devpts is unavailable, keep the usual QProcess pipes.
+int Transaction::upgradeTerminal(QProcess* process) {
+    const int master = ::posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+    if (master < 0) {
+        return -1;
+    }
+    const winsize size{.ws_row = 40, .ws_col = 128, .ws_xpixel = 0, .ws_ypixel = 0};
+    const bool ready = ::grantpt(master) == 0 && ::unlockpt(master) == 0 && ::ioctl(master, TIOCSWINSZ, &size) == 0;
+    const int slave  = ready ? ::ioctl(master, TIOCGPTPEER, O_WRONLY | O_NOCTTY | O_CLOEXEC) : -1;
+    if (slave < 0) {
+        ::close(master);
+        return -1;
+    }
+
+    auto* notifier = new QSocketNotifier(master, QSocketNotifier::Read, this);
+    connect(process, &QObject::destroyed, notifier, &QObject::deleteLater);
+    connect(notifier, &QObject::destroyed, [master, slave] {
+        ::close(slave);
+        ::close(master);
+    });
+    const auto drain = [this, master](bool flush) {
+        const auto phase = m_pacman.phase;
+        const int before = progress();
+        char buffer[8192];
+        QString log;
+        do {
+            const auto n = ::read(master, buffer, sizeof(buffer));
+            if (n > 0) {
+                const QString text = m_decoder(QByteArrayView(buffer, n));
+                log += m_pacman.feed(text);
+            } else if (n == 0 || errno != EINTR) {
+                break;
+            }
+        } while (flush);
+        if (flush) {
+            log += m_pacman.feed(u"\n");
+        }
+        if (phase != m_pacman.phase || before != progress()) {
+            emit progressChanged();
+        }
+        if (!log.isEmpty()) {
+            appendLog(log);
+        }
+    };
+    connect(notifier, &QSocketNotifier::activated, this, [drain] { drain(false); });
+    // The process may exit before the last read notification is delivered.
+    connect(process, &QProcess::finished, this, [notifier, drain] {
+        notifier->setEnabled(false);
+        drain(true);
+    });
+    return slave;
+}
+
 void Transaction::launch(const QString& program, const QStringList& args, const QString& workingDirectory) {
     auto* process = new QProcess(this);
     m_process     = process;
@@ -383,8 +463,15 @@ void Transaction::launch(const QString& program, const QStringList& args, const 
     // script that asks reads the end of input, not a pipe that stays open
     process->setStandardInputFile(QProcess::nullDevice());
     process->setWorkingDirectory(workingDirectory);
-    // a group of its own, so one SIGINT reaches everything it started (makepkg, ...)
-    process->setChildProcessModifier([] { ::setpgid(0, 0); });
+    const int terminal = m_kind == Upgrade ? upgradeTerminal(process) : -1;
+    process->setChildProcessModifier([terminal] {
+        // a group of its own, so one SIGINT reaches everything it started (makepkg, ...)
+        ::setpgid(0, 0);
+        if (terminal >= 0) {
+            ::dup2(terminal, STDOUT_FILENO);
+            ::dup2(terminal, STDERR_FILENO);
+        }
+    });
     connect(process, &QProcess::readyReadStandardOutput, this, [this, process] {
         if (process == m_process && m_state == Running) {
             appendLog(m_decoder(process->readAllStandardOutput()));

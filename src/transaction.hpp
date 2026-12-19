@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "pacmanoutput.hpp"
+
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
@@ -68,6 +70,8 @@ class Transaction : public QObject {
     Q_PROPERTY(QString planError READ planError NOTIFY planChanged FINAL)
     Q_PROPERTY(QAbstractItemModel* log READ log CONSTANT FINAL)
     Q_PROPERTY(QString lastLine READ lastLine NOTIFY lastLineChanged FINAL)
+    Q_PROPERTY(QString progressLabel READ progressLabel NOTIFY progressChanged FINAL)
+    Q_PROPERTY(int progress READ progress NOTIFY progressChanged FINAL)
     Q_PROPERTY(bool success READ success NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString failureReason READ failureReason NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool cancellable READ cancellable NOTIFY stateChanged FINAL)
@@ -109,6 +113,8 @@ class Transaction : public QObject {
     /// The output, one row per line ("display" role), capped to the last MAX_LOG_LINES.
     QAbstractItemModel* log() { return &m_log; }
     QString lastLine() const { return m_lastLine; }
+    QString progressLabel() const;
+    int progress() const { return m_pacman.percent; }
     bool success() const { return m_success; }
     /// A plain explanation for well-known failures; empty when only the log can tell.
     QString failureReason() const { return m_failureReason; }
@@ -140,6 +146,7 @@ class Transaction : public QObject {
     void planChanged();
     void optionalsChanged();
     void lastLineChanged();
+    void progressChanged();
     void finished(bool success);
 
  private:
@@ -149,6 +156,7 @@ class Transaction : public QObject {
     void begin(Kind kind, const QStringList& targets);
     void replan();
     void launch(const QString& program, const QStringList& args, const QString& workingDirectory);
+    int upgradeTerminal(QProcess* process);
     void interrupt();
     void appendLog(const QString& text);
     void onRunFinished(int exitCode, QProcess::ExitStatus status);
@@ -175,6 +183,7 @@ class Transaction : public QObject {
     bool m_cleaning       = false;  ///< the cleanup run is the one that is running
     QStringListModel m_log;
     QStringDecoder m_decoder{QStringDecoder::Utf8};
+    PacmanOutput m_pacman;
     QString m_partial;  ///< the line being written, before its '\n'
     QString m_lastLine;
     bool m_helperStarted = false;  ///< pkexec let the helper through: a 126 or 127 is then not a refusal

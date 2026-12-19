@@ -335,11 +335,36 @@ Dialog {
             width: body.width
             spacing: 12
 
+            Item {
+                visible: progress.visible && phaseLabel.text.length > 0
+                width: progressArea.width
+                height: phaseLabel.implicitHeight
+
+                PlainText {
+                    id: phaseLabel
+                    width: Math.max(0, parent.width - percentage.width - 12)
+                    text: root.tx.progressLabel
+                    elide: Text.ElideRight
+                    font.weight: Font.DemiBold
+                }
+
+                PlainText {
+                    id: percentage
+                    anchors.right: parent.right
+                    text: progress.indeterminate ? "" : qsTr("%1%").arg(root.tx.progress)
+                    font.weight: Font.DemiBold
+                    color: Look.accent
+                }
+            }
+
             ProgressBar {
                 id: progress
                 visible: root.phase === Transaction.Running
                 width: progressArea.width
-                indeterminate: true
+                indeterminate: root.tx.progress < 0
+                to: 100
+                value: indeterminate ? 0 : root.tx.progress
+                Accessible.name: phaseLabel.text
 
                 background: Rectangle {
                     implicitHeight: 6
@@ -352,17 +377,26 @@ Dialog {
                     clip: true
 
                     Rectangle {
+                        width: progress.width * progress.position
+                        height: 6
+                        radius: 3
+                        color: Look.accent
+                    }
+
+                    Rectangle {
+                        id: pulse
+                        visible: progress.indeterminate
                         width: progress.width * 0.3
                         height: 6
                         radius: 3
                         color: Look.accent
 
                         XAnimator on x {
-                            from: -progress.width * 0.3
+                            from: -pulse.width
                             to: progress.width
                             duration: 1400
                             loops: Animation.Infinite
-                            running: progress.visible
+                            running: pulse.visible
                         }
                     }
                 }
