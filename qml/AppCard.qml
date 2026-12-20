@@ -83,7 +83,11 @@ AbstractButton {
 
                 Pill {
                     visible: root.installed && !root.removing
-                    text: root.upgradable ? qsTr("Update available") : qsTr("Installed")
+                    text: root.upgradable
+                        //: Short badge on a narrow app card; keep short so it does not overflow
+                        ? qsTr("Update available")
+                        //: Short badge on a narrow app card; keep short so it does not overflow
+                        : qsTr("Installed")
                     glyph: root.upgradable ? "M12 19V5M6 11l6-6l6 6" : "M5 12.5l4.5 4.5L19 7"
                     ink: root.upgradable ? Look.warning : Look.text
                     glyphInk: root.upgradable ? Look.warning : Look.accent
@@ -92,7 +96,11 @@ AbstractButton {
 
                 Pill {
                     visible: root.selected
-                    text: root.removing ? qsTr("Will be removed") : qsTr("Will be installed")
+                    text: root.removing
+                        //: Short badge on a narrow app card; keep short so it does not overflow
+                        ? qsTr("Will be removed")
+                        //: Short badge on a narrow app card; keep short so it does not overflow
+                        : qsTr("Will be installed")
                     glyph: root.removing ? "M6 12h12" : "M12 6v12M6 12h12"
                     ink: selectButton.ink
                     color: Look.surface

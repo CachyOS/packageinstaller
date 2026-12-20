@@ -79,7 +79,9 @@ Item {
             required property flatpakItem modelData
             readonly property string installedVersion: modelData.installedVersion
             readonly property string newVersion: !modelData.upgradable ? ""
-                : modelData.newVersion.length > 0 ? modelData.newVersion : qsTr("Update")
+                : modelData.newVersion.length > 0 ? modelData.newVersion
+                //: Status label on a Flatpak package shown when update available but the version number is unknown
+                : qsTr("Update")
 
             width: list.rowWidth
             pkgName: "flatpak/" + modelData.id

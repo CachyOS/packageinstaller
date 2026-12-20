@@ -330,7 +330,15 @@ void Transaction::replan() {
                 const auto head  = failure.blocked.size() > 1
                     ? tr("%1 cannot be removed: %n installed package(s) depend on them.", nullptr, total).arg(names)
                     : tr("%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total).arg(names);
-                m_planError      = head + u'\n' + (total > 8 ? tr("Among them: %1, …").arg(shown) : tr("Needed by: %1").arg(shown));
+                QString tail;
+                if (total > 8) {
+                    //: Shown with "%1 cannot be removed: ..." when more than 8 installed packages depend on it.
+                    //: %1 is the first 8 dependent package names (arbitrary order)
+                    tail = tr("Among them: %1, …").arg(shown);
+                } else {
+                    tail = tr("Needed by: %1").arg(shown);
+                }
+                m_planError = head + u'\n' + tail;
             } else if (m_kind != Upgrade || failure.error.code == pi::ErrorCode::PermissionDenied) {
                 m_planError = qt_utils::to_qstring(failure.error.context);
             }
