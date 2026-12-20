@@ -11,7 +11,9 @@
 
   <action id="org.cachyos.cachyos-pi.install">
     <description>Install packages from the repositories</description>
+    <description xml:lang="ja">リポジトリからパッケージをインストール</description>
     <message>Authentication is required to install packages from the repositories</message>
+    <message xml:lang="ja">リポジトリからパッケージをインストールするには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -24,7 +26,9 @@
 
   <action id="org.cachyos.cachyos-pi.replace">
     <description>Replace conflicting packages</description>
+    <description xml:lang="ja">競合するパッケージを置き換え</description>
     <message>Authentication is required to remove conflicting packages during installation or a system update</message>
+    <message xml:lang="ja">インストールやシステム更新時に競合するパッケージを削除するには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -37,7 +41,9 @@
 
   <action id="org.cachyos.cachyos-pi.mark-dependencies">
     <description>Mark packages as dependencies</description>
+    <description xml:lang="ja">パッケージを依存パッケージとしてマーク</description>
     <message>Authentication is required to mark installed packages as dependencies for automatic cleanup</message>
+    <message xml:lang="ja">自動クリーンアップのためにインストール済みパッケージを依存パッケージとしてマークするには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -50,7 +56,9 @@
 
   <action id="org.cachyos.cachyos-pi.remove">
     <description>Remove packages</description>
+    <description xml:lang="ja">パッケージを削除</description>
     <message>Authentication is required to remove packages</message>
+    <message xml:lang="ja">パッケージを削除するには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -63,7 +71,9 @@
 
   <action id="org.cachyos.cachyos-pi.upgrade">
     <description>Update the system</description>
+    <description xml:lang="ja">システムを更新</description>
     <message>Authentication is required to update the system</message>
+    <message xml:lang="ja">システムを更新するには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -76,7 +86,9 @@
 
   <action id="org.cachyos.cachyos-pi.rate-mirrors">
     <description>Rank the mirrors</description>
+    <description xml:lang="ja">ミラーをランク付け</description>
     <message>Authentication is required to rank the mirrors</message>
+    <message xml:lang="ja">ミラーをランク付けするには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
@@ -90,7 +102,9 @@
   <!-- what paru calls to install the packages it built -->
   <action id="org.cachyos.cachyos-pi.install-built">
     <description>Install packages that were built on this computer</description>
+    <description xml:lang="ja">このコンピューターでビルドされたパッケージをインストール</description>
     <message>Authentication is required to install packages that were built on this computer</message>
+    <message xml:lang="ja">このコンピューターでビルドされたパッケージをインストールするには認証が必要です</message>
     <icon_name>cachyos-pi</icon_name>
     <defaults>
       <allow_any>no</allow_any>
