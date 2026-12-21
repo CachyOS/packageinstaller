@@ -214,6 +214,15 @@ class TestPkgscan : public QObject {
         QVERIFY2(!ids(packed.findings).contains(NO_CHECKSUM), qPrintable(ids(packed.findings).join(u' ')));
     }
 
+    void compressedSignatureTargets() {
+        const auto analysis = pkgscan::scanPkgbuild(recipe(
+            u"source=(https://example.org/a.tar.sign https://example.org/b.tar.asc https://example.org/missing.sig)\n"
+            u"source_x86_64=(https://example.org/a.tar.xz)\n"
+            u"source_aarch64=(https://example.org/b.tar.zst)", KEYS));
+        QCOMPARE(ids(analysis.findings), QStringList{NO_CHECKSUM});
+        QCOMPARE(analysis.findings.first().excerpt, u"https://example.org/missing.sig"_s);
+    }
+
     void braceExpansion() {
         const auto pkgbuild = recipe(u"source=(https://example.org/x-1.tar.gz{,.sig})\nsha256sums=(SKIP SKIP)", KEYS);
         const auto srcinfo  = u"pkgbase = x\n\tsource = https://example.org/x-1.tar.gz\n\tsource = https://example.org/x-1.tar.gz.sig\n"
