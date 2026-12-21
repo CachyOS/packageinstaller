@@ -1821,6 +1821,16 @@
         <translation>Utseende</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsPage.qml" line="72"/>
+        <source>Language</source>
+        <translation>Språk</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="81"/>
+        <source>Follow the system</source>
+        <translation>Följ systemet</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsPage.qml" line="51"/>
         <source>Follow the desktop</source>
         <translation>Följ skrivbordsmiljön</translation>
