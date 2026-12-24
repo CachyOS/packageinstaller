@@ -20,9 +20,11 @@ Card {
         spacing: 4
 
         PlainText {
+            width: texts.width
             text: root.title
             font.pixelSize: Look.fontLead
             font.weight: Font.DemiBold
+            wrapMode: Text.Wrap
         }
 
         Muted {

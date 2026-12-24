@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "transaction.hpp"
 #include "helper/shared.hpp"
-#include "process.hpp"
+#include "pi/alpm.hpp"
+#include "qt_utils.hpp"
 
-#include <QCoreApplication>
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QGuiApplication>
-#include <QLocale>
-#include <QRegularExpression>
 #include <QWindow>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <csignal>
 #include <unistd.h>
@@ -35,11 +35,6 @@ QString helperVerb(Transaction::Kind kind) {
     case Transaction::FlatpakSetup: break;
     }
     return {};
-}
-
-/// Operations on named repository packages: `pacman --print` can say what they change.
-bool plannable(Transaction::Kind kind) {
-    return kind == Transaction::Install || kind == Transaction::Remove;
 }
 
 /// pacman redraws progress bars after '\r': only the last drawing of a line counts.
@@ -76,18 +71,23 @@ bool Transaction::isFlatpak() const {
 
 QString Transaction::title() const {
     const auto target = m_targets.value(0);
+    const int count   = static_cast<int>(m_targets.size());
     switch (m_kind) {
     case Install:
+        return count > 1 ? tr("Install %n package(s)", "", count)
+                         : tr("Install %1").arg(target);
     case FlatpakInstall: return tr("Install %1").arg(target);
     case Remove:
+        return count > 1 ? tr("Remove %n package(s)", "", count)
+                         : tr("Remove %1").arg(target);
     case FlatpakRemove: return tr("Remove %1").arg(target);
     case Upgrade: return tr("Update the system");
     case FlatpakUpdate: return tr("Update Flatpak apps");
     case FlatpakSetup: return tr("Add Flathub");
     case RateMirrors: return tr("Rank the mirrors");
     default:
-        return m_targets.size() > 1 ? tr("Build %n package(s) from the AUR", "", static_cast<int>(m_targets.size()))
-                                    : tr("Build %1 from the AUR").arg(target);
+        return count > 1 ? tr("Build %n package(s) from the AUR", "", count)
+                         : tr("Build %1 from the AUR").arg(target);
     }
 }
 
@@ -108,12 +108,15 @@ QString Transaction::summary() const {
             : tr("paru will download the sources, build the package as your user and then ask for permission to install it. This can take a while.");
     case Remove: return tr("%n package(s) will be removed:", "", planCount());
     default:
-        return tr("%n package(s) will be installed (%1 to download):", "", planCount())
-            .arg(QLocale().formattedDataSize(m_downloadSize, 1, QLocale::DataSizeIecFormat));
+        return tr("%n package(s) will be installed (%1 to download):", "", planCount() - static_cast<int>(m_replacements.size()))
+            .arg(qt_utils::format_size(m_downloadSize));
     }
 }
 
 QString Transaction::confirmLabel() const {
+    if (!m_replacements.isEmpty()) {
+        return m_kind == Upgrade ? tr("Replace and update") : tr("Replace and install");
+    }
     switch (m_kind) {
     case Remove:
     case FlatpakRemove: return tr("Remove");
@@ -179,17 +182,15 @@ void Transaction::appendLog(const QString& text) {
     }
 }
 
-void Transaction::prepare(Kind kind, const QStringList& targets) {
+void Transaction::prepare(Kind kind, const QStringList& targets, const QList<Addon>& companions) {
     // AUR packages are only built from reviewed checkouts, see prepareAur()
     if (m_state != Idle || !std::ranges::contains(HELPER_KINDS, kind)) {
         return;
     }
     m_program = u"pkexec"_s;
     m_args    = {helperPath(), helperVerb(kind)};
-    if (plannable(kind)) {
-        m_args << targets;
-    }
     m_workingDirectory = u"/"_s;
+    m_companions       = companions;
     begin(kind, targets);
 }
 
@@ -223,13 +224,24 @@ void Transaction::prepareFlatpak(Kind kind, const QStringList& names, const QStr
 }
 
 void Transaction::begin(Kind kind, const QStringList& targets) {
-    m_kind    = kind;
+    m_kind = kind;
     m_cleanupArgs.clear();
     m_cleaning = false;
-    m_targets = targets;
+    m_targets  = targets;
+    if (kind == Install) {
+        m_targets.removeDuplicates();
+    } else {
+        m_companions.clear();
+    }
+    m_optionals = m_companions;
+    m_selected.clear();
+    for (const auto& item : m_companions) {
+        m_selected << item.name;
+    }
     m_plan.clear();
-    m_planError.clear();
+    m_replacements.clear();
     m_downloadSize = 0;
+    m_planError.clear();
     m_log.setStringList({});
     m_decoder.resetState();
     m_partial.clear();
@@ -240,33 +252,137 @@ void Transaction::begin(Kind kind, const QStringList& targets) {
     emit lastLineChanged();
 
     if ((usesHelper() || kind == AurInstall) && !QFileInfo(helperPath()).isExecutable()) {
+        m_optionals.clear();
+        m_selected.clear();
         m_planError = tr("%1 is missing. Reinstall the package installer.").arg(helperPath());
     }
-    // A full upgrade refreshes the databases first, paru resolves AUR dependencies itself,
-    // flatpak picks the runtimes and the mirrors have to be measured: none of that can be
-    // previewed without doing the work.
-    if (!m_planError.isEmpty() || !plannable(kind)) {
+    emit optionalsChanged();
+    if (m_planError.isEmpty() && (kind == Install || kind == Remove || kind == Upgrade)) {
+        replan();
+    } else {
         emit planChanged();
         setState(Confirm);
-        return;
     }
-    emit planChanged();
-
-    setState(Planning);
-    launch(u"pacman"_s,
-        (kind == Install ? QStringList{u"-S"_s, u"--needed"_s} : QStringList{u"-Rs"_s}) + QStringList{u"--print"_s, u"--print-format"_s, u"%n\t%v\t%r\t%s"_s, u"--"_s}
-            + targets,
-        u"/"_s, plainEnvironment());
 }
 
-void Transaction::launch(const QString& program, const QStringList& args, const QString& workingDirectory, const QProcessEnvironment& env) {
+void Transaction::toggleOptional(const QString& name) {
+    if (m_state != Confirm || !std::ranges::contains(m_optionals, name, &Addon::name)) {
+        return;
+    }
+    if (!m_selected.removeOne(name)) {
+        m_selected << name;
+    }
+    replan();
+}
+
+void Transaction::replan() {
+    using namespace pi::alpm;
+    const auto op = m_kind == Install ? Operation::Install : m_kind == Remove ? Operation::Remove
+                                                                              : Operation::Upgrade;
+    auto targets  = m_targets;
+    QStringList addons;
+    for (const auto& name : m_selected) {
+        (std::ranges::contains(m_companions, name, &Addon::name) ? targets : addons) << name;
+    }
+    const auto generation = ++m_generation;
+    m_replanning          = m_state != Idle;
+    setState(Planning);
+    emit planChanged();
+    QtConcurrent::run([op, targets, addons]() -> PlanResult {
+        auto handle = Handle::open();
+        if (!handle) {
+            return std::unexpected(handle.error());
+        }
+        return handle->plan(op, qt_utils::to_std_strings(targets), qt_utils::to_std_strings(addons));
+    }).then(this, [this, targets, addons, generation](PlanResult result) {
+        if (generation != m_generation) {
+            return;
+        }
+        if (result && m_kind == Install) {
+            auto choices = m_companions;
+            for (const auto& opt : result->optionals) {
+                const auto name = qt_utils::to_qstring(opt.name);
+                if (!std::ranges::contains(choices, name, &Addon::name)) {
+                    choices.append({name, qt_utils::to_qstring(opt.description)});
+                }
+            }
+            if (choices != m_optionals) {
+                m_optionals = choices;
+                emit optionalsChanged();
+            }
+            // Removing a companion can also remove the reason for a selected add-on.
+            if (m_selected.removeIf([&](const auto& name) { return !std::ranges::contains(choices, name, &Addon::name); })) {
+                replan();
+                return;
+            }
+        }
+        m_plan.clear();
+        m_cleanupArgs.clear();
+        m_replacements.clear();
+        m_planError.clear();
+        m_downloadSize = 0;
+        if (!result) {
+            const auto& failure = result.error();
+            if (m_kind == Remove && !failure.dependents.empty()) {
+                const auto total = static_cast<int>(failure.dependents.size());
+                const auto shown = qt_utils::to_qstring_list(failure.dependents).mid(0, 8).join(u", "_s);
+                const auto names = qt_utils::to_qstring_list(failure.blocked).join(u", "_s);
+                const auto head  = failure.blocked.size() > 1
+                    ? tr("%1 cannot be removed: %n installed package(s) depend on them.", nullptr, total).arg(names)
+                    : tr("%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total).arg(names);
+                m_planError      = head + u'\n' + (total > 8 ? tr("Among them: %1, …").arg(shown) : tr("Needed by: %1").arg(shown));
+            } else if (m_kind != Upgrade || failure.error.code == pi::ErrorCode::PermissionDenied) {
+                m_planError = qt_utils::to_qstring(failure.error.context);
+            }
+        } else {
+            for (const auto& pkg : result->remove) {
+                const auto name = qt_utils::to_qstring(pkg.name);
+                m_plan.append({name, qt_utils::to_qstring(pkg.version), pkg.requested, true, true});
+                if (m_kind != Remove) {
+                    m_replacements << name;
+                }
+            }
+            // --asdeps on the install itself would also change the reason for the main targets.
+            QStringList dependencies;
+            for (const auto& pkg : result->add) {
+                const auto name = qt_utils::to_qstring(pkg.name);
+                m_plan.append({name, qt_utils::to_qstring(pkg.version), pkg.requested, false, pkg.installed});
+                if (!pkg.installed && addons.contains(name)) {
+                    dependencies << name;
+                }
+            }
+            if (!dependencies.isEmpty()) {
+                m_cleanupArgs = {m_args.front(), u"mark-dependencies"_s};
+                m_cleanupArgs << dependencies;
+            }
+            std::ranges::stable_sort(m_plan, std::greater{}, &PlanEntry::requested);
+            m_downloadSize = result->download_size;
+            if (m_kind != Upgrade && m_plan.isEmpty()) {
+                m_planError = m_kind == Install ? tr("Already installed and up to date.") : tr("Nothing to do.");
+            }
+        }
+        m_args = {m_args.front(), helperVerb(m_kind)};
+        if (!m_replacements.isEmpty()) {
+            m_args.insert(1, u"replace"_s);
+            m_args << m_replacements << u"--"_s;
+            for (const auto& pkg : result->add) {
+                m_args << qt_utils::to_qstring(pkg.name);
+            }
+            m_args << u"--"_s;
+        }
+        m_args << targets << addons;
+        emit planChanged();
+        setState(Confirm);
+    });
+}
+
+void Transaction::launch(const QString& program, const QStringList& args, const QString& workingDirectory) {
     auto* process = new QProcess(this);
     m_process     = process;
     process->setProcessChannelMode(QProcess::MergedChannels);
     // script that asks reads the end of input, not a pipe that stays open
     process->setStandardInputFile(QProcess::nullDevice());
     process->setWorkingDirectory(workingDirectory);
-    process->setProcessEnvironment(env);
     // a group of its own, so one SIGINT reaches everything it started (makepkg, ...)
     process->setChildProcessModifier([] { ::setpgid(0, 0); });
     connect(process, &QProcess::readyReadStandardOutput, this, [this, process] {
@@ -276,30 +392,15 @@ void Transaction::launch(const QString& program, const QStringList& args, const 
     });
     connect(process, &QProcess::finished, this, [this, process](int exitCode, QProcess::ExitStatus status) {
         process->deleteLater();
-        if (process != m_process) {
-            return;  // planning that was cancelled
-        }
         m_process = nullptr;
-        if (m_state == Planning) {
-            onPlanFinished(process->readAllStandardOutput(), exitCode, status);
-        } else if (m_state == Running) {
-            appendLog(m_decoder(process->readAllStandardOutput()));
-            onRunFinished(exitCode, status);
-        }
+        appendLog(m_decoder(process->readAllStandardOutput()));
+        onRunFinished(exitCode, status);
     });
     connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
-        if (error != QProcess::FailedToStart || process != m_process) {
-            return;
-        }
-        process->deleteLater();
-        m_process          = nullptr;
-        const auto message = tr("Could not start %1").arg(process->program());
-        if (m_state == Planning) {
-            m_planError = message;
-            emit planChanged();
-            setState(Confirm);
-        } else if (m_state == Running) {
-            appendLog(message + u'\n');
+        if (error == QProcess::FailedToStart && process == m_process) {
+            process->deleteLater();
+            m_process = nullptr;
+            appendLog(tr("Could not start %1").arg(process->program()) + u'\n');
             finish(false);
         }
     });
@@ -310,42 +411,6 @@ void Transaction::interrupt() {
     if (m_process && m_process->processId() > 0) {
         ::kill(-static_cast<pid_t>(m_process->processId()), SIGINT);
     }
-}
-
-void Transaction::onPlanFinished(const QByteArray& output, int exitCode, QProcess::ExitStatus status) {
-    QStringList messages;
-    for (const auto& line : QString::fromUtf8(output).split(u'\n', Qt::SkipEmptyParts)) {
-        const auto fields = line.split(u'\t');
-        if (fields.size() == 4) {
-            m_downloadSize += fields.at(3).toLongLong();
-            m_plan << PlanEntry{fields.at(0), fields.at(1), m_targets.contains(fields.at(0))};
-        } else if (!line.startsWith("warning:"_L1) || !line.contains("skipping"_L1)) {
-            messages << line.trimmed();
-        }
-    }
-    std::ranges::stable_sort(m_plan, std::greater{}, &PlanEntry::requested);
-    if (status != QProcess::NormalExit || exitCode != 0) {
-        // ":: removing qt6-base breaks dependency 'qt6-base' required by dolphin", once per dependent
-        static const QRegularExpression requiredBy(uR"(breaks dependency '.*' required by (\S+)$)"_s);
-        QStringList dependents;
-        for (const auto& message : std::as_const(messages)) {
-            if (const auto match = requiredBy.match(message); match.hasMatch() && !dependents.contains(match.captured(1))) {
-                dependents << match.captured(1);
-            }
-        }
-        if (!dependents.isEmpty() && m_kind == Remove) {
-            const auto total = static_cast<int>(dependents.size());
-            const auto shown = dependents.mid(0, 8).join(u", "_s);
-            m_planError = tr("%1 cannot be removed: %n installed package(s) depend on it.", nullptr, total).arg(m_targets.join(u", "_s))
-                + u'\n' + (total > 8 ? tr("Among them: %1, …").arg(shown) : tr("Needed by: %1").arg(shown));
-        } else {
-            m_planError = messages.isEmpty() ? tr("pacman could not resolve this operation.") : messages.join(u'\n');
-        }
-    } else if (m_plan.isEmpty()) {
-        m_planError = m_kind == Install ? tr("Already installed and up to date.") : tr("Nothing to do.");
-    }
-    emit planChanged();
-    setState(Confirm);
 }
 
 void Transaction::confirm() {
@@ -360,12 +425,11 @@ void Transaction::confirm() {
 void Transaction::onRunFinished(int exitCode, QProcess::ExitStatus status) {
     const bool success = status == QProcess::NormalExit && exitCode == 0;
     if (m_cleaning) {
-        // what was asked for is done; the cleanup is a courtesy
-        m_cleaning = false;
-        if (!success) {
+        // Removing unused Flatpak runtimes is best effort.
+        if (!success && isFlatpak()) {
             appendLog(tr("\nThe unused runtimes could not be removed (exit code %1).\n").arg(exitCode));
         }
-        finish(true);
+        finish(success || isFlatpak());
         return;
     }
     if (success && !m_cleanupArgs.isEmpty()) {
@@ -385,6 +449,10 @@ void Transaction::onRunFinished(int exitCode, QProcess::ExitStatus status) {
 }
 
 void Transaction::finish(bool success) {
+    if (!success && m_cleaning && m_kind == Install) {
+        m_failureReason = tr("Packages were installed, but the optional add-ons could not be marked as dependencies.");
+    }
+    m_cleaning = false;
     if (!m_partial.isEmpty()) {
         appendLog(u"\n"_s);
     }
@@ -404,10 +472,8 @@ void Transaction::copyLog() const {
 void Transaction::cancel() {
     switch (m_state) {
     case Planning:
-        interrupt();
-        m_process = nullptr;  // its finish is ignored, it cleans up after itself
-        setState(Idle);
-        break;
+        ++m_generation;  // Ignore the result even if another plan is already running.
+        [[fallthrough]];
     case Confirm: setState(Idle); break;
     case Running:
         // Never interrupt pacman itself; only work done as the user can be stopped.

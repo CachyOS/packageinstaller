@@ -1,0 +1,58 @@
+{
+    "name": "Midnight",
+    "hint": "Blue-black with the colours of the CachyOS logo",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#0a0e14",
+        "sidebar": "#070a0f",
+        "surface": "#111823",
+        "surfaceHover": "#172131",
+        "surfaceAlt": "#1b2636",
+        "border": "#212d3d",
+        "text": "#e6edf5",
+        "textMuted": "#8696ab",
+        "accent": "#2fe0c4",
+        "accentHover": "#62ead4",
+        "accentSoft": "#0e2f33",
+        "onAccent": "#03201c",
+        "arch": "#5ab0f2",
+        "archSoft": "#14293a",
+        "danger": "#ff7a7a",
+        "dangerSoft": "#3a1c1e",
+        "warning": "#f4c05a",
+        "warningSoft": "#372c14"
+    },
+    "light": {
+        "window": "#f2f5f9",
+        "sidebar": "#e7ecf3",
+        "surface": "#ffffff",
+        "surfaceHover": "#f6f9fc",
+        "surfaceAlt": "#e6ebf2",
+        "border": "#d5dde8",
+        "text": "#101a26",
+        "textMuted": "#566579",
+        "accent": "#0a9a8c",
+        "accentHover": "#088678",
+        "accentSoft": "#d3f1ee",
+        "onAccent": "#ffffff",
+        "arch": "#1273c4",
+        "archSoft": "#dcedfb",
+        "danger": "#c62f2f",
+        "dangerSoft": "#fbe3e3",
+        "warning": "#9a6400",
+        "warningSoft": "#fbefd3"
+    },
+    "hero": {
+        "stops": [
+            "#0c2a33",
+            "#0d3b45",
+            "#0b5f7a"
+        ],
+        "text": "#ffffff",
+        "sub": "#bfe9ee",
+        "button": "#2fe0c4",
+        "buttonHover": "#62ead4",
+        "ink": "#03201c",
+        "image": "builtin:cachyos-logo"
+    }
+}

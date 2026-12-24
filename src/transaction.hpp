@@ -15,20 +15,38 @@ struct PlanEntry {
     Q_PROPERTY(QString name MEMBER name FINAL)
     Q_PROPERTY(QString version MEMBER version FINAL)
     Q_PROPERTY(bool requested MEMBER requested FINAL)
+    Q_PROPERTY(bool removing MEMBER removing FINAL)
+    Q_PROPERTY(bool installed MEMBER installed FINAL)
 
  public:
     QString name;
     QString version;
-    bool requested = false;  ///< one of the targets rather than a dependency
+    bool requested = false;
+    bool removing  = false;
+    bool installed = false;
 };
 
-/// One operation on the system, most of them on packages: plan (unprivileged `pacman --print`), confirm, run.
+struct Addon {
+    Q_GADGET
+    QML_VALUE_TYPE(addon)
+    Q_PROPERTY(QString name MEMBER name FINAL)
+    Q_PROPERTY(QString description MEMBER description FINAL)
+    Q_PROPERTY(bool recommended MEMBER recommended FINAL)
+
+ public:
+    QString name;
+    QString description;
+    bool recommended{};
+    bool operator==(const Addon&) const = default;
+};
+
+/// One operation on the system, most of them on packages: plan (read-only libalpm), confirm, run.
 ///
 /// Repository operations and the mirror ranking run through the pkexec helper; AUR installs are
 /// delegated to paru, which runs as the user and elevates through the helper too.
 /// Flatpak operations run the flatpak command as the user.
 ///
-/// pacman is never interrupted once it runs. Only work done as the user (planning, paru
+/// pacman is never interrupted once it runs. Only work done as the user (paru
 /// builds, flatpak) can be stopped, the way Ctrl+C in a terminal stops it: SIGINT to its
 /// own process group. The helper puts pacman in a session of its own, out of that reach.
 class Transaction : public QObject {
@@ -43,6 +61,10 @@ class Transaction : public QObject {
     Q_PROPERTY(QString confirmLabel READ confirmLabel NOTIFY stateChanged FINAL)
     Q_PROPERTY(QList<PlanEntry> plan READ plan NOTIFY planChanged FINAL)
     Q_PROPERTY(int planCount READ planCount NOTIFY planChanged FINAL)
+    Q_PROPERTY(QList<Addon> optionals READ optionals NOTIFY optionalsChanged FINAL)
+    Q_PROPERTY(bool replanning READ replanning NOTIFY stateChanged FINAL)
+    Q_PROPERTY(QStringList selectedOptionals READ selectedOptionals NOTIFY planChanged FINAL)
+    Q_PROPERTY(QStringList replacements READ replacements NOTIFY planChanged FINAL)
     Q_PROPERTY(QString planError READ planError NOTIFY planChanged FINAL)
     Q_PROPERTY(QAbstractItemModel* log READ log CONSTANT FINAL)
     Q_PROPERTY(QString lastLine READ lastLine NOTIFY lastLineChanged FINAL)
@@ -79,6 +101,10 @@ class Transaction : public QObject {
     QString confirmLabel() const;
     QList<PlanEntry> plan() const { return m_plan; }
     int planCount() const { return static_cast<int>(m_plan.size()); }
+    QList<Addon> optionals() const { return m_optionals; }
+    bool replanning() const { return m_state == Planning && m_replanning; }
+    QStringList selectedOptionals() const { return m_selected; }
+    QStringList replacements() const { return m_replacements; }
     QString planError() const { return m_planError; }
     /// The output, one row per line ("display" role), capped to the last MAX_LOG_LINES.
     QAbstractItemModel* log() { return &m_log; }
@@ -92,7 +118,8 @@ class Transaction : public QObject {
     bool cancellable() const { return m_state == Running && (m_kind == AurInstall || isFlatpak()); }
 
     /// Starts a new operation and computes what it would do. Ignored while one is active.
-    Q_INVOKABLE void prepare(Kind kind, const QStringList& targets);
+    void prepare(Kind kind, const QStringList& targets, const QList<Addon>& companions = {});
+    Q_INVOKABLE void toggleOptional(const QString& name);
     /// Builds reviewed AUR checkouts. `directories` hold the PKGBUILDs of `names`;
     /// `workingDirectory` must be empty, paru also looks for PKGBUILDs below it.
     void prepareAur(const QStringList& names, const QStringList& directories, const QString& workingDirectory);
@@ -111,6 +138,7 @@ class Transaction : public QObject {
  signals:
     void stateChanged();
     void planChanged();
+    void optionalsChanged();
     void lastLineChanged();
     void finished(bool success);
 
@@ -119,11 +147,10 @@ class Transaction : public QObject {
     static QString helperPath();
     void setState(State state);
     void begin(Kind kind, const QStringList& targets);
-    void launch(const QString& program, const QStringList& args, const QString& workingDirectory,
-        const QProcessEnvironment& env = QProcessEnvironment::systemEnvironment());
+    void replan();
+    void launch(const QString& program, const QStringList& args, const QString& workingDirectory);
     void interrupt();
     void appendLog(const QString& text);
-    void onPlanFinished(const QByteArray& output, int exitCode, QProcess::ExitStatus status);
     void onRunFinished(int exitCode, QProcess::ExitStatus status);
     void finish(bool success);
     bool usesHelper() const;
@@ -132,6 +159,12 @@ class Transaction : public QObject {
     State m_state = Idle;
     Kind m_kind   = Install;
     QStringList m_targets;
+    QList<Addon> m_companions;
+    QList<Addon> m_optionals;
+    bool m_replanning{};
+    QStringList m_selected;
+    QStringList m_replacements;
+    quint64 m_generation = 0;
     QString m_program;
     QStringList m_args;
     QStringList m_cleanupArgs;  ///< a run of `m_program` after the main one, if not empty

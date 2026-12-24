@@ -1,0 +1,50 @@
+name: Feature Request
+description: Suggest a feature, improvement or change to the CachyOS picks in Package Installer
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-flight checklist
+      options:
+        - label: I searched existing issues and pull requests and found no duplicate.
+          required: true
+
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request type
+      options:
+        - CachyOS picks on the Discover page
+        - Browsing, search or package details
+        - Package installation, removal or updates
+        - AUR or PKGBUILD review
+        - Flatpak
+        - AppImage
+        - Interface or settings
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Proposed change
+      description: What should Package Installer do differently? For a change to the CachyOS picks, include the exact package name and category.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Use case
+      description: What are you trying to do, and how would this change help?
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Share any workarounds, screenshots, mockups or links to related projects or pull requests.

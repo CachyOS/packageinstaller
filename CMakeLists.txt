@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 project(cachyos-pi
-        VERSION 2.0.2
+        VERSION 2.1.0
         LANGUAGES CXX)
 
 include(GNUInstallDirs)
@@ -47,6 +47,13 @@ CPMAddPackage(
     GIT_TAG 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
     DOWNLOAD_ONLY YES
 )
+CPMAddPackage(
+    NAME pfr
+    GITHUB_REPOSITORY boostorg/pfr
+    GIT_TAG boost-1.92.0
+    EXCLUDE_FROM_ALL YES
+    OPTIONS "BUILD_TESTING OFF"
+)
 # Only the header is used, its CMakeLists is too old for current CMake.
 CPMAddPackage(
     NAME backward
@@ -55,8 +62,7 @@ CPMAddPackage(
     DOWNLOAD_ONLY YES
 )
 
-# supress fmt&spdlog warnings
-set_target_properties(fmt spdlog PROPERTIES SYSTEM TRUE)
+set_target_properties(fmt spdlog boost_pfr PROPERTIES SYSTEM TRUE)
 
 add_library(rapidjson INTERFACE)
 target_include_directories(rapidjson SYSTEM INTERFACE "${rapidjson_SOURCE_DIR}/include")
@@ -82,6 +88,24 @@ add_library(project_warnings INTERFACE)
 set_project_warnings(project_warnings)
 
 set(PI_HELPER_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/cachyos-pi")
+
+# Keep the Settings order independent of the filesystem.
+set(PI_THEME_IDS classic midnight graphite aurora nord dracula catppuccin
+    catppuccinmacchiato catppuccinfrappe tokyonight solarized gruvbox rosepine everforest)
+foreach(id IN LISTS PI_THEME_IDS)
+    list(APPEND PI_THEME_FILES "themes/${id}.json")
+    configure_file("themes/${id}.json" "cachyos-pi-data/themes/${id}.json" COPYONLY)
+endforeach()
+list(JOIN PI_THEME_IDS " " PI_THEME_ORDER)
+set_property(SOURCE src/themecatalog.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    PI_THEME_DIR="${CMAKE_INSTALL_FULL_DATADIR}/cachyos-pi/themes"
+    PI_THEME_ORDER="${PI_THEME_ORDER}")
+
+function(add_theme_catalog target)
+    target_sources(${target} PRIVATE src/themecatalog.hpp src/themecatalog.cpp)
+    target_link_libraries(${target} PRIVATE Boost::pfr)
+    qt_add_resources(${target} classic_theme PREFIX "/" FILES themes/classic.json)
+endfunction()
 
 # import backend
 if(BUILD_TESTING)
@@ -129,7 +153,9 @@ qt_add_executable(${PROJECT_NAME}
     src/transaction.hpp src/transaction.cpp
     src/updatenotice.hpp src/updatenotice.cpp
     src/wheelscroll.hpp src/wheelscroll.cpp
-    src/backend.hpp src/backend.cpp)
+    src/packageselection.hpp src/backend.hpp src/backend.cpp)
+
+add_theme_catalog(${PROJECT_NAME})
 
 set(PI_QML_FILES
     qml/Main.qml
@@ -150,6 +176,7 @@ set(PI_QML_FILES
     qml/UpdatesBanner.qml
     qml/EmptyState.qml
     qml/DetailsPage.qml
+    qml/BannerGradient.qml
     qml/ThemePreview.qml
     qml/DetailsHero.qml
     qml/ScreenshotStrip.qml
@@ -177,7 +204,9 @@ set(PI_QML_FILES
     qml/Chip.qml
     qml/Dialog.qml
     qml/TransactionDialog.qml
-    qml/SourceCard.qml
+    qml/SelectionBar.qml
+    qml/SelectToggle.qml
+    qml/ToggleCard.qml
     qml/SettingCard.qml
 )
 # Serve the QML files from the module root. Left in qml/, each file would also see its
@@ -203,7 +232,9 @@ qt_add_qml_module(${PROJECT_NAME}
 # glob over all translations in the folder
 file(GLOB PI_TS_FILES CONFIGURE_DEPENDS i18n/cachyos-pi_*.ts)
 list(REMOVE_ITEM PI_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/i18n/cachyos-pi_en.ts)
+# lupdate cannot discover the IDs constructed by Look.themeText().
 qt_add_translations(TARGETS ${PROJECT_NAME} SOURCE_TARGETS ${PROJECT_NAME} pi-scan
+    SOURCES i18n/theme-ids.ts
     TS_FILES ${PI_TS_FILES} PLURALS_TS_FILE i18n/cachyos-pi_en.ts)
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -224,7 +255,8 @@ set_source_files_properties(${pi_sources} TARGET_DIRECTORY ${PROJECT_NAME} PROPE
 ## Privileged helper: the only thing that runs as root (through pkexec).
 ##
 add_executable(cachyos-pi-helper src/helper/main.cpp src/helper/shared.hpp)
-target_link_libraries(cachyos-pi-helper PRIVATE pi::names project_options project_warnings)
+target_link_options(cachyos-pi-helper PRIVATE LINKER:--as-needed)
+target_link_libraries(cachyos-pi-helper PRIVATE pi::pi project_options project_warnings)
 
 ##
 ## Install
@@ -239,6 +271,7 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.cachyos.cachyos-pi.policy"
 install(FILES cachyos-pi.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES org.cachyos.cachyos-pi.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES icons/cachyos-pi.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+install(FILES ${PI_THEME_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/cachyos-pi/themes)
 
 ##
 ## Tests
@@ -284,7 +317,7 @@ if(BUILD_TESTING)
 
     add_executable(cachyos-pi-helper-test src/helper/main.cpp)
     target_compile_definitions(cachyos-pi-helper-test PRIVATE PI_HELPER_TESTING)
-    target_link_libraries(cachyos-pi-helper-test PRIVATE pi::names project_options project_warnings)
+    target_link_libraries(cachyos-pi-helper-test PRIVATE pi::pi project_options project_warnings)
 
     qt_add_executable(test-helper tests/test_helper.cpp)
     target_compile_definitions(test-helper PRIVATE
@@ -294,9 +327,27 @@ if(BUILD_TESTING)
     add_dependencies(test-helper cachyos-pi-helper-test)
     add_test(NAME helper COMMAND test-helper)
 
+    qt_add_executable(test-transaction tests/test_transaction.cpp src/transaction.cpp src/transaction.hpp
+        $<TARGET_OBJECTS:pi_doctest_main>)
+    target_compile_definitions(test-transaction PRIVATE PI_HELPER_PATH="/missing" DOCTEST_CONFIG_SUPER_FAST_ASSERTS)
+    target_include_directories(test-transaction PRIVATE src libpi/tests)
+    target_link_libraries(test-transaction PRIVATE pi::pi project_options project_warnings doctest::doctest Qt6::Test Qt6::Qml Qt6::Gui Qt6::Concurrent)
+    add_test(NAME transaction COMMAND test-transaction)
+    set_tests_properties(transaction PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
     qt_add_executable(test-appimage tests/test_appimage.cpp)
     target_link_libraries(test-appimage PRIVATE pi-appimage project_options Qt6::Test)
     add_test(NAME appimage COMMAND test-appimage)
+
+    qt_add_executable(test-themecatalog tests/test_themecatalog.cpp)
+    add_theme_catalog(test-themecatalog)
+    qt_query_qml_module(${PROJECT_NAME} QMLDIR pi_qmldir MODULE_RESOURCE_PATH pi_qml_path)
+    qt_add_resources(test-themecatalog theme_qml PREFIX "${pi_qml_path}"
+        FILES "${pi_qmldir}" qml/Look.qml qml/AppearanceSettings.qml qml/Card.qml)
+    target_include_directories(test-themecatalog PRIVATE src)
+    target_link_libraries(test-themecatalog PRIVATE project_options project_warnings pi::pi Qt6::Test Qt6::Qml Qt6::Quick)
+    add_test(NAME themecatalog COMMAND test-themecatalog)
+    set_tests_properties(themecatalog PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
     qt_add_executable(test-icontheme tests/test_icontheme.cpp src/icontheme.hpp src/icontheme.cpp)
     target_include_directories(test-icontheme PRIVATE src)

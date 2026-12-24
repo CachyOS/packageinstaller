@@ -1,0 +1,58 @@
+{
+    "name": "Everforest",
+    "author": "sainnhe",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#2d353b",
+        "sidebar": "#232a2e",
+        "surface": "#343f44",
+        "surfaceHover": "#384448",
+        "surfaceAlt": "#3d484d",
+        "border": "#4f585e",
+        "text": "#d3c6aa",
+        "textMuted": "#a1aca4",
+        "accent": "#a7c080",
+        "accentHover": "#bace9c",
+        "accentSoft": "#455149",
+        "onAccent": "#232a2e",
+        "arch": "#7fbbb3",
+        "archSoft": "#3d5053",
+        "danger": "#ea9597",
+        "dangerSoft": "#53484d",
+        "warning": "#dbbc7f",
+        "warningSoft": "#505049"
+    },
+    "light": {
+        "window": "#f4f0d9",
+        "sidebar": "#e6e2cc",
+        "surface": "#fdf6e3",
+        "surfaceHover": "#efebd4",
+        "surfaceAlt": "#e6e2cc",
+        "border": "#cfd0bb",
+        "text": "#4a555b",
+        "textMuted": "#636e62",
+        "accent": "#637101",
+        "accentHover": "#546001",
+        "accentSoft": "#dddcb6",
+        "onAccent": "#fdf6e3",
+        "arch": "#2e769e",
+        "archSoft": "#d4dcd0",
+        "danger": "#c14240",
+        "dangerSoft": "#ecd4c1",
+        "warning": "#936a00",
+        "warningSoft": "#e4dbb6"
+    },
+    "hero": {
+        "stops": [
+            "#4f5c4e",
+            "#68785c",
+            "#4f6d6d"
+        ],
+        "text": "#ffffff",
+        "sub": "#edf2e6",
+        "button": "#a7c080",
+        "buttonHover": "#bace9c",
+        "ink": "#232a2e",
+        "image": "builtin:cachyos-logo"
+    }
+}

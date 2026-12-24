@@ -1,0 +1,58 @@
+{
+    "name": "Catppuccin Macchiato",
+    "author": "Catppuccin",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#24273a",
+        "sidebar": "#1e2030",
+        "surface": "#303448",
+        "surfaceHover": "#33374c",
+        "surfaceAlt": "#363a4f",
+        "border": "#494d64",
+        "text": "#cad3f5",
+        "textMuted": "#a5adcb",
+        "accent": "#c6a0f6",
+        "accentHover": "#d3b5f8",
+        "accentSoft": "#443f60",
+        "onAccent": "#181926",
+        "arch": "#8aadf4",
+        "archSoft": "#38425f",
+        "danger": "#ed8796",
+        "dangerSoft": "#4c3a4c",
+        "warning": "#eed49f",
+        "warningSoft": "#4c4a4e"
+    },
+    "light": {
+        "window": "#e6e9ef",
+        "sidebar": "#dce0e8",
+        "surface": "#eff1f5",
+        "surfaceHover": "#e2e6ec",
+        "surfaceAlt": "#d6dae2",
+        "border": "#ccd0da",
+        "text": "#4c4f69",
+        "textMuted": "#6c6f85",
+        "accent": "#8839ef",
+        "accentHover": "#7430cb",
+        "accentSoft": "#d7cdef",
+        "onAccent": "#eff1f5",
+        "arch": "#1e66f5",
+        "archSoft": "#c6d4f0",
+        "danger": "#d20f39",
+        "dangerSoft": "#e3cad6",
+        "warning": "#a76a16",
+        "warningSoft": "#ddd7d1"
+    },
+    "hero": {
+        "stops": [
+            "#51496f",
+            "#726194",
+            "#4f5f88"
+        ],
+        "text": "#ffffff",
+        "sub": "#f4ecfd",
+        "button": "#c6a0f6",
+        "buttonHover": "#d3b5f8",
+        "ink": "#181926",
+        "image": "builtin:cachyos-logo"
+    }
+}

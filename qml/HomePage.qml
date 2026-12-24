@@ -10,6 +10,29 @@ ScrollPage {
     signal browse
     signal showUpdates
 
+    // These names come from pkglist.yaml; static qsTr calls let lupdate
+    // extract them. Unknown future categories keep their original name.
+    function localizedSectionTitle(name) {
+        switch (name) {
+        case "Audio": return qsTr("Audio")
+        case "Browsers": return qsTr("Browsers")
+        case "Communication": return qsTr("Communication")
+        case "Development": return qsTr("Development")
+        case "Games": return qsTr("Games")
+        case "Graphics": return qsTr("Graphics")
+        case "Hardware Tools": return qsTr("Hardware Tools")
+        case "Internet": return qsTr("Internet")
+        case "Mail": return qsTr("Mail")
+        case "Multimedia": return qsTr("Multimedia")
+        case "Office": return qsTr("Office")
+        case "Security": return qsTr("Security")
+        case "System": return qsTr("System")
+        case "Video": return qsTr("Video")
+        case "Virtualization": return qsTr("Virtualization")
+        default: return name
+        }
+    }
+
     spacing: 26
 
     Rectangle {
@@ -17,12 +40,7 @@ ScrollPage {
         width: parent.width
         height: 190
         radius: Look.radiusLarge
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Look.heroStart }
-            GradientStop { position: 0.55; color: Look.heroMiddle }
-            GradientStop { position: 1; color: Look.heroEnd }
-        }
+        gradient: BannerGradient { entry: Look.theme }
 
         Image {
             anchors.right: hero.right
@@ -30,10 +48,12 @@ ScrollPage {
             anchors.verticalCenter: hero.verticalCenter
             width: 132
             height: 132
-            source: Look.heroImage
+            asynchronous: true
+            cache: !Look.theme.hasLocalBanner()
+            source: hero.width > 620 ? Look.heroImage : ""
             sourceSize: Qt.size(264, 264)
+            fillMode: Image.PreserveAspectFit
             opacity: 0.92
-            visible: hero.width > 620
         }
 
         Column {
@@ -130,7 +150,7 @@ ScrollPage {
                 PlainText {
                     id: shelfTitle
                     anchors.verticalCenter: shelfHeader.verticalCenter
-                    text: shelf.modelData.title
+                    text: root.localizedSectionTitle(shelf.modelData.title)
                     font.pixelSize: Look.fontSubheading
                     font.weight: Font.Bold
                 }
@@ -144,7 +164,7 @@ ScrollPage {
                     implicitHeight: 28
                     font.pixelSize: Look.fontLabel
                     text: shelf.expanded ? qsTr("Show less") : qsTr("Show all %1").arg(shelf.total)
-                    Accessible.description: shelf.modelData.title
+                    Accessible.description: root.localizedSectionTitle(shelf.modelData.title)
                     onClicked: shelf.expanded = !shelf.expanded
                 }
             }

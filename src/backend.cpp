@@ -13,6 +13,8 @@
 #include <QStandardPaths>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace {
@@ -94,6 +96,10 @@ void Backend::setAurEnabled(bool enabled) {
         m_aur.checkUpdates();
     } else {
         m_aur.clearUpdates();
+        if (!m_selection.aur.isEmpty()) {
+            m_selection.aur.clear();
+            emit selectionChanged();
+        }
     }
 }
 
@@ -205,6 +211,9 @@ void Backend::onLoaded(std::expected<catalog::LoadResult, QString> result) {
         emit curatedChanged();
     }
     m_aur.refreshInstalled();
+    if (m_selection.prune(m_list)) {
+        emit selectionChanged();
+    }
 
     m_loading = false;
     ++m_revision;
@@ -309,18 +318,90 @@ Package Backend::package(const QString& name) const {
     return pkg == nullptr ? Package{} : *pkg;
 }
 
+bool Backend::isSelected(const QString& name) const {
+    return m_selection.install.contains(name) || m_selection.remove.contains(name);
+}
+
+void Backend::toggleSelected(const QString& name) {
+    if (m_selection.install.removeOne(name) || m_selection.remove.removeOne(name)) {
+        emit selectionChanged();
+        return;
+    }
+    const auto* pkg = m_list.find(name);
+    if (pkg == nullptr || (!pkg->installed() && pkg->foreign())) {
+        return;
+    }
+    (pkg->installed() ? m_selection.remove : m_selection.install) << name;
+    emit selectionChanged();
+}
+
+bool Backend::isAurSelected(const QString& name) const {
+    return m_selection.remove.contains(name) || std::ranges::contains(m_selection.aur, name, &AurPackage::name);
+}
+
+void Backend::toggleAurSelected(const AurPackage& pkg) {
+    if (pkg.installed) {
+        toggleSelected(pkg.name);
+        return;
+    }
+    if (m_selection.aur.removeIf([&pkg](const AurPackage& entry) { return entry.name == pkg.name; }) == 0) {
+        if (pkg.inRepos || !m_aurEnabled || m_list.find(pkg.name) != nullptr || isSelected(pkg.name)) {
+            return;
+        }
+        m_selection.aur << pkg;
+    }
+    emit selectionChanged();
+}
+
+void Backend::clearSelection() {
+    if (selectedCount() == 0) {
+        return;
+    }
+    m_selection = {};
+    emit selectionChanged();
+}
+
+void Backend::installSelected() {
+    installMany(m_selection.install);
+}
+
+void Backend::removeSelected() {
+    removeMany(m_selection.remove);
+}
+
 void Backend::install(const QString& name) {
-    QStringList targets{name};
-    for (const auto& companion : m_curatedList.companions.value(name)) {
-        if (const auto* pkg = m_list.find(companion); pkg != nullptr && !pkg->foreign() && !pkg->installed()) {
-            targets << companion;
+    installMany({name});
+}
+
+void Backend::installMany(const QStringList& names) {
+    QList<Addon> companions;
+    for (const auto& name : names) {
+        for (const auto& companion : m_curatedList.companions.value(name)) {
+            if (const auto* pkg = m_list.find(companion); pkg && !pkg->foreign() && !pkg->installed() && !names.contains(companion)
+                && !std::ranges::contains(companions, companion, &Addon::name)) {
+                companions.append({companion, pkg->summary, true});
+            }
         }
     }
-    m_transaction.prepare(Transaction::Install, targets);
+    if (!names.isEmpty()) {
+        m_transaction.prepare(Transaction::Install, names, companions);
+    }
 }
 
 void Backend::remove(const QString& name) {
-    m_transaction.prepare(Transaction::Remove, {name});
+    removeMany({name});
+}
+
+void Backend::removeMany(const QStringList& names) {
+    QStringList targets;
+    for (const auto& name : names) {
+        if (const auto* pkg = m_list.find(name); pkg != nullptr && pkg->installed() && !targets.contains(name)) {
+            targets << name;
+        }
+    }
+    if (!targets.isEmpty()) {
+        m_transaction.prepare(Transaction::Remove, targets);
+    }
 }
 
 void Backend::upgradeAll() {
