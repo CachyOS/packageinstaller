@@ -313,11 +313,13 @@ bool isAppImage(const QString& path) {
     if (!file.open(QIODevice::ReadOnly)) {
         return false;
     }
-    const auto header = file.read(11);
-    // ELF magic, then "AI" and the type (2) in the padding bytes of the ELF identification
-    return header.size() == 11 && header.startsWith("\x7f"
-                                                    "ELF")
-        && header.mid(8, 3) == QByteArray("AI\x02", 3);
+    // The runtime has the mark, "AI" and the type (2), at two places: in the padding of the
+    // ELF identification, which tools like strip clear, and in its .appimage section at 0x400.
+    const auto header = file.read(0x400 + 3);
+    const QByteArray mark("AI\x02", 3);
+    return header.startsWith("\x7f"
+                             "ELF")
+        && (header.mid(8, 3) == mark || header.mid(0x400, 3) == mark);
 }
 
 }  // namespace appimage
