@@ -15,6 +15,7 @@
 
 #include <ryml.hpp>
 
+#include <future>
 #include <mutex>
 #include <optional>
 
@@ -149,19 +150,22 @@ AppStreamData readAppStream() {
 namespace catalog {
 
 std::expected<LoadResult, QString> load() {
-    auto databases = alpmdb::load();
-    if (!databases) {
-        return std::unexpected(databases.error());
-    }
-
-    // Reading the pool takes seconds, so it is reused until the catalog on disk changes.
+    // Reading the pool can take seconds, so it is reused until the catalog on disk changes.
     static std::mutex mutex;
     static std::optional<qint64> stamp;
     static AppStreamData cache;
     const std::scoped_lock lock(mutex);
-    if (const auto now = catalogStamp(); stamp != now) {
-        cache = readAppStream();
-        stamp = now;
+    // The pacman databases take a while as well and don't depend on it: read both at once.
+    auto refreshed = std::async(std::launch::async, [] {
+        if (const auto now = catalogStamp(); stamp != now) {
+            cache = readAppStream();
+            stamp = now;
+        }
+    });
+    auto databases = alpmdb::load();
+    refreshed.get();
+    if (!databases) {
+        return std::unexpected(databases.error());
     }
 
     for (auto& pkg : databases->packages) {
