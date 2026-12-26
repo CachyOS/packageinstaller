@@ -32,6 +32,8 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
+/// Where recipes and package information come from unless the user sets another
+/// AUR-compatible address in the settings.
 constexpr auto AUR_HOST = "https://aur.archlinux.org"_L1;
 /// Names per info request, which keeps the address well below the limit of the AUR.
 constexpr qsizetype INFO_BATCH = 100;
@@ -155,8 +157,8 @@ QNetworkRequest request(const QUrl& url) {
     return req;
 }
 
-QUrl infoUrl(const QStringList& names) {
-    QUrl url(AUR_HOST + "/rpc/v5/info"_L1);
+QUrl infoUrl(const QString& address, const QStringList& names) {
+    QUrl url(address + "/rpc/v5/info"_L1);
     QUrlQuery query;
     for (const auto& name : names) {
         query.addQueryItem(u"arg[]"_s, QString::fromLatin1(QUrl::toPercentEncoding(name)));
@@ -167,7 +169,7 @@ QUrl infoUrl(const QStringList& names) {
 
 }  // namespace
 
-AurClient::AurClient(const PackageList* packages, QObject* parent) : QObject(parent), m_packages(packages) {
+AurClient::AurClient(const PackageList* packages, QObject* parent) : QObject(parent), m_packages(packages), m_address(AUR_HOST) {
     // Checkouts only live as long as the window they were reviewed in. Each window has a
     // directory of its own and holds a lock for it, so that a second window does not delete
     // what the first one is building; whatever no running window holds is left over.
@@ -211,8 +213,43 @@ void AurClient::setError(const QString& error) {
     }
 }
 
-QString AurPackage::pageUrl() const {
-    return AUR_HOST + "/packages/"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(name));
+QString AurClient::pageUrl(const QString& name) const {
+    return m_address + "/packages/"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(name));
+}
+
+void AurClient::setAddress(const QString& address) {
+    if (m_address == address) {
+        return;
+    }
+    m_address = address;
+    emit addressChanged();
+    // Nothing learned from the previous address may be reused: a recipe, a review or
+    // a version of one service says nothing about another. The generations move on so
+    // that answers that are still on their way in are dropped as well.
+    m_checkouts.clear();
+    m_pkgbaseOf.clear();
+    m_accepted.clear();
+    m_sources.clear();
+    m_remoteCommits.clear();
+    m_behindSource.clear();
+    ++m_detailsGeneration;
+    m_details = {};
+    m_pkgbuild.clear();
+    m_revision.clear();
+    m_files.clear();
+    m_findings.clear();
+    m_analysis = {};
+    m_unreadable.clear();
+    m_lookAlike.clear();
+    setChanges({}, {});
+    emit detailsChanged();
+    emit pkgbuildChanged();
+    emit filesChanged();
+    emit findingsChanged();
+    // empty requests drop the results and the plan, and end what is still running
+    search({});
+    resolve({});
+    clearUpdates();
 }
 
 QString AurClient::installedAurVersion(const QString& name) const {
@@ -272,7 +309,7 @@ void AurClient::fetchInfo(const QStringList& names, std::function<void(QList<Aur
         return;
     }
     for (qsizetype first = 0; first < names.size(); first += INFO_BATCH) {
-        auto* reply = m_network.get(request(infoUrl(names.mid(first, INFO_BATCH))));
+        auto* reply = m_network.get(request(infoUrl(m_address, names.mid(first, INFO_BATCH))));
         connect(reply, &QNetworkReply::finished, this, [this, reply, lookup, done] {
             reply->deleteLater();
             // a captive portal or an error page can answer with status 200 as well
@@ -329,7 +366,7 @@ void AurClient::search(const QString& query) {
         return;
     }
 
-    QUrl url(AUR_HOST + "/rpc/v5/search/"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(term)));
+    QUrl url(m_address + "/rpc/v5/search/"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(term)));
     url.setQuery(u"by=name-desc"_s);
     auto* reply = m_network.get(request(url));
     connect(reply, &QNetworkReply::finished, this, [this, reply, generation, term = term.toLower()] {
@@ -432,7 +469,7 @@ void AurClient::loadDetails(const QString& name, const QString& pkgbase, bool up
     if (installed.isEmpty()) {
         clone << u"--depth=1"_s;
     }
-    git(clone + QStringList{u"--"_s, u"%1/%2.git"_s.arg(AUR_HOST, pkgbase), directory},
+    git(clone + QStringList{u"--"_s, u"%1/%2.git"_s.arg(m_address, pkgbase), directory},
         [this, installed, pkgbase, directory, generation, finishOne, fail](bool cloned) {
             if (!cloned || generation != m_detailsGeneration) {
                 fail();
@@ -915,7 +952,7 @@ void AurClient::fetchSource(const QString& pkgbase, qint64 lastModified,
         done(known->source, false);
         return;
     }
-    QUrl url(AUR_HOST + "/cgit/aur.git/plain/.SRCINFO"_L1);
+    QUrl url(m_address + "/cgit/aur.git/plain/.SRCINFO"_L1);
     // encoded, as a "+" in a query stands for a space
     url.setQuery(u"h="_s + QString::fromLatin1(QUrl::toPercentEncoding(pkgbase)));
     auto* reply = m_network.get(request(url));

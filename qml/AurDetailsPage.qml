@@ -168,7 +168,7 @@ ScrollPage {
         title: root.info.name
         summary: root.info.description
         source: "aur"
-        link: root.info.pageUrl
+        link: Backend.aur.pageUrl(root.info.name)
         linkText: qsTr("AUR page")
         // an update to newer source code names no version of the AUR: that one is older
         byline: (root.info.newSource ? "" : root.info.upgradable ? root.info.installedVersion + " → " : root.info.installed ? qsTr("Installed") + " · " : "")

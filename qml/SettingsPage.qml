@@ -244,6 +244,66 @@ ScrollPage {
             onToggled: Backend.aurEnabled = !Backend.aurEnabled
         }
 
+        SettingCard {
+            width: sources.width
+            title: qsTr("AUR address")
+            description: qsTr("The service that recipes and package information are downloaded from.")
+            warning: addressField.text.length > 0 && Backend.normalizeAurAddress(addressField.text).length === 0
+                ? qsTr("Not a valid address. Only https without a user name, password, path, query or fragment is accepted.") : ""
+
+            Row {
+                spacing: 8
+
+                TextField {
+                    id: addressField
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 300
+                    height: 36
+                    font.pixelSize: Look.fontBody
+                    color: Look.text
+                    placeholderTextColor: Look.textMuted
+                    selectionColor: Look.accent
+                    selectedTextColor: Look.accentInk
+                    selectByMouse: true
+                    text: Backend.aurAddress
+                    Accessible.name: qsTr("AUR address")
+
+                    background: Rectangle {
+                        color: Look.surface
+                        radius: Look.radiusSmall
+                        border.width: 1
+                        border.color: addressField.activeFocus ? Look.accent : Look.border
+                    }
+                }
+
+                PillButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Apply")
+                    enabled: {
+                        const normalized = Backend.normalizeAurAddress(addressField.text)
+                        return normalized.length > 0 && normalized !== Backend.aurAddress
+                    }
+                    // typing broke the binding to Backend.aurAddress: put the field back
+                    // on the address that is now in use
+                    onClicked: {
+                        Backend.setAurAddress(addressField.text)
+                        addressField.text = Backend.aurAddress
+                    }
+                }
+
+                PillButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    tone: "soft"
+                    text: qsTr("Default")
+                    enabled: Backend.aurAddress !== Backend.defaultAurAddress
+                    onClicked: {
+                        Backend.setAurAddress(Backend.defaultAurAddress)
+                        addressField.text = Backend.aurAddress
+                    }
+                }
+            }
+        }
+
         ToggleCard {
             width: sources.width
             title: qsTr("Flatpak")

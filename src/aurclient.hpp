@@ -48,8 +48,6 @@ struct AurPackage {
     Q_PROPERTY(bool inRepos MEMBER inRepos FINAL)
     /// AUR packages of a plan that need this one.
     Q_PROPERTY(QStringList neededBy MEMBER neededBy FINAL)
-    /// The package's page on the AUR website.
-    Q_PROPERTY(QString pageUrl READ pageUrl FINAL)
 
  public:
     QString name;
@@ -78,7 +76,6 @@ struct AurPackage {
     bool inRepos    = false;  ///< a package of the same name in the repositories should be installed from there
     QStringList neededBy{};
 
-    [[nodiscard]] QString pageUrl() const;
     /// An update that is counted and updated with the others, like `pacman -Syu` and paru do.
     [[nodiscard]] bool offered() const { return upgradable && !heldBack; }
 
@@ -108,6 +105,8 @@ class AurClient : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by Backend")
+    /// The AUR(-compatible) service everything is downloaded from, set in the settings.
+    Q_PROPERTY(QString address READ address NOTIFY addressChanged FINAL)
     Q_PROPERTY(QList<AurPackage> results READ results NOTIFY resultsChanged FINAL)
     Q_PROPERTY(bool searching READ searching NOTIFY searchingChanged FINAL)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged FINAL)
@@ -149,6 +148,13 @@ class AurClient : public QObject {
     explicit AurClient(const PackageList* packages, QObject* parent = nullptr);
     ~AurClient() override;
 
+    QString address() const { return m_address; }
+    /// Moves every download to `address` (validated and normalized by the caller) and
+    /// drops everything the previous address taught: checkouts, accepted reviews and
+    /// cached versions are never reused for another service.
+    void setAddress(const QString& address);
+    /// The package's page on the configured service's website.
+    Q_INVOKABLE QString pageUrl(const QString& name) const;
     QList<AurPackage> results() const { return m_results; }
     bool searching() const { return m_searching; }
     QString error() const { return m_error; }
@@ -201,6 +207,7 @@ class AurClient : public QObject {
     void keepCheckouts() { m_keepCheckouts = true; }
 
  signals:
+    void addressChanged();
     void resultsChanged();
     void searchingChanged();
     void errorChanged();
@@ -278,6 +285,7 @@ class AurClient : public QObject {
 
     const PackageList* m_packages;
     QNetworkAccessManager m_network;
+    QString m_address;  ///< set in the constructor, then by setAddress() from the settings
     QList<AurPackage> m_results;
     AurPackage m_details;
     QString m_pkgbuild;

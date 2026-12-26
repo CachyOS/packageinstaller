@@ -201,6 +201,7 @@ void Transaction::prepareAur(const QStringList& names, const QStringList& direct
     // paru builds the checkouts that were reviewed in our own UI and nothing else: with
     // an AUR address that cannot be reached it stops when a dependency would have to
     // come from the AUR, instead of downloading and building a recipe nobody looked at.
+    // That address stays unreachable even when another AUR service is configured.
     // Its install steps go through our helper, under one polkit action that remembers
     // the authentication, so the password is asked for once and not once per step.
     m_program = u"paru"_s;
