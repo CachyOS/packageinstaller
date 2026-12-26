@@ -65,7 +65,7 @@ QString safeDesktopName(const QString& name);
 /// would produce: the only kind of file this app copies there, deletes or starts.
 bool isManagedPath(const QString& path, const QString& directory);
 
-/// True for a type 2 AppImage (an ELF file with the AppImage mark in its header).
+/// True for a type 2 AppImage (an ELF file with the AppImage mark of its runtime).
 bool isAppImage(const QString& path);
 
 }  // namespace appimage

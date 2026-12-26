@@ -167,6 +167,11 @@ class TestAppImage : public QObject {
         QVERIFY(!appimage::isAppImage(write("b", QByteArray("\x7f" "ELF\x02\x01\x01\x00\x00\x00\x00" "rest", 15))));  // plain program
         QVERIFY(!appimage::isAppImage(write("c", QByteArray("\x7f" "ELF\x02\x01\x01\x00" "AI\x01" "rest", 15))));     // type 1
         QVERIFY(!appimage::isAppImage(write("d", QByteArray("#!/bin/sh\n"))));
+        // The padding was cleared, only the .appimage section has the mark
+        const auto cleared = QByteArray("\x7f" "ELF\x02\x01\x01").leftJustified(0x400, '\0');
+        QVERIFY(appimage::isAppImage(write("e", cleared + "AI\x02" "rest")));
+        QVERIFY(!appimage::isAppImage(write("f", cleared + "AI")));
+        QVERIFY(!appimage::isAppImage(write("g", cleared + "xAI\x02")));  // not at the start
         QVERIFY(!appimage::isAppImage(dir.filePath(u"missing"_s)));
     }
 
