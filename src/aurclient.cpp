@@ -315,6 +315,12 @@ void AurClient::gitRead(const QStringList& arguments, qsizetype maxSize, std::fu
         environment, maxSize, std::move(done), timeout);
 }
 
+void AurClient::lookup(const QString& name, std::function<void(const AurPackage&)> done) {
+    fetchInfo({name}, [done = std::move(done)](const QList<AurPackage>& found, bool failed) {
+        done(!failed && !found.isEmpty() ? found.first() : AurPackage{});
+    });
+}
+
 void AurClient::search(const QString& query) {
     const auto term       = query.trimmed();
     const int generation  = ++m_generation;

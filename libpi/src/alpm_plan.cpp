@@ -124,13 +124,26 @@ auto optionals(alpm_handle_t* handle, std::span<alpm_pkg_t* const> roots, std::s
     return result;
 }
 
+/// The package `name` of the sync repository `repo`, or nullptr when either is missing.
+auto repo_package(alpm_list_t* syncs, std::string_view repo, const char* name) noexcept -> alpm_pkg_t* {
+    alpm_pkg_t* found = nullptr;
+    for_each_item<alpm_db_t>(syncs, [&](alpm_db_t* db) {
+        if (found == nullptr && repo == alpm_db_get_name(db)) {
+            found = alpm_db_get_pkg(db, name);
+        }
+    });
+    return found;
+}
+
 }  // namespace
 
 namespace pi::alpm {
 
 auto Handle::plan(Operation op, std::span<const std::string> targets, std::span<const std::string> addons) noexcept -> PlanResult {
+    // an install may name its repository as "repo/name", everything else is a plain name
+    const auto valid_target = op == Operation::Install ? utils::is_repo_target : utils::is_package_name;
     if ((op == Operation::Upgrade) != targets.empty() || (op != Operation::Install && !addons.empty())
-        || !std::ranges::all_of(targets, utils::is_package_name) || !std::ranges::all_of(addons, utils::is_package_name)) {
+        || !std::ranges::all_of(targets, valid_target) || !std::ranges::all_of(addons, utils::is_package_name)) {
         return make_error(ErrorCode::InvalidArgument, "Invalid transaction targets");
     }
 
@@ -155,8 +168,17 @@ auto Handle::plan(Operation op, std::span<const std::string> targets, std::span<
     // resolve groups before filters out current targets
     for (const auto& name : targets) {
         const auto* key = name.c_str();
-        auto* pkg       = op == Operation::Remove ? alpm_db_get_pkg(local, key)
-                                                  : alpm_find_dbs_satisfier(handle, sync, key);
+        // "repo/name" installs the version of that repository, like pacman -S repo/name
+        if (const auto slash = name.find('/'); op == Operation::Install && slash != std::string::npos) {
+            if (auto* pkg = repo_package(sync, std::string_view{name}.substr(0, slash), key + slash + 1)) {
+                include(pkg);
+            } else {
+                return make_error(ErrorCode::NotFound, fmt::format(FMT_COMPILE("{}: {}"), name, alpm_strerror(ALPM_ERR_PKG_NOT_FOUND)));
+            }
+            continue;
+        }
+        auto* pkg = op == Operation::Remove ? alpm_db_get_pkg(local, key)
+                                            : alpm_find_dbs_satisfier(handle, sync, key);
         if (pkg) {
             include(pkg);
         } else if (op == Operation::Remove && alpm_db_get_group(local, key)) {

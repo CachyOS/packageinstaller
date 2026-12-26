@@ -133,6 +133,64 @@ class TestPackageModel : public QObject {
         QCOMPARE(m_list.applyUpdates({}), std::nullopt);
     }
 
+    void baselineVersion() {
+        auto pkg = package("zed", "Zed", "1.0-1");  // installed and offered at 1.0-1
+        QCOMPARE(alpmdb::baselineVersion(pkg), u"1.0-1"_s);
+        pkg.installedVersion = u"2.0-1"_s;  // switched: the installed version is ahead
+        QCOMPARE(alpmdb::baselineVersion(pkg), u"2.0-1"_s);
+        pkg.installedVersion = u"0.9-1"_s;  // an update to the offered 1.0-1 is due
+        QCOMPARE(alpmdb::baselineVersion(pkg), u"1.0-1"_s);
+        pkg.installedVersion.clear();       // not installed: what a plain install brings
+        QCOMPARE(alpmdb::baselineVersion(pkg), u"1.0-1"_s);
+    }
+
+    void suggestedSource() {
+        const auto source = [](const char* repo, const char* version, bool preferred = false, bool aur = false) {
+            PackageSource entry;
+            entry.repo      = QString::fromLatin1(repo);
+            entry.version   = QString::fromLatin1(version);
+            entry.preferred = preferred;
+            entry.aur       = aur;
+            return entry;
+        };
+
+        // a newer version in another repository is suggested (rule 2)
+        const QList<PackageSource> two{source("cachyos", "2.22.1-2", true), source("chaotic-aur", "2.22.4-1")};
+        QCOMPARE(alpmdb::suggestedSource(two, u"heroic"_s, u"2.22.1-2"_s), 1);
+        // not installed: the baseline is the version a plain install would get
+        QCOMPARE(alpmdb::suggestedSource(two, u"heroic"_s, {}), 1);
+        // nothing newer than the baseline: no suggestion
+        QCOMPARE(alpmdb::suggestedSource(two, u"heroic"_s, u"2.22.4-1"_s), -1);
+        QCOMPARE(alpmdb::suggestedSource(two, u"heroic"_s, u"9.0-1"_s), -1);
+        // the preferred repository is never suggested, its buttons cover it
+        QCOMPARE(alpmdb::suggestedSource({source("cachyos", "3.0-1", true), source("chaotic-aur", "2.0-1")}, u"foo"_s, u"2.0-1"_s), -1);
+
+        // several newer sources: only the newest is suggested, ties go to the
+        // earlier repository and to a repository over the AUR (rule 3)
+        const QList<PackageSource> newest{source("cachyos", "1.0-1", true), source("chaotic-aur", "2.0-1"), source("extra", "3.0-1")};
+        QCOMPARE(alpmdb::suggestedSource(newest, u"foo"_s, u"1.0-1"_s), 2);
+        const QList<PackageSource> tie{source("cachyos", "1.0-1", true), source("chaotic-aur", "2.0-1"), source("extra", "2.0-1")};
+        QCOMPARE(alpmdb::suggestedSource(tie, u"foo"_s, u"1.0-1"_s), 1);
+        // the caller's baseline beats the preferred repository already (installed 1.0,
+        // offered 2.0 or 3.0): a source that only beats the installed version is not
+        // suggested, whether it is the AUR or a lagging repository
+        const QList<PackageSource> aurTie{source("cachyos", "2.0-1", true), source("aur", "2.0-1", false, true)};
+        QCOMPARE(alpmdb::suggestedSource(aurTie, u"foo"_s, u"2.0-1"_s), -1);
+        const QList<PackageSource> lagging{source("cachyos", "3.0-1", true), source("chaotic-aur", "2.0-1")};
+        QCOMPARE(alpmdb::suggestedSource(lagging, u"foo"_s, u"3.0-1"_s), -1);
+        const QList<PackageSource> aurNewer{source("cachyos", "1.0-1", true), source("aur", "2.0-1", false, true)};
+        QCOMPARE(alpmdb::suggestedSource(aurNewer, u"foo"_s, u"1.0-1"_s), 1);
+        const QList<PackageSource> aurTieWithRepo{source("cachyos", "1.0-1", true), source("extra", "2.0-1"), source("aur", "2.0-1", false, true)};
+        QCOMPARE(alpmdb::suggestedSource(aurTieWithRepo, u"foo"_s, u"1.0-1"_s), 1);
+
+        // VCS packages are listed but never suggested (rule 6)
+        for (const auto* name : {"foo-git", "foo-svn", "foo-hg", "foo-bzr", "foo-cvs", "foo-darcs"}) {
+            QCOMPARE(alpmdb::suggestedSource(two, QString::fromLatin1(name), u"1.0-1"_s), -1);
+        }
+        // a plain name that only contains such a part is fine
+        QCOMPARE(alpmdb::suggestedSource(two, u"digit"_s, u"2.22.1-2"_s), 1);
+    }
+
  private:
     PackageList m_list;
     PackageModel m_model{m_list};

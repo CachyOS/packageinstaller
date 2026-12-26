@@ -84,6 +84,15 @@ struct PackageView {
     std::string_view installed_repo{};
 };
 
+/// One sync repository that offers a package.
+struct SourceVersion {
+    std::string_view repo;
+    std::string_view version;
+    /// The highest version among the sources; on a tie the first repository keeps it.
+    /// Only set when more than one repository offers the package.
+    bool newest{};
+};
+
 enum class Operation : std::uint8_t {
     Install,
     Remove,
@@ -129,6 +138,10 @@ class Handle final {
     /// Visit each name once in repository and cache order, with its installed state.
     /// The first repository wins. Foreign packages follow in local cache order.
     void for_each_package(std::function_ref<void(const PackageView&)> visit) const;
+
+    /// Every sync repository that offers `name`, in repository order, also the ones
+    /// `for_each_package` shadows. The views stay valid while the handle is open.
+    [[nodiscard]] auto sources(std::string_view name) const -> std::vector<SourceVersion>;
 
     /// Dependencies unresolved by installed packages, configured repositories or AssumeInstalled.
     [[nodiscard]] auto unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string>;

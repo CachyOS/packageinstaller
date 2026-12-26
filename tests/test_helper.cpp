@@ -28,6 +28,8 @@ class TestHelper : public QObject {
         QTest::addColumn<QStringList>("args");
         QTest::addColumn<QString>("pacman");
         QTest::newRow("install") << QStringList{u"install"_s, u"foo"_s, u"bar"_s} << u"-S --noconfirm --needed -- foo bar"_s;
+        QTest::newRow("install from a repository")
+            << QStringList{u"install"_s, u"chaotic-aur/foo"_s, u"bar"_s} << u"-S --noconfirm --needed -- chaotic-aur/foo bar"_s;
         QTest::newRow("remove") << QStringList{u"remove"_s, u"foo"_s} << u"-Rs --noconfirm -- foo"_s;
         QTest::newRow("remove many") << QStringList{u"remove"_s, u"foo"_s, u"bar"_s} << u"-Rs --noconfirm -- foo bar"_s;
         QTest::newRow("paru sync") << QStringList{u"pacman"_s, u"--sync"_s, u"--needed"_s, u"--"_s, u"core/foo"_s}
@@ -99,6 +101,9 @@ class TestHelper : public QObject {
 
     void rejectsBadInput() {
         for (const auto& args : {QStringList{}, QStringList{u"unlock"_s}, QStringList{u"install"_s, u"-x"_s},
+                 QStringList{u"install"_s, u"core/-x"_s}, QStringList{u"install"_s, u"aurweb/foo"_s},
+                 QStringList{u"install"_s, u"core/"_s}, QStringList{u"install"_s, u"/foo"_s},
+                 QStringList{u"install"_s, u"core/foo/bar"_s}, QStringList{u"install"_s, u"core/foo bar"_s},
                  QStringList{u"replace"_s, u"install"_s, u"--"_s, u"foo"_s},
                  QStringList{u"replace"_s, u"install"_s, u"old"_s, u"--"_s},
                  QStringList{u"replace"_s, u"install"_s, u"old"_s, u"--"_s, u"--ask=4"_s},

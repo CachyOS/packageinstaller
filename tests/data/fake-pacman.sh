@@ -1,7 +1,16 @@
 #!/bin/sh
 if [ "${0##*/}" = pacman-conf ]; then
-    [ "$*" = HookDir ] || exit 1
-    printf '%s\n' "${0%/*}/my hooks" "${0%/*}/missing"
+    case "$*" in
+    HookDir)
+        printf '%s\n' "${0%/*}/my hooks" "${0%/*}/missing"
+        ;;
+    --repo-list)
+        printf '%s\n' core extra chaotic-aur
+        ;;
+    *)
+        exit 1
+        ;;
+    esac
     exit 0
 fi
 ignored=$(awk '/^SigIgn:/ { print $2 }' "/proc/$$/status")

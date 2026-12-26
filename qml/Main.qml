@@ -457,6 +457,7 @@ ApplicationWindow {
         DetailsPage {
             onBack: root.back()
             onOpenPackage: name => root.openPackage(name)
+            onOpenAur: item => root.openPage(aurDetailsPage, {"item": item})
             onShowUpdates: root.show("updates")
         }
     }

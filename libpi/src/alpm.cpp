@@ -268,6 +268,27 @@ void Handle::for_each_package(std::function_ref<void(const PackageView&)> visit)
     }
 }
 
+auto Handle::sources(std::string_view name) const -> std::vector<SourceVersion> {
+    const std::string key{name};
+    std::vector<SourceVersion> found;
+    detail::for_each_item<alpm_db_t>(alpm_get_syncdbs(m_raw.get()), [&](alpm_db_t* db) {
+        if (auto* pkg = alpm_db_get_pkg(db, key.c_str())) {
+            found.push_back({.repo = detail::text_of(alpm_db_get_name(db)), .version = detail::text_of(alpm_pkg_get_version(pkg))});
+        }
+    });
+    if (found.size() > 1) {
+        // the views point at libalpm's strings, so they end in '\0' as vercmp expects
+        auto* newest = &found.front();
+        for (auto& entry : found | std::views::drop(1)) {
+            if (vercmp(entry.version.data(), newest->version.data()) > 0) {
+                newest = &entry;
+            }
+        }
+        newest->newest = true;
+    }
+    return found;
+}
+
 auto Handle::unsatisfied(std::span<const std::string> depends) const -> std::vector<std::string> {
     auto* handle    = m_raw.get();
     auto* local     = alpm_get_localdb(handle);

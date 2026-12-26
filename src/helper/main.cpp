@@ -65,6 +65,9 @@ constexpr std::array kParuOptions{
 using Args      = std::vector<std::string>;
 using Arguments = std::span<const std::string_view>;
 
+// defined further down, next to the guard that also uses it
+auto program_path(const char* program) noexcept -> std::string;
+
 /// What the helper starts: the program and its argv, argv[0] included.
 struct Command {
     const char* program;
@@ -125,6 +128,46 @@ auto with_package_names(Args args, Arguments names) noexcept -> std::optional<Ar
     return args;
 }
 
+/// The sync repositories of pacman.conf, for checking "repo/name" targets against.
+auto configured_repos() noexcept -> std::optional<std::vector<std::string>> {
+    const auto listed = pi::utils::run({program_path("/usr/bin/pacman-conf"), "--repo-list"}, {.timeout = std::chrono::seconds{10}});
+    if (!listed.ok() || listed.output.empty()) {
+        return std::nullopt;
+    }
+    std::vector<std::string> repos;
+    for (const auto line : listed.output | std::views::split('\n')) {
+        const std::string_view repo{line};
+        if (!repo.empty()) {
+            repos.emplace_back(repo);
+        }
+    }
+    return repos;
+}
+
+/// Like with_package_names, but a target may also pick its repository as "repo/name".
+auto with_install_targets(Args args, Arguments names) noexcept -> std::optional<Args> {
+    if (names.empty()) {
+        return usage();
+    }
+    std::optional<std::vector<std::string>> repos;  // read only when a target names a repository
+    args.emplace_back("--");
+    for (const auto name : names) {
+        if (!is_repo_target(name)) {
+            return refuse("invalid package name", name);
+        }
+        if (const auto slash = name.find('/'); slash != std::string_view::npos) {
+            if (!repos && !(repos = configured_repos())) {
+                return refuse("cannot list the repositories of", "pacman.conf");
+            }
+            if (!std::ranges::contains(*repos, name.substr(0, slash))) {
+                return refuse("unknown repository in target", name);
+            }
+        }
+        args.emplace_back(name);
+    }
+    return args;
+}
+
 auto paru_target(std::string_view operation, std::string_view target) noexcept -> std::optional<std::string> {
     if (operation == "--upgrade"sv) {
         return resolve_package_file(target);
@@ -167,7 +210,7 @@ auto pacman_for_paru(Arguments arguments) noexcept -> std::optional<Args> {
 
 auto pacman_args(std::string_view verb, Arguments rest) noexcept -> std::optional<Args> {
     if (verb == "install"sv) {
-        return with_package_names({"pacman", "-S", "--noconfirm", "--needed"}, rest);
+        return with_install_targets({"pacman", "-S", "--noconfirm", "--needed"}, rest);
     }
     if (verb == "mark-dependencies"sv) {
         return with_package_names({"pacman", "-D", "--asdeps"}, rest);

@@ -5,6 +5,8 @@
 #include "pi/alpm.hpp"
 #include "pi/pacman_conf.hpp"
 
+#include <algorithm>  // for ranges::any_of
+#include <array>      // for array
 #include <string_view>
 #include <unordered_map>
 
@@ -80,6 +82,44 @@ std::int32_t vercmp(const QString& a, const QString& b) {
 auto unsatisfied(const QStringList& depends) -> QStringList {
     const auto handle = pi::alpm::Handle::open();
     return handle ? qt_utils::to_qstring_list(handle->unsatisfied(qt_utils::to_std_strings(depends))) : depends;
+}
+
+auto sources(const QString& name) -> QList<PackageSource> {
+    const auto handle = pi::alpm::Handle::open();
+    QList<PackageSource> result;
+    if (!handle) {
+        return result;
+    }
+    const auto key = name.toUtf8();
+    for (const auto& source : handle->sources(key.constData())) {
+        result.append({.repo = qt_utils::to_qstring(source.repo), .version = qt_utils::to_qstring(source.version), .newest = source.newest});
+    }
+    return result;
+}
+
+auto baselineVersion(const Package& pkg) -> QString {
+    return pkg.installed() && vercmp(pkg.installedVersion, pkg.version) > 0 ? pkg.installedVersion : pkg.version;
+}
+
+auto suggestedSource(const QList<PackageSource>& sources, const QString& name, const QString& baseline) -> int {
+    // a VCS package builds the newest source code: its named version says nothing
+    static const std::array vcs{"-git"_L1, "-svn"_L1, "-hg"_L1, "-bzr"_L1, "-cvs"_L1, "-darcs"_L1, "-fossil"_L1};
+    if (std::ranges::any_of(vcs, [&](const auto& suffix) { return name.endsWith(suffix); })) {
+        return -1;
+    }
+    int pick = -1;
+    for (int i = 0; i < sources.size(); ++i) {
+        const auto& source = sources.at(i);
+        if (source.preferred || (!baseline.isEmpty() && vercmp(source.version, baseline) <= 0)) {
+            continue;
+        }
+        // a strict comparison keeps the first of a tie: the earlier repository,
+        // and any repository over the AUR row behind them
+        if (pick < 0 || vercmp(source.version, sources.at(pick).version) > 0) {
+            pick = i;
+        }
+    }
+    return pick;
 }
 
 auto load() -> std::expected<Databases, QString> {

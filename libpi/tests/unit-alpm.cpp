@@ -134,6 +134,70 @@ TEST_CASE("catalog keeps the recorded install source independent of the sync win
     CHECK_EQ(actual, expected);
 }
 
+TEST_CASE("sources lists every repository that offers a package")
+{
+    pi::tests::AlpmDb db;
+    db.repo("preferred", {{.name = "foo", .version = "2-1"}, {.name = "solo"}, {.name = "tied", .version = "2-1"}});
+    db.repo("fallback", {{.name = "foo", .version = "3-1"}, {.name = "tied", .version = "2-1"}});
+    const auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+
+    const auto foo = handle->sources("foo");
+    REQUIRE_EQ(foo.size(), 2);
+    CHECK_EQ(foo.front().repo, "preferred");
+    CHECK_EQ(foo.front().version, "2-1");
+    CHECK_FALSE(foo.front().newest);
+    CHECK_EQ(foo.back().repo, "fallback");
+    CHECK_EQ(foo.back().version, "3-1");
+    CHECK(foo.back().newest);
+
+    // a tie keeps the mark at the first repository
+    const auto tied = handle->sources("tied");
+    REQUIRE_EQ(tied.size(), 2);
+    CHECK(tied.front().newest);
+    CHECK_FALSE(tied.back().newest);
+
+    // one source only: nothing is marked
+    const auto solo = handle->sources("solo");
+    REQUIRE_EQ(solo.size(), 1);
+    CHECK_EQ(solo.front().repo, "preferred");
+    CHECK_FALSE(solo.front().newest);
+
+    CHECK(handle->sources("missing").empty());
+}
+
+TEST_CASE("a plan can install the version of a chosen repository")
+{
+    using pi::alpm::Operation;
+    using Names = std::vector<std::string>;
+    pi::tests::AlpmDb db;
+    db.local({.name = "foo", .version = "1-1"});
+    db.repo("preferred", {{.name = "foo", .version = "2-1"}});
+    db.repo("fallback", {{.name = "foo", .version = "3-1"}, {.name = "bar"}});
+    auto handle = pi::alpm::Handle::open(db.config);
+    REQUIRE(handle);
+
+    const auto chosen = handle->plan(Operation::Install, Names{"fallback/foo"});
+    REQUIRE(chosen);
+    REQUIRE_EQ(chosen->add.size(), 1);
+    CHECK_EQ(chosen->add.front().version, "3-1");
+    CHECK(chosen->add.front().requested);
+
+    // the plain name keeps resolving to the first repository
+    const auto plain = handle->plan(Operation::Install, Names{"foo"});
+    REQUIRE(plain);
+    REQUIRE_EQ(plain->add.size(), 1);
+    CHECK_EQ(plain->add.front().version, "2-1");
+
+    CHECK(handle->plan(Operation::Install, Names{"fallback/bar"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"unknown/foo"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"fallback/unknown"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"fallback/"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"/foo"}));
+    CHECK_FALSE(handle->plan(Operation::Install, Names{"fallback/foo/bar"}));
+    CHECK_FALSE(handle->plan(Operation::Remove, Names{"fallback/foo"}));
+}
+
 TEST_CASE("TextList")
 {
     CHECK(pi::alpm::TextList<const char>{}.to<std::vector<std::string>>().empty());

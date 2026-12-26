@@ -100,6 +100,10 @@ void Backend::setAurEnabled(bool enabled) {
             m_selection.aur.clear();
             emit selectionChanged();
         }
+        if (!m_sourceAur.name.isEmpty()) {
+            m_sourceAur = {};
+            rebuildSources();
+        }
     }
 }
 
@@ -371,6 +375,76 @@ void Backend::removeSelected() {
 
 void Backend::install(const QString& name) {
     installMany({name});
+}
+
+void Backend::installFromRepo(const QString& repo, const QString& name) {
+    m_transaction.prepare(Transaction::Install, {repo + u'/' + name});
+}
+
+void Backend::requestSources(const QString& name) {
+    if (name.isEmpty() || (m_sourcesFor == name && m_sourcesRevision == m_revision)) {
+        return;
+    }
+    const bool renamed = m_sourcesFor != name;
+    m_sourcesFor       = name;
+    m_sourcesRevision  = m_revision;
+    m_syncSources.clear();
+    m_sourceAur = {};
+    // hide the previous package's sources until the new ones arrive
+    rebuildSources();
+    const auto generation = ++m_sourcesGeneration;
+    if (renamed) {
+        emit sourcesChanged();
+    }
+    // opens its own libalpm handle, so it may run in the background
+    QtConcurrent::run([name] { return alpmdb::sources(name); }).then(this, [this, name, generation](QList<PackageSource> found) {
+        releaseFreedMemory();  // the databases read for the lookup
+        if (generation != m_sourcesGeneration) {
+            return;
+        }
+        if (const auto* pkg = m_list.find(name); pkg != nullptr) {
+            const auto baseline = alpmdb::baselineVersion(*pkg);
+            for (auto& source : found) {
+                source.preferred = source.repo == pkg->repo;
+                source.newer     = alpmdb::vercmp(source.version, baseline) > 0;
+            }
+        }
+        m_syncSources = found;
+        rebuildSources();
+    });
+    if (m_aurEnabled) {
+        m_aur.lookup(name, [this, generation](const AurPackage& found) {
+            if (generation != m_sourcesGeneration) {
+                return;
+            }
+            m_sourceAur = found;
+            rebuildSources();
+        });
+    }
+}
+
+void Backend::rebuildSources() {
+    auto all = m_syncSources;
+    if (!m_sourceAur.name.isEmpty()) {
+        PackageSource aur{.repo = u"aur"_s, .version = m_sourceAur.version, .aur = true};
+        if (!all.isEmpty() && std::ranges::all_of(all, [&](const auto& source) { return alpmdb::vercmp(aur.version, source.version) > 0; })) {
+            std::ranges::for_each(all, [](auto& source) { source.newest = false; });
+            aur.newest = true;
+        }
+        all.append(aur);
+    }
+    int suggested = -1;
+    if (const auto* pkg = m_list.find(m_sourcesFor); pkg != nullptr) {
+        // newer than both what is installed and what a plain install or update would get
+        // the review page does not build what the repositories have, so then the AUR, which
+        // is the last entry, is only listed
+        suggested = alpmdb::suggestedSource(m_sourceAur.inRepos ? m_syncSources : all, m_sourcesFor, alpmdb::baselineVersion(*pkg));
+    }
+    if (all != m_sources || suggested != m_suggested) {
+        m_sources   = all;
+        m_suggested = suggested;
+        emit sourcesChanged();
+    }
 }
 
 void Backend::installMany(const QStringList& names) {

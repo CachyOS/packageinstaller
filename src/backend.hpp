@@ -47,6 +47,15 @@ class Backend : public QObject {
     Q_PROPERTY(bool appImagesEnabled READ appImagesEnabled WRITE setAppImagesEnabled NOTIFY appImagesEnabledChanged FINAL)
     /// The app was started with an AppImage file to add.
     Q_PROPERTY(bool hasStartupFile READ hasStartupFile NOTIFY startupFileChanged FINAL)
+    /// The sources of the package `requestSources` was last asked for, each repository
+    /// that has it with its version, plus the AUR when it is enabled and has it too.
+    Q_PROPERTY(QList<PackageSource> sources READ sources NOTIFY sourcesChanged FINAL)
+    /// The package `sources` belongs to.
+    Q_PROPERTY(QString sourcesFor READ sourcesFor NOTIFY sourcesChanged FINAL)
+    /// The AUR record behind the AUR source, to open its review page with.
+    Q_PROPERTY(AurPackage sourceAur READ sourceAur NOTIFY sourcesChanged FINAL)
+    /// The one source to suggest switching to (index into `sources`), or -1.
+    Q_PROPERTY(int suggestedSource READ suggestedSource NOTIFY sourcesChanged FINAL)
     Q_PROPERTY(QStringList selectedInstall READ selectedInstall NOTIFY selectionChanged FINAL)
     Q_PROPERTY(QStringList selectedRemove READ selectedRemove NOTIFY selectionChanged FINAL)
     /// AUR packages selected for building; each one is reviewed before it is built.
@@ -86,6 +95,10 @@ class Backend : public QObject {
     /// The file from the command line; handed out once.
     Q_INVOKABLE QUrl takeStartupFile();
 
+    QList<PackageSource> sources() const { return m_sources; }
+    QString sourcesFor() const { return m_sourcesFor; }
+    AurPackage sourceAur() const { return m_sourceAur; }
+    int suggestedSource() const { return m_suggested; }
     QStringList selectedInstall() const { return m_selection.install; }
     QStringList selectedRemove() const { return m_selection.remove; }
     QList<AurPackage> selectedAur() const { return m_selection.aur; }
@@ -105,6 +118,11 @@ class Backend : public QObject {
     Q_INVOKABLE Package package(const QString& name) const;
 
     Q_INVOKABLE void install(const QString& name);
+    /// Installs or switches to the version of `name` from the repository `repo`,
+    /// through the normal plan, confirm and password flow.
+    Q_INVOKABLE void installFromRepo(const QString& repo, const QString& name);
+    /// Fills `sources` for `name` in the background; skipped when it is current already.
+    Q_INVOKABLE void requestSources(const QString& name);
     Q_INVOKABLE void remove(const QString& name);
     Q_INVOKABLE void upgradeAll();
     /// Sorts the mirror lists by speed with cachyos-rate-mirrors.
@@ -125,6 +143,7 @@ class Backend : public QObject {
     void loadingChanged();
     void revisionChanged();
     void curatedChanged();
+    void sourcesChanged();
     void checkingUpdatesChanged();
     void aurEnabledChanged();
     void paruAvailableChanged();
@@ -146,6 +165,8 @@ class Backend : public QObject {
     void markUpdates(const QHash<QString, QString>& newVersions);
     void installMany(const QStringList& names);
     void removeMany(const QStringList& names);
+    /// Joins the sync sources with the AUR one into `sources` and announces the change.
+    void rebuildSources();
     /// Stores a setting and announces it. Returns false when nothing changed.
     bool store(bool& member, bool value, const QString& key, void (Backend::*changed)());
 
@@ -164,6 +185,13 @@ class Backend : public QObject {
     catalog::CuratedList m_curatedList;
     QList<CuratedSection> m_curated;
     QHash<QString, QString> m_newVersions;  ///< name and new version, as checkupdates last listed them
+    QList<PackageSource> m_sources;
+    QList<PackageSource> m_syncSources;  ///< the repository part of `m_sources`
+    AurPackage m_sourceAur;
+    QString m_sourcesFor;
+    int m_sourcesRevision   = 0;  ///< the package list revision the sources were requested at
+    int m_sourcesGeneration = 0;  ///< answers of older requests are dropped
+    int m_suggested         = -1;  ///< index into m_sources to suggest, or -1
     QString m_error;
     int m_revision         = 0;
     bool m_loading         = false;

@@ -177,6 +177,9 @@ class AurClient : public QObject {
     QString changesNote() const { return m_changesNote; }
 
     Q_INVOKABLE void search(const QString& query);
+    /// The AUR record of `name` alone, or an empty package when the AUR does not have it.
+    /// For the sources list of a details page; `done` runs on this thread.
+    void lookup(const QString& name, std::function<void(const AurPackage& found)> done);
     /// Fetches the package record and clones the package for review. What is shown is read
     /// from that checkout, and the same checkout is what gets built. For an update the whole
     /// history is cloned, to show what changed since the installed version.
