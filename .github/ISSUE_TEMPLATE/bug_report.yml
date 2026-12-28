@@ -3,6 +3,12 @@ description: Report a bug or regression in CachyOS Package Installer
 title: "[BUG] "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Name the action and what went wrong in the title. Skip risky steps.
+        For unusual setups, explain who is affected and check with a
+        maintainer here before writing a fix.
   - type: checkboxes
     id: preflight
     attributes:
@@ -43,7 +49,11 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Include the exact package name, Flatpak app ID or AppImage download link if relevant.
+      description: |
+        Include the package name, Flatpak ID or public AppImage link.
+        When safe and feasible, paste or attach the smallest example you
+        tested, or link it. A command, short config or exact UI steps count.
+        Remove secrets and unrelated setup. How often does it fail?
       placeholder: |
         1. Open …
         2. Search for …
@@ -63,7 +73,10 @@ body:
     id: actual
     attributes:
       label: Actual behavior
-      description: What happened instead? Include the exact error message or a screenshot. For a regression, mention the last working version if known.
+      description: |
+        What changed on screen or on disk? Quote the first error or attach
+        a screenshot.
+        For a regression, mention the last working version if known.
     validations:
       required: true
 
@@ -74,7 +87,8 @@ body:
       description: |
         For a failed transaction, select **Show details** and then **Copy log**.
         For a startup issue or crash, run `cachyos-pi` in a terminal and paste the output.
-        Remove any private information before posting.
+        Include the failed step and a few lines around the first error.
+        Remove credentials, private URLs and identifying details.
       render: text
 
   - type: textarea
