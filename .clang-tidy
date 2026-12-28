@@ -1,0 +1,61 @@
+Checks: '-*,
+         bugprone-*,
+         cert-*,
+         clang-analyzer-*,
+         concurrency-*,
+         cppcoreguidelines-*,
+         fuchsia-multiple-inheritance,
+         google-*,
+         misc-*,
+         modernize-*,
+         performance-*,
+         readability-*,
+         -bugprone-easily-swappable-parameters,
+         -bugprone-exception-escape,
+         -bugprone-unchecked-optional-access,
+         -cert-dcl58-cpp,
+         -cert-err58-cpp,
+         -cert-env33-c,
+         -cert-err33-c,
+         -clang-analyzer-optin.cplusplus.VirtualCall,
+         -cppcoreguidelines-avoid-c-arrays,
+         -cppcoreguidelines-avoid-const-or-ref-data-members,
+         -cppcoreguidelines-owning-memory,
+         -cppcoreguidelines-avoid-magic-numbers,
+         -cppcoreguidelines-avoid-non-const-global-variables,
+         -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+         -cppcoreguidelines-pro-bounds-constant-array-index,
+         -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+         -cppcoreguidelines-pro-type-reinterpret-cast,
+         -cppcoreguidelines-pro-type-union-access,
+         -misc-include-cleaner,
+         -misc-no-recursion,
+         -modernize-avoid-c-arrays,
+         -modernize-use-trailing-return-type,
+         -performance-move-const-arg,
+         -performance-unnecessary-value-param,
+         -readability-else-after-return,
+         -readability-function-cognitive-complexity,
+         -readability-identifier-length,
+         -readability-implicit-bool-conversion,
+         -readability-magic-numbers,
+         -readability-named-parameter,
+         -readability-uppercase-literal-suffix,
+         -readability-use-anyofallof'
+FormatStyle: 'file'
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|/)(src|libpi|tests)/'
+ExcludeHeaderFilterRegex: '(^|/)(third_party|_deps|CPM|\.cpm|[^/]*_autogen)/'
+
+CheckOptions:
+  - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
+    value: '1'
+  - key: readability-redundant-access-specifiers.CheckFirstDeclaration
+    value: '1'
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
