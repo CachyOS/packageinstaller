@@ -1,0 +1,19 @@
+name: Set up build
+description: Install build and lint dependencies and cache CPM sources
+
+runs:
+  using: composite
+  steps:
+    - name: Install dependencies
+      shell: bash
+      run: |
+        pacman -Syu --noconfirm --needed --disable-sandbox-network \
+          cmake ninja clang llvm python qt6-base qt6-declarative qt6-tools \
+          appstream-qt elfutils vulkan-headers
+        echo "CPM_SOURCE_CACHE=$GITHUB_WORKSPACE/.cpm" >> "$GITHUB_ENV"
+
+    - uses: actions/cache@v6
+      with:
+        path: .cpm
+        key: cpm-${{ hashFiles('**/CMakeLists.txt', 'cmake/**') }}
+        restore-keys: cpm-
