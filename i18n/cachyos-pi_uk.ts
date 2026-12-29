@@ -13,6 +13,14 @@
         <source>Installed</source>
         <translation>Встановлено</translation>
     </message>
+    <message>
+        <source>Will be removed</source>
+        <translation>Буде вилучено</translation>
+    </message>
+    <message>
+        <source>Will be installed</source>
+        <translation>Буде встановлено</translation>
+    </message>
 </context>
 <context>
     <name>AppImageClient</name>
@@ -782,6 +790,42 @@
         <source>Skip and install %n package(s)</source>
         <translation><numerusform>Пропустити й встановити %n пакунок</numerusform><numerusform>Пропустити й встановити %n пакунки</numerusform><numerusform>Пропустити й встановити %n пакунків</numerusform></translation>
     </message>
+    <message>
+        <source>%1 → newest commit</source>
+        <translation>%1 → найновіший коміт</translation>
+    </message>
+    <message>
+        <source>In removal</source>
+        <translation>У списку вилучення</translation>
+    </message>
+    <message>
+        <source>Add to removal</source>
+        <translation>Додати до вилучення</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Вибрано</translation>
+    </message>
+    <message>
+        <source>Add to install</source>
+        <translation>Додати до встановлення</translation>
+    </message>
+    <message>
+        <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the changes as well.</source>
+        <translation>Автоматична перевірка позначила наведені нижче пункти. Вона знає лише поширені прийоми й не може гарантувати, що пакунок безпечний, тому прочитайте й самі зміни.</translation>
+    </message>
+    <message>
+        <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the changes.</source>
+        <translation>Автоматична перевірка не виявила нічого незвичного. Вона знає лише поширені прийоми й не може гарантувати, що пакунок безпечний, тому все одно прочитайте зміни.</translation>
+    </message>
+    <message>
+        <source>The whole script as it is now, for reference. Only the changes above are new since version %1.</source>
+        <translation>Увесь скрипт у поточному вигляді, для довідки. Нове порівняно з версією %1 — лише зміни вище.</translation>
+    </message>
+    <message>
+        <source>I have read the changes and trust them</source>
+        <translation>Я прочитав(-ла) зміни та довіряю їм</translation>
+    </message>
 </context>
 <context>
     <name>AurPage</name>
@@ -874,6 +918,22 @@
         <location filename="../qml/AurPage.qml" line="95" />
         <source>No AUR packages match “%1”.</source>
         <translation>Немає пакунків AUR, що відповідають «%1».</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Вибрати</translation>
+    </message>
+    <message>
+        <source>%1 → newest commit</source>
+        <translation>%1 → найновіший коміт</translation>
+    </message>
+    <message>
+        <source>Update from %1 to the newest commit of its source</source>
+        <translation>Оновити з %1 до найновішого коміту джерела</translation>
     </message>
 </context>
 <context>
@@ -991,6 +1051,14 @@
         <source>Try the AUR tab for community packages.</source>
         <translation>Спробуйте вкладку AUR, щоб знайти пакунки спільноти.</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Вибрати</translation>
+    </message>
 </context>
 <context>
     <name>DetailsHero</name>
@@ -1066,6 +1134,30 @@
         <location filename="../qml/DetailsPage.qml" line="112" />
         <source>Depends on</source>
         <translation>Залежить від</translation>
+    </message>
+    <message>
+        <source>In removal</source>
+        <translation>У списку вилучення</translation>
+    </message>
+    <message>
+        <source>Add to removal</source>
+        <translation>Додати до вилучення</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Вибрано</translation>
+    </message>
+    <message>
+        <source>Add to install</source>
+        <translation>Додати до встановлення</translation>
+    </message>
+    <message>
+        <source>Build date</source>
+        <translation>Дата збирання</translation>
+    </message>
+    <message>
+        <source>Install date</source>
+        <translation>Дата встановлення</translation>
     </message>
 </context>
 <context>
@@ -1287,6 +1379,66 @@
         <source>Show all %1</source>
         <translation>Показати все (%1)</translation>
     </message>
+    <message>
+        <source>Audio</source>
+        <translation>Аудіо</translation>
+    </message>
+    <message>
+        <source>Browsers</source>
+        <translation>Браузери</translation>
+    </message>
+    <message>
+        <source>Communication</source>
+        <translation>Спілкування</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Розробка</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Ігри</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Графіка</translation>
+    </message>
+    <message>
+        <source>Hardware Tools</source>
+        <translation>Інструменти для обладнання</translation>
+    </message>
+    <message>
+        <source>Internet</source>
+        <translation>Інтернет</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Пошта</translation>
+    </message>
+    <message>
+        <source>Multimedia</source>
+        <translation>Мультимедіа</translation>
+    </message>
+    <message>
+        <source>Office</source>
+        <translation>Офіс</translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation>Безпека</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Система</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Відео</translation>
+    </message>
+    <message>
+        <source>Virtualization</source>
+        <translation>Віртуалізація</translation>
+    </message>
 </context>
 <context>
     <name />
@@ -1353,6 +1505,14 @@
         <location filename="../qml/Look.qml" line="382" />
         <source>Note</source>
         <translation>Примітка</translation>
+    </message>
+    <message>
+        <source>Custom theme · %1</source>
+        <translation>Власна тема · %1</translation>
+    </message>
+    <message>
+        <source>Custom theme</source>
+        <translation>Власна тема</translation>
     </message>
 </context>
 <context>
@@ -1554,6 +1714,34 @@
         <location filename="../qml/SettingsPage.qml" line="176" />
         <source>Install cachyos-rate-mirrors</source>
         <translation>Встановити cachyos-rate-mirrors</translation>
+    </message>
+    <message>
+        <source>Transparent background</source>
+        <translation>Прозоре тло</translation>
+    </message>
+    <message>
+        <source>Show the desktop through the window and sidebar. Your compositor controls the blur.</source>
+        <translation>Показувати стільницю крізь вікно та бічну панель. Розмиттям керує ваш композитор.</translation>
+    </message>
+    <message>
+        <source>Restart the app to enable transparency.</source>
+        <translation>Перезапустіть програму, щоб увімкнути прозорість.</translation>
+    </message>
+    <message>
+        <source>Background opacity</source>
+        <translation>Непрозорість тла</translation>
+    </message>
+    <message>
+        <source>Drag the slider or enter a percentage. Lower values show more of the desktop.</source>
+        <translation>Перетягніть повзунок або введіть відсоток. Що менше значення, то краще видно стільницю.</translation>
+    </message>
+    <message>
+        <source>Background opacity in percent</source>
+        <translation>Непрозорість тла у відсотках</translation>
+    </message>
+    <message>
+        <source>Reload themes</source>
+        <translation>Перезавантажити теми</translation>
     </message>
 </context>
 <context>
@@ -1769,6 +1957,42 @@ The operation failed (exit code %1).
 Операція не вдалася (код виходу %1).
 </translation>
     </message>
+    <message numerus="yes">
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Встановити %n пакунок</numerusform>
+            <numerusform>Встановити %n пакунки</numerusform>
+            <numerusform>Встановити %n пакунків</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Вилучити %n пакунок</numerusform>
+            <numerusform>Вилучити %n пакунки</numerusform>
+            <numerusform>Вилучити %n пакунків</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Replace and update</source>
+        <translation>Замінити й оновити</translation>
+    </message>
+    <message>
+        <source>Replace and install</source>
+        <translation>Замінити й встановити</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 cannot be removed: %n installed package(s) depend on them.</source>
+        <translation>
+            <numerusform>%1 не можна вилучити: від них залежить %n встановлений пакунок.</numerusform>
+            <numerusform>%1 не можна вилучити: від них залежать %n встановлені пакунки.</numerusform>
+            <numerusform>%1 не можна вилучити: від них залежать %n встановлених пакунків.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Packages were installed, but the optional add-ons could not be marked as dependencies.</source>
+        <translation>Пакунки встановлено, але не вдалося позначити необов’язкові доповнення як залежності.</translation>
+    </message>
 </context>
 <context>
     <name>TransactionDialog</name>
@@ -1831,6 +2055,46 @@ The operation failed (exit code %1).
         <location filename="../qml/TransactionDialog.qml" line="287" />
         <source>Close</source>
         <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Conflicting packages to remove: %1</source>
+        <translation>Конфліктні пакунки, які буде вилучено: %1</translation>
+    </message>
+    <message>
+        <source>Optional add-ons</source>
+        <translation>Необов’язкові доповнення</translation>
+    </message>
+    <message>
+        <source>%1 of %2 selected</source>
+        <translation>Вибрано %1 з %2</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>Рекомендовано</translation>
+    </message>
+    <message>
+        <source>Package changes</source>
+        <translation>Зміни пакунків</translation>
+    </message>
+    <message>
+        <source>Updating…</source>
+        <translation>Оновлення…</translation>
+    </message>
+    <message>
+        <source>Replaced</source>
+        <translation>Замінено</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Вилучення</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Оновлення</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Встановлення</translation>
     </message>
 </context>
 <context>
@@ -2231,6 +2495,91 @@ The operation failed (exit code %1).
         <location filename="../src/pkgscan.cpp" line="858" />
         <source>Hardly anybody uses this package</source>
         <translation>Цим пакунком майже ніхто не користується</translation>
+    </message>
+</context>
+<context>
+    <name>PackageRow</name>
+    <message>
+        <source>Will be removed</source>
+        <translation>Буде вилучено</translation>
+    </message>
+    <message>
+        <source>Will be installed</source>
+        <translation>Буде встановлено</translation>
+    </message>
+</context>
+<context>
+    <name>SelectToggle</name>
+    <message>
+        <source>Deselect %1</source>
+        <translation>Зняти вибір: %1</translation>
+    </message>
+    <message>
+        <source>Select %1</source>
+        <translation>Вибрати %1</translation>
+    </message>
+    <message>
+        <source>Remove from selection</source>
+        <translation>Прибрати з вибраного</translation>
+    </message>
+    <message>
+        <source>Add to removal</source>
+        <translation>Додати до вилучення</translation>
+    </message>
+    <message>
+        <source>Add to install</source>
+        <translation>Додати до встановлення</translation>
+    </message>
+</context>
+<context>
+    <name>SelectionBar</name>
+    <message numerus="yes">
+        <source>%n package(s) selected</source>
+        <translation>
+            <numerusform>Вибрано %n пакунок</numerusform>
+            <numerusform>Вибрано %n пакунки</numerusform>
+            <numerusform>Вибрано %n пакунків</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Remove (%1)</source>
+        <translation>Вилучити (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>Вилучити %n пакунок</numerusform>
+            <numerusform>Вилучити %n пакунки</numerusform>
+            <numerusform>Вилучити %n пакунків</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Install (%1)</source>
+        <translation>Встановити (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>Встановити %n пакунок</numerusform>
+            <numerusform>Встановити %n пакунки</numerusform>
+            <numerusform>Встановити %n пакунків</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Review AUR (%1)</source>
+        <translation>Переглянути AUR (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Review %n AUR package(s)</source>
+        <translation>
+            <numerusform>Переглянути %n пакунок AUR</numerusform>
+            <numerusform>Переглянути %n пакунки AUR</numerusform>
+            <numerusform>Переглянути %n пакунків AUR</numerusform>
+        </translation>
     </message>
 </context>
 </TS>
