@@ -188,10 +188,9 @@ class AurClient : public QObject {
     /// Why `names` cannot be built as they are, or an empty string. `verifyContents` hashes
     /// every file instead of comparing sizes and modification times.
     Q_INVOKABLE [[nodiscard]] QString blockedReason(const QStringList& names, bool verifyContents = false) const;
-    /// The reviewed checkouts of `names`, verified file by file, or why they cannot be built.
-    [[nodiscard]] std::expected<QStringList, QString> buildDirectories(const QStringList& names) const;
-    /// An empty directory to run the build from.
-    [[nodiscard]] QString buildWorkingDirectory() const;
+    /// Moves the reviewed checkouts of `names`, verified file by file, to a new directory,
+    /// or says why they cannot be built.
+    [[nodiscard]] std::expected<QString, QString> prepareBuild(const QStringList& names);
     /// Re-evaluates the installed state after a transaction.
     void refreshInstalled();
     /// Asks the AUR for the current versions of the installed packages that are in no repository.
