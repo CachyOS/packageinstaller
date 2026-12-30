@@ -461,6 +461,7 @@ Item {
                     id: lookUp
                     enabled: linkField.text.trim().length > 0 && !root.client.lookingUp
                     tone: "soft"
+                    //: Button that fetches the latest release info from the entered GitHub repository URL
                     text: qsTr("Look up")
                     onClicked: root.client.lookUp(linkField.text)
                 }
@@ -497,6 +498,7 @@ Item {
 
                 PlainText {
                     width: githubBody.width
+                    //: %1 is the release tag/version; %2 is the GitHub repository (owner/project)
                     text: qsTr("Release %1 of %2").arg(root.client.offer.release).arg(root.client.offer.source)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight

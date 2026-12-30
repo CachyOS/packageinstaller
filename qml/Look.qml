@@ -129,7 +129,16 @@ QtObject {
     }
 
     function severityLabel(severity: string): string {
-        return severity === "danger" ? qsTr("Dangerous") : severity === "warning" ? qsTr("Check") : qsTr("Note")
+        if (severity === "danger") {
+            //: PKGBUILD scan severity badge (highest level)
+            return qsTr("Dangerous")
+        }
+        if (severity === "warning") {
+            //: PKGBUILD scan severity badge (middle level)
+            return qsTr("Check")
+        }
+        //: PKGBUILD scan severity badge (lowest level)
+        return qsTr("Note")
     }
 
     function formatSize(bytes: real): string {
