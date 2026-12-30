@@ -101,8 +101,10 @@ void PackageFilter::setQuery(const QString& query) {
         return;
     }
     refilter([&] {
-        m_query  = trimmed;
-        m_needle = isAscii(trimmed) ? trimmed.toLower() : QString();
+        m_query      = trimmed;
+        m_needle     = isAscii(trimmed) ? trimmed.toLower() : QString();
+        m_nameNeedle = m_needle.isEmpty() ? m_query : m_needle;
+        m_nameNeedle.replace(u' ', u'-');
     },
         true);
     emit queryChanged();
@@ -156,25 +158,25 @@ int PackageFilter::rank(const Package& pkg, const PackageList::SearchKey& key) c
     }
     // Plain ASCII on both sides, as nearly always: compare the lower-cased copies as they are.
     if (key.ascii && !m_needle.isEmpty()) {
-        if (key.name == m_needle || key.title == m_needle) {
+        if (key.name == m_nameNeedle || key.title == m_needle) {
             return 1;
         }
-        if (key.name.startsWith(m_needle) || key.title.startsWith(m_needle)) {
+        if (key.name.startsWith(m_nameNeedle) || key.title.startsWith(m_needle)) {
             return 2;
         }
-        if (key.name.contains(m_needle) || key.title.contains(m_needle)) {
+        if (key.name.contains(m_nameNeedle) || key.title.contains(m_needle)) {
             return 3;
         }
         return key.summary.contains(m_needle) || key.description.contains(m_needle) ? 4 : 0;
     }
     const auto cs = Qt::CaseInsensitive;
-    if (pkg.name.compare(m_query, cs) == 0 || pkg.title.compare(m_query, cs) == 0) {
+    if (pkg.name.compare(m_nameNeedle, cs) == 0 || pkg.title.compare(m_query, cs) == 0) {
         return 1;
     }
-    if (pkg.name.startsWith(m_query, cs) || pkg.title.startsWith(m_query, cs)) {
+    if (pkg.name.startsWith(m_nameNeedle, cs) || pkg.title.startsWith(m_query, cs)) {
         return 2;
     }
-    if (pkg.name.contains(m_query, cs) || pkg.title.contains(m_query, cs)) {
+    if (pkg.name.contains(m_nameNeedle, cs) || pkg.title.contains(m_query, cs)) {
         return 3;
     }
     if (pkg.summary.contains(m_query, cs) || pkg.description.contains(m_query, cs)) {
