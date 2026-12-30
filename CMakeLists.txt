@@ -142,6 +142,7 @@ qt_add_library(pi-frontend STATIC
     src/aurclient.hpp src/aurclient.cpp
     src/flatpakclient.hpp src/flatpakclient.cpp
     src/appimageclient.hpp src/appimageclient.cpp
+    src/localization.hpp src/localization.cpp
     src/iconprovider.hpp src/iconprovider.cpp
     src/icontheme.hpp src/icontheme.cpp
     src/graphics.hpp src/graphics.cpp
