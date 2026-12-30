@@ -332,17 +332,15 @@ void FlatpakClient::search(const QString& query) {
         const auto words = m_query.split(u' ', Qt::SkipEmptyParts);
         QList<FlatpakItem> rest;
         for (const auto& app : std::as_const(m_state.apps)) {
-            const bool matches = std::ranges::all_of(words, [&app](const QString& word) { return app.haystack.contains(word); });
-            if (!matches) {
-                continue;
-            }
-            // apps whose name starts with the query come first
-            (app.title.startsWith(m_query, Qt::CaseInsensitive) ? m_results : rest) << toItem(&app, bestCopy(app.id));
-            if (m_results.size() + rest.size() >= MAX_RESULTS) {
-                break;
+            // apps whose name starts with the query come first, so the limit must not
+            // be used up by other matches that are earlier in the alphabet
+            auto& list = app.title.startsWith(m_query, Qt::CaseInsensitive) ? m_results : rest;
+            if (list.size() < MAX_RESULTS
+                && std::ranges::all_of(words, [&app](const QString& word) { return app.haystack.contains(word); })) {
+                list << toItem(&app, bestCopy(app.id));
             }
         }
-        m_results += rest;
+        m_results += rest.first(std::min(rest.size(), MAX_RESULTS - m_results.size()));
     }
     emit resultsChanged();
 }
