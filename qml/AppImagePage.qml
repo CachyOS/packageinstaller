@@ -240,7 +240,25 @@ Item {
         anchors.topMargin: 14
         anchors.bottom: root.bottom
         reuseItems: false
-        model: root.client.apps
+
+        function reloadApps(): void {
+            // Replacing the list model resets its scroll position.
+            const offset = contentY - originY;
+            model = root.client.apps;
+            forceLayout();
+            const bottom = originY + contentHeight + bottomMargin - height;
+            contentY = Math.max(originY, Math.min(originY + offset, bottom));
+        }
+
+        Component.onCompleted: reloadApps()
+
+        Connections {
+            target: root.client
+
+            function onAppsChanged(): void {
+                list.reloadApps();
+            }
+        }
 
         delegate: Card {
             id: row
