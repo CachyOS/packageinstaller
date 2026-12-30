@@ -185,7 +185,6 @@ ScrollPage {
 
         PillButton {
             visible: root.info.installed && !root.queued
-            implicitWidth: 150
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.remove(root.info.name)
@@ -193,7 +192,6 @@ ScrollPage {
 
         PillButton {
             visible: !root.info.inRepos && root.singleRequest && root.position === 0
-            implicitWidth: 150
             tone: root.selected && root.info.installed ? "danger" : "soft"
             text: root.info.installed
                 ? (root.selected ? qsTr("In removal") : qsTr("Add to removal"))
