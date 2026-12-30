@@ -5,6 +5,9 @@
 #include "icontheme.hpp"
 #include "memory.hpp"
 #include "process.hpp"
+#include "qt_utils.hpp"
+
+#include "pi/url.hpp"
 
 #include <QFile>
 #include <QFileInfo>
@@ -26,6 +29,10 @@ Backend::Backend(IconProvider* icons, QObject* parent)
     Q_ASSERT(s_instance == nullptr);
     s_instance       = this;
     m_aurEnabled     = m_settings.value(u"aur/enabled"_s, false).toBool();
+    // an unreadable stored address falls back to the default
+    if (const auto stored = normalizeAurAddress(m_settings.value(u"aur/address"_s).toString()); !stored.isEmpty()) {
+        m_aur.setAddress(stored);
+    }
     m_flatpakEnabled = m_settings.value(u"flatpak/enabled"_s, false).toBool();
     m_appImagesEnabled = m_settings.value(u"appimage/enabled"_s, false).toBool();
     m_paruAvailable  = !QStandardPaths::findExecutable(u"paru"_s).isEmpty();
@@ -100,6 +107,41 @@ void Backend::setAurEnabled(bool enabled) {
             m_selection.aur.clear();
             emit selectionChanged();
         }
+    }
+}
+
+QString Backend::aurAddress() const {
+    return m_aur.address();
+}
+
+QString Backend::defaultAurAddress() const {
+    return qt_utils::to_qstring(pi::utils::kDefaultAurAddress);
+}
+
+QString Backend::normalizeAurAddress(const QString& text) const {
+    const auto normalized = pi::utils::normalized_aur_address(text.trimmed().toStdString());
+    return normalized ? qt_utils::to_qstring(*normalized) : QString();
+}
+
+void Backend::setAurAddress(const QString& text) {
+    const auto normalized = normalizeAurAddress(text);
+    if (normalized.isEmpty()) {
+        emit notice(tr("That is not a valid address. Only https without a user name, password, query or fragment is accepted."));
+        return;
+    }
+    if (normalized == m_aur.address()) {
+        return;
+    }
+    m_settings.setValue(u"aur/address"_s, normalized);
+    m_aur.setAddress(normalized);
+    emit aurAddressChanged();
+    // what was selected was picked from the previous service
+    if (!m_selection.aur.isEmpty()) {
+        m_selection.aur.clear();
+        emit selectionChanged();
+    }
+    if (m_aurEnabled) {
+        m_aur.checkUpdates();
     }
 }
 

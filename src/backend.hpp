@@ -37,6 +37,9 @@ class Backend : public QObject {
     Q_PROPERTY(int updateCount READ updateCount NOTIFY revisionChanged FINAL)
     Q_PROPERTY(bool checkingUpdates READ checkingUpdates NOTIFY checkingUpdatesChanged FINAL)
     Q_PROPERTY(bool aurEnabled READ aurEnabled WRITE setAurEnabled NOTIFY aurEnabledChanged FINAL)
+    /// The AUR(-compatible) address everything AUR is downloaded from.
+    Q_PROPERTY(QString aurAddress READ aurAddress NOTIFY aurAddressChanged FINAL)
+    Q_PROPERTY(QString defaultAurAddress READ defaultAurAddress CONSTANT FINAL)
     Q_PROPERTY(bool paruAvailable READ paruAvailable NOTIFY paruAvailableChanged FINAL)
     /// cachyos-rate-mirrors is installed; looked up again after every database load
     Q_PROPERTY(bool canRateMirrors READ canRateMirrors NOTIFY revisionChanged FINAL)
@@ -72,6 +75,12 @@ class Backend : public QObject {
     bool checkingUpdates() const { return m_checkingUpdates; }
     bool aurEnabled() const { return m_aurEnabled; }
     void setAurEnabled(bool enabled);
+    QString aurAddress() const;
+    /// https only, without user names, passwords, query or fragment; normalized to a
+    /// lowercase scheme and host without a trailing slash. Empty when invalid.
+    Q_INVOKABLE QString normalizeAurAddress(const QString& text) const;
+    Q_INVOKABLE void setAurAddress(const QString& text);
+    QString defaultAurAddress() const;
     bool paruAvailable() const { return m_paruAvailable; }
     bool canRateMirrors() const;
     FlatpakClient* flatpak() { return &m_flatpak; }
@@ -127,6 +136,7 @@ class Backend : public QObject {
     void curatedChanged();
     void checkingUpdatesChanged();
     void aurEnabledChanged();
+    void aurAddressChanged();
     void paruAvailableChanged();
     void flatpakEnabledChanged();
     void appImagesEnabledChanged();
