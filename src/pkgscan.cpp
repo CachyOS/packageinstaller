@@ -548,10 +548,26 @@ void scanSources(const Sources& sources, const QString& text, Report& report, An
     };
     // a signature file is recognised wherever its source is listed; whether a source counts
     // as signed is decided within the sources of its own architecture
+    std::optional<QSet<QString>> unpackedNames;
     const auto isSignature = [&](const QString& local) {
         const auto match = signature.match(local);
-        const auto base  = local.first(match.hasMatch() ? match.capturedStart() : 0);
-        return match.hasMatch() && (everything.contains(base) || std::ranges::any_of(everything, [&](const QString& other) { return !base.isEmpty() && unpacked(other) == base; }));
+        if (!match.hasMatch()) {
+            return false;
+        }
+        const auto base = local.first(match.capturedStart());
+        if (everything.contains(base)) {
+            return true;
+        }
+        // Index compressed sources only when a signature has no exact match.
+        if (!unpackedNames) {
+            unpackedNames.emplace();
+            for (const auto& other : std::as_const(everything)) {
+                if (auto name = unpacked(other); !name.isEmpty()) {
+                    unpackedNames->insert(std::move(name));
+                }
+            }
+        }
+        return unpackedNames->contains(base);
     };
     const auto isSigned = [&](const QString& local) {
         return std::ranges::any_of(QStringList{local, unpacked(local)}, [&](const QString& base) {
