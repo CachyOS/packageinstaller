@@ -4,14 +4,24 @@
 <context>
     <name>AppCard</name>
     <message>
-        <location filename="../qml/AppCard.qml" line="69"/>
+        <location filename="../qml/AppCard.qml" line="86"/>
         <source>Update available</source>
         <translation>Aktualisierung verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/AppCard.qml" line="69"/>
+        <location filename="../qml/AppCard.qml" line="86"/>
         <source>Installed</source>
         <translation>Installiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/AppCard.qml" line="95"/>
+        <source>Will be removed</source>
+        <translation>Wird entfernt</translation>
+    </message>
+    <message>
+        <location filename="../qml/AppCard.qml" line="95"/>
+        <source>Will be installed</source>
+        <translation>Wird installiert</translation>
     </message>
 </context>
 <context>
@@ -500,88 +510,88 @@
 <context>
     <name>AurClient</name>
     <message>
-        <location filename="../src/aurclient.cpp" line="65"/>
+        <location filename="../src/aurclient.cpp" line="73"/>
         <source>The changes since the installed version could not be read from the history of this package. Read the full files below.</source>
         <translation>Die Änderungen seit der installierten Version konnten nicht aus dem Verlauf dieses Pakets gelesen werden. Lies die vollständigen Dateien unten.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="329"/>
+        <location filename="../src/aurclient.cpp" line="346"/>
         <source>Could not reach the AUR: %1</source>
         <translation>Das AUR ist nicht erreichbar: %1</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="466"/>
+        <location filename="../src/aurclient.cpp" line="483"/>
         <source>The recipe of this package has not changed since version %1.</source>
         <translation>Die Bauanleitung dieses Pakets hat sich seit Version %1 nicht geändert.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="528"/>
+        <location filename="../src/aurclient.cpp" line="545"/>
         <source>The installed version %1 is not in the history of this package, so the changes since cannot be shown. This is usual for packages that build the newest source code, whose names end in “-git”. Read the full files below.</source>
         <translation>Die installierte Version %1 ist nicht im Verlauf dieses Pakets enthalten, daher können die Änderungen seitdem nicht angezeigt werden. Das ist bei Paketen üblich, die den neuesten Quellcode bauen und deren Namen auf „-git“ enden. Lies die vollständigen Dateien unten.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="545"/>
+        <location filename="../src/aurclient.cpp" line="562"/>
         <source>The changes since the installed version are too large to show here. Read the full files below.</source>
         <translation>Die Änderungen seit der installierten Version sind zu umfangreich, um sie hier anzuzeigen. Lies die vollständigen Dateien unten.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="592"/>
+        <location filename="../src/aurclient.cpp" line="609"/>
         <source>The AUR could not be asked about dependencies, so nothing can be built right now.</source>
         <translation>Das AUR konnte nicht nach Abhängigkeiten gefragt werden, daher kann im Moment nichts gebaut werden.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="640"/>
+        <location filename="../src/aurclient.cpp" line="657"/>
         <source>These packages need more than %1 other AUR packages, which is too many to review here.</source>
         <translation>Diese Pakete benötigen mehr als %1 weitere AUR-Pakete. Das sind zu viele, um sie hier zu prüfen.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="672"/>
+        <location filename="../src/aurclient.cpp" line="689"/>
         <source>%1 is not a package in the AUR.</source>
         <translation>%1 ist kein Paket im AUR.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="673"/>
-        <location filename="../src/aurclient.cpp" line="697"/>
+        <location filename="../src/aurclient.cpp" line="690"/>
+        <location filename="../src/aurclient.cpp" line="714"/>
         <source>%1 needs %2, which is neither in the repositories nor a package in the AUR.</source>
         <translation>%1 benötigt %2, das weder in den Paketquellen noch als Paket im AUR vorhanden ist.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="690"/>
+        <location filename="../src/aurclient.cpp" line="707"/>
         <source>The dependencies are still being worked out.</source>
         <translation>Die Abhängigkeiten werden noch ermittelt.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="694"/>
+        <location filename="../src/aurclient.cpp" line="711"/>
         <source>The dependencies of %1 are not known.</source>
         <translation>Die Abhängigkeiten von %1 sind nicht bekannt.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="709"/>
+        <location filename="../src/aurclient.cpp" line="726"/>
         <source>%1 needs the AUR package %2, which was not reviewed and accepted.</source>
         <translation>%1 benötigt das AUR-Paket %2, das nicht geprüft und akzeptiert wurde.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="716"/>
+        <location filename="../src/aurclient.cpp" line="733"/>
         <source>%1 has to be reviewed again.</source>
         <translation>%1 muss erneut geprüft werden.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="748"/>
+        <location filename="../src/aurclient.cpp" line="765"/>
         <source>“%1” could not be checked</source>
         <translation>„%1“ konnte nicht überprüft werden</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="749"/>
+        <location filename="../src/aurclient.cpp" line="766"/>
         <source>This file is part of the package and may run on your machine, but it could not be loaded for review.</source>
         <translation>Diese Datei gehört zum Paket und kann auf deinem Rechner ausgeführt werden, konnte aber nicht zur Prüfung geladen werden.</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="759"/>
+        <location filename="../src/aurclient.cpp" line="776"/>
         <source>The name is almost the same as “%1”</source>
         <translation>Der Name ist fast derselbe wie „%1“</translation>
     </message>
     <message>
-        <location filename="../src/aurclient.cpp" line="760"/>
+        <location filename="../src/aurclient.cpp" line="777"/>
         <source>“%1” is a package in the repositories. Make sure that this is not an imitation with a misspelled name.</source>
         <translation>„%1“ ist ein Paket in den Paketquellen. Stell sicher, dass es sich nicht um eine Nachahmung mit falsch geschriebenem Namen handelt.</translation>
     </message>
@@ -589,22 +599,22 @@
 <context>
     <name>AurDetailsPage</name>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="158"/>
+        <location filename="../qml/AurDetailsPage.qml" line="165"/>
         <source>Package %1 of %2</source>
         <translation>Paket %1 von %2</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="165"/>
+        <location filename="../qml/AurDetailsPage.qml" line="172"/>
         <source>AUR page</source>
         <translation>AUR-Seite</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="166"/>
+        <location filename="../qml/AurDetailsPage.qml" line="174"/>
         <source>Installed</source>
         <translation>Installiert</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="167"/>
+        <location filename="../qml/AurDetailsPage.qml" line="175"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n Stimme</numerusform>
@@ -612,142 +622,187 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="168"/>
+        <location filename="../qml/AurDetailsPage.qml" line="176"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → neuester Commit</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="177"/>
         <source>orphaned</source>
         <translation>verwaist</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="169"/>
+        <location filename="../qml/AurDetailsPage.qml" line="178"/>
         <source>revision %1</source>
         <translation>Revision %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="173"/>
+        <location filename="../qml/AurDetailsPage.qml" line="182"/>
         <source>Open from the repositories</source>
         <translation>Aus den Paketquellen öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="181"/>
+        <location filename="../qml/AurDetailsPage.qml" line="190"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="189"/>
+        <location filename="../qml/AurDetailsPage.qml" line="199"/>
+        <source>In removal</source>
+        <translation>Wird entfernt</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="199"/>
+        <source>Add to removal</source>
+        <translation>Zum Entfernen vormerken</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="200"/>
+        <source>Selected</source>
+        <translation>Wird installiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="200"/>
+        <source>Add to install</source>
+        <translation>Zur Installation vormerken</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="208"/>
         <source>%1 needs this package. It is built from the AUR as well, so it is reviewed like the others.</source>
         <translation>%1 benötigt dieses Paket. Es wird ebenfalls aus dem AUR gebaut und daher wie die anderen geprüft.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="190"/>
+        <location filename="../qml/AurDetailsPage.qml" line="209"/>
         <source>Checking which other AUR packages are needed…</source>
         <translation>Es wird ermittelt, welche weiteren AUR-Pakete benötigt werden …</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="192"/>
+        <location filename="../qml/AurDetailsPage.qml" line="211"/>
         <source>Other AUR packages are needed and are built first: %1. You will review each of them before anything is built.</source>
         <translation>Weitere AUR-Pakete werden benötigt und zuerst gebaut: %1. Du prüfst jedes davon, bevor etwas gebaut wird.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="204"/>
+        <location filename="../qml/AurDetailsPage.qml" line="223"/>
         <source>A package with this name is available in the repositories. Install that one instead.</source>
         <translation>Ein Paket mit diesem Namen ist in den Paketquellen verfügbar. Installiere stattdessen dieses.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="210"/>
+        <location filename="../qml/AurDetailsPage.qml" line="229"/>
         <source>Install “paru” to build AUR packages.</source>
         <translation>Installiere „paru“, um AUR-Pakete zu bauen.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="211"/>
+        <location filename="../qml/AurDetailsPage.qml" line="230"/>
         <source>This package is flagged as out of date by AUR users.</source>
         <translation>Dieses Paket wurde von AUR-Nutzern als veraltet markiert.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="215"/>
+        <location filename="../qml/AurDetailsPage.qml" line="234"/>
         <source>Install paru</source>
         <translation>paru installieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="228"/>
+        <location filename="../qml/AurDetailsPage.qml" line="247"/>
         <source>Depends on: %1</source>
         <translation>Hängt ab von: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="234"/>
+        <location filename="../qml/AurDetailsPage.qml" line="253"/>
         <source>Needed to build: %1</source>
         <translation>Zum Bauen benötigt: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="245"/>
+        <location filename="../qml/AurDetailsPage.qml" line="264"/>
         <source>Things to check</source>
         <translation>Zu prüfende Punkte</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="251"/>
+        <location filename="../qml/AurDetailsPage.qml" line="271"/>
+        <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the changes as well.</source>
+        <translation>Eine automatische Prüfung hat die folgenden Punkte markiert. Sie kennt nur verbreitete Tricks und kann nicht feststellen, ob ein Paket sicher ist. Lies daher auch die Änderungen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="272"/>
         <source>An automatic check marked the points below. It only knows common tricks and cannot tell you that a package is safe, so read the script as well.</source>
         <translation>Eine automatische Prüfung hat die folgenden Punkte markiert. Sie kennt nur verbreitete Tricks und kann nicht feststellen, ob ein Paket sicher ist. Lies daher auch das Skript.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="252"/>
+        <location filename="../qml/AurDetailsPage.qml" line="274"/>
+        <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the changes.</source>
+        <translation>Die automatische Prüfung hat nichts Ungewöhnliches gefunden. Sie kennt nur verbreitete Tricks und kann nicht feststellen, ob ein Paket sicher ist. Lies die Änderungen daher trotzdem.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="275"/>
         <source>The automatic check found nothing unusual. It only knows common tricks and cannot tell you that a package is safe, so still read the script.</source>
         <translation>Die automatische Prüfung hat nichts Ungewöhnliches gefunden. Sie kennt nur verbreitete Tricks und kann nicht feststellen, ob ein Paket sicher ist. Lies das Skript daher trotzdem.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="327"/>
+        <location filename="../qml/AurDetailsPage.qml" line="350"/>
         <source>%1, line %2</source>
         <translation>%1, Zeile %2</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="353"/>
+        <location filename="../qml/AurDetailsPage.qml" line="376"/>
         <source>Downloads its sources from: %1</source>
         <translation>Lädt seine Quellen herunter von: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="365"/>
+        <location filename="../qml/AurDetailsPage.qml" line="388"/>
         <source>Changes since version %1</source>
         <translation>Änderungen seit Version %1</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="366"/>
+        <location filename="../qml/AurDetailsPage.qml" line="389"/>
         <source>What changed in this package since the version you have installed. Only the recipe is compared: the source code it downloads can change without showing up here.</source>
         <translation>Was sich an diesem Paket seit der installierten Version geändert hat. Verglichen wird nur die Bauanleitung: Der heruntergeladene Quellcode kann sich ändern, ohne dass es hier sichtbar wird.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="381"/>
+        <location filename="../qml/AurDetailsPage.qml" line="413"/>
+        <source>The whole script as it is now, for reference. Only the changes above are new since version %1.</source>
+        <translation>Das vollständige Skript in seinem aktuellen Stand, zum Nachlesen. Nur die Änderungen oben sind seit Version %1 neu.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="414"/>
         <source>This script runs on your machine when the package is built. Read it before you continue.</source>
         <translation>Dieses Skript wird beim Bauen des Pakets auf deinem Rechner ausgeführt. Lies es, bevor du fortfährst.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="395"/>
+        <location filename="../qml/AurDetailsPage.qml" line="428"/>
         <source>The PKGBUILD could not be loaded, so this package cannot be installed from here.</source>
         <translation>Das PKGBUILD konnte nicht geladen werden, daher kann dieses Paket nicht von hier installiert werden.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="411"/>
+        <location filename="../qml/AurDetailsPage.qml" line="444"/>
         <source>This script runs as administrator when the package is installed, updated or removed.</source>
         <translation>Dieses Skript wird mit Administratorrechten ausgeführt, wenn das Paket installiert, aktualisiert oder entfernt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="412"/>
+        <location filename="../qml/AurDetailsPage.qml" line="445"/>
         <source>This file is installed with the package and can start programs.</source>
         <translation>Diese Datei wird mit dem Paket installiert und kann Programme starten.</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="422"/>
+        <location filename="../qml/AurDetailsPage.qml" line="462"/>
+        <source>I have read the changes and trust them</source>
+        <translation>Ich habe die Änderungen gelesen und vertraue ihnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurDetailsPage.qml" line="463"/>
         <source>I have read the PKGBUILD and the files above, and trust them</source>
         <translation>Ich habe das PKGBUILD und die obigen Dateien gelesen und vertraue ihnen</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="423"/>
+        <location filename="../qml/AurDetailsPage.qml" line="464"/>
         <source>I have read the PKGBUILD and trust it</source>
         <translation>Ich habe das PKGBUILD gelesen und vertraue ihm</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="466"/>
+        <location filename="../qml/AurDetailsPage.qml" line="507"/>
         <source>Next package</source>
         <translation>Nächstes Paket</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="467"/>
+        <location filename="../qml/AurDetailsPage.qml" line="508"/>
         <source>Build and update %n package(s)</source>
         <translation>
             <numerusform>%n Paket bauen und aktualisieren</numerusform>
@@ -755,7 +810,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="468"/>
+        <location filename="../qml/AurDetailsPage.qml" line="509"/>
         <source>Build and install %n package(s)</source>
         <translation>
             <numerusform>%n Paket bauen und installieren</numerusform>
@@ -763,32 +818,32 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="469"/>
+        <location filename="../qml/AurDetailsPage.qml" line="510"/>
         <source>Build and update</source>
         <translation>Bauen und aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="470"/>
+        <location filename="../qml/AurDetailsPage.qml" line="511"/>
         <source>Rebuild and reinstall</source>
         <translation>Neu bauen und neu installieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="470"/>
+        <location filename="../qml/AurDetailsPage.qml" line="511"/>
         <source>Build and install</source>
         <translation>Bauen und installieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="479"/>
+        <location filename="../qml/AurDetailsPage.qml" line="520"/>
         <source>Skip this package</source>
         <translation>Dieses Paket überspringen</translation>
     </message>
     <message>
-        <location filename="../qml/AurDetailsPage.qml" line="480"/>
+        <location filename="../qml/AurDetailsPage.qml" line="521"/>
         <source>Skip</source>
         <translation>Überspringen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="481"/>
+        <location filename="../qml/AurDetailsPage.qml" line="522"/>
         <source>Skip and update %n package(s)</source>
         <translation>
             <numerusform>Überspringen und %n Paket aktualisieren</numerusform>
@@ -796,7 +851,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurDetailsPage.qml" line="482"/>
+        <location filename="../qml/AurDetailsPage.qml" line="523"/>
         <source>Skip and install %n package(s)</source>
         <translation>
             <numerusform>Überspringen und %n Paket installieren</numerusform>
@@ -807,67 +862,82 @@
 <context>
     <name>AurPage</name>
     <message>
-        <location filename="../qml/AurPage.qml" line="30"/>
+        <location filename="../qml/AurPage.qml" line="32"/>
         <source>The AUR is turned off</source>
         <translation>Das AUR ist ausgeschaltet</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="31"/>
+        <location filename="../qml/AurPage.qml" line="33"/>
         <source>Turn it on in the settings to search and build community packages.</source>
         <translation>Schalte es in den Einstellungen ein, um Community-Pakete zu suchen und zu bauen.</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="32"/>
+        <location filename="../qml/AurPage.qml" line="34"/>
         <source>Open settings</source>
         <translation>Einstellungen öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="39"/>
+        <location filename="../qml/AurPage.qml" line="41"/>
         <source>AUR</source>
         <translation>AUR</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="40"/>
+        <location filename="../qml/AurPage.qml" line="42"/>
         <source>Community packages, built on your machine. Not reviewed by CachyOS.</source>
         <translation>Community-Pakete, gebaut auf deinem Rechner. Nicht von CachyOS geprüft.</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="46"/>
+        <location filename="../qml/AurPage.qml" line="48"/>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="48"/>
+        <source>Select</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="57"/>
         <source>Review and update all</source>
         <translation>Alle prüfen und aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="48"/>
+        <location filename="../qml/AurPage.qml" line="59"/>
         <source>Each update is built from a new PKGBUILD. Open a package to review it, or review all of them one after the other and build them together.</source>
         <translation>Jede Aktualisierung wird aus einem neuen PKGBUILD gebaut. Öffne ein Paket, um es zu prüfen, oder prüfe alle nacheinander und baue sie gemeinsam.</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="49"/>
+        <location filename="../qml/AurPage.qml" line="60"/>
         <source>Each update is built from a new PKGBUILD. Open a package to review it before updating.</source>
         <translation>Jede Aktualisierung wird aus einem neuen PKGBUILD gebaut. Öffne ein Paket, um es vor dem Aktualisieren zu prüfen.</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="71"/>
+        <location filename="../qml/AurPage.qml" line="82"/>
         <source>%1, held back</source>
         <translation>%1, zurückgehalten</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="73"/>
+        <location filename="../qml/AurPage.qml" line="84"/>
+        <source>%1 → newest commit</source>
+        <translation>%1 → neuester Commit</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="86"/>
         <source>Installed</source>
         <translation>Installiert</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="74"/>
+        <location filename="../qml/AurPage.qml" line="87"/>
         <source>In the repositories</source>
         <translation>In den Paketquellen</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="75"/>
+        <location filename="../qml/AurPage.qml" line="88"/>
         <source>Out of date</source>
         <translation>Veraltet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/AurPage.qml" line="76"/>
+        <location filename="../qml/AurPage.qml" line="89"/>
         <source>%1 · %n vote(s)</source>
         <translation>
             <numerusform>%1 · %n Stimme</numerusform>
@@ -875,27 +945,32 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="80"/>
+        <location filename="../qml/AurPage.qml" line="93"/>
         <source>Version %1 is held back in pacman.conf</source>
         <translation>Version %1 wird in pacman.conf zurückgehalten</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="81"/>
+        <location filename="../qml/AurPage.qml" line="94"/>
+        <source>Update from %1 to the newest commit of its source</source>
+        <translation>Von %1 auf den neuesten Commit der Quelle aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/AurPage.qml" line="95"/>
         <source>Update from %1 to %2</source>
         <translation>Von %1 auf %2 aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="91"/>
+        <location filename="../qml/AurPage.qml" line="115"/>
         <source>Looking up your AUR packages…</source>
         <translation>Deine AUR-Pakete werden abgefragt …</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="94"/>
+        <location filename="../qml/AurPage.qml" line="118"/>
         <source>Type in the search field to find AUR packages.</source>
         <translation>Gib etwas in das Suchfeld ein, um AUR-Pakete zu finden.</translation>
     </message>
     <message>
-        <location filename="../qml/AurPage.qml" line="95"/>
+        <location filename="../qml/AurPage.qml" line="119"/>
         <source>No AUR packages match “%1”.</source>
         <translation>Keine AUR-Pakete passen zu „%1“.</translation>
     </message>
@@ -903,7 +978,7 @@
 <context>
     <name>Backend</name>
     <message>
-        <location filename="../src/backend.cpp" line="176"/>
+        <location filename="../src/backend.cpp" line="183"/>
         <source>The pacman databases are empty. Refresh them with a system update.</source>
         <translation>Die pacman-Datenbanken sind leer. Aktualisiere sie mit einer Systemaktualisierung.</translation>
     </message>
@@ -911,77 +986,77 @@
 <context>
     <name>BrowsePage</name>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="28"/>
+        <location filename="../qml/BrowsePage.qml" line="29"/>
         <source>All</source>
         <translation>Alle</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="29"/>
+        <location filename="../qml/BrowsePage.qml" line="30"/>
         <source>Internet</source>
         <translation>Internet</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="30"/>
+        <location filename="../qml/BrowsePage.qml" line="31"/>
         <source>Multimedia</source>
         <translation>Multimedia</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="31"/>
+        <location filename="../qml/BrowsePage.qml" line="32"/>
         <source>Graphics</source>
         <translation>Grafik</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="32"/>
+        <location filename="../qml/BrowsePage.qml" line="33"/>
         <source>Games</source>
         <translation>Spiele</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="33"/>
+        <location filename="../qml/BrowsePage.qml" line="34"/>
         <source>Office</source>
         <translation>Büro</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="34"/>
+        <location filename="../qml/BrowsePage.qml" line="35"/>
         <source>Development</source>
         <translation>Entwicklung</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="35"/>
+        <location filename="../qml/BrowsePage.qml" line="36"/>
         <source>Education</source>
         <translation>Bildung</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="36"/>
+        <location filename="../qml/BrowsePage.qml" line="37"/>
         <source>Science</source>
         <translation>Wissenschaft</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="37"/>
+        <location filename="../qml/BrowsePage.qml" line="38"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="38"/>
+        <location filename="../qml/BrowsePage.qml" line="39"/>
         <source>Utilities</source>
         <translation>Dienstprogramme</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="44"/>
+        <location filename="../qml/BrowsePage.qml" line="45"/>
         <source>Results for “%1”</source>
         <translation>Ergebnisse für „%1“</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="45"/>
+        <location filename="../qml/BrowsePage.qml" line="46"/>
         <source>Installed</source>
         <translation>Installiert</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="45"/>
+        <location filename="../qml/BrowsePage.qml" line="46"/>
         <source>Browse</source>
         <translation>Durchsuchen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/BrowsePage.qml" line="49"/>
+        <location filename="../qml/BrowsePage.qml" line="50"/>
         <source>%n package(s)</source>
         <translation>
             <numerusform>%n Paket</numerusform>
@@ -989,32 +1064,42 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="55"/>
+        <location filename="../qml/BrowsePage.qml" line="56"/>
         <source>Show all packages</source>
         <translation>Alle Pakete anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="55"/>
+        <location filename="../qml/BrowsePage.qml" line="56"/>
         <source>Show apps only</source>
         <translation>Nur Apps anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="126"/>
+        <location filename="../qml/BrowsePage.qml" line="63"/>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <location filename="../qml/BrowsePage.qml" line="63"/>
+        <source>Select</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <location filename="../qml/BrowsePage.qml" line="141"/>
         <source>Nothing here yet.</source>
         <translation>Hier ist noch nichts.</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="127"/>
+        <location filename="../qml/BrowsePage.qml" line="142"/>
         <source>No installed package matches “%1”.</source>
         <translation>Kein installiertes Paket passt zu „%1“.</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="127"/>
+        <location filename="../qml/BrowsePage.qml" line="142"/>
         <source>Nothing found in the repositories.</source>
         <translation>In den Paketquellen wurde nichts gefunden.</translation>
     </message>
     <message>
-        <location filename="../qml/BrowsePage.qml" line="129"/>
+        <location filename="../qml/BrowsePage.qml" line="144"/>
         <source>Try the AUR tab for community packages.</source>
         <translation>Versuch es im AUR-Tab mit Community-Paketen.</translation>
     </message>
@@ -1030,67 +1115,87 @@
 <context>
     <name>DetailsPage</name>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="35"/>
+        <location filename="../qml/DetailsPage.qml" line="36"/>
         <source>“%1” is not available in the repositories.</source>
         <translation>„%1“ ist in den Paketquellen nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="46"/>
+        <location filename="../qml/DetailsPage.qml" line="47"/>
         <source>Install</source>
         <translation>Installieren</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="54"/>
+        <location filename="../qml/DetailsPage.qml" line="55"/>
         <source>Update system</source>
         <translation>System aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="62"/>
+        <location filename="../qml/DetailsPage.qml" line="63"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
         <location filename="../qml/DetailsPage.qml" line="72"/>
+        <source>In removal</source>
+        <translation>Wird entfernt</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="72"/>
+        <source>Add to removal</source>
+        <translation>Zum Entfernen vormerken</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="73"/>
+        <source>Selected</source>
+        <translation>Wird installiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="73"/>
+        <source>Add to install</source>
+        <translation>Zur Installation vormerken</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailsPage.qml" line="83"/>
         <source>Package</source>
         <translation>Paket</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="76"/>
+        <location filename="../qml/DetailsPage.qml" line="87"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="80"/>
+        <location filename="../qml/DetailsPage.qml" line="91"/>
         <source>Installed version</source>
         <translation>Installierte Version</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="84"/>
+        <location filename="../qml/DetailsPage.qml" line="95"/>
         <source>Repository</source>
         <translation>Paketquelle</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="88"/>
+        <location filename="../qml/DetailsPage.qml" line="99"/>
         <source>Download size</source>
         <translation>Download-Größe</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="92"/>
+        <location filename="../qml/DetailsPage.qml" line="103"/>
         <source>Installed size</source>
         <translation>Installierte Größe</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="96"/>
+        <location filename="../qml/DetailsPage.qml" line="107"/>
         <source>License</source>
         <translation>Lizenz</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="100"/>
+        <location filename="../qml/DetailsPage.qml" line="111"/>
         <source>Website</source>
         <translation>Webseite</translation>
     </message>
     <message>
-        <location filename="../qml/DetailsPage.qml" line="112"/>
+        <location filename="../qml/DetailsPage.qml" line="123"/>
         <source>Depends on</source>
         <translation>Hängt ab von</translation>
     </message>
@@ -1373,17 +1478,17 @@
         <translation>Community-Palette von %1</translation>
     </message>
     <message>
-        <location filename="../qml/Look.qml" line="382"/>
+        <location filename="../qml/Look.qml" line="391"/>
         <source>Dangerous</source>
         <translation>Gefährlich</translation>
     </message>
     <message>
-        <location filename="../qml/Look.qml" line="382"/>
+        <location filename="../qml/Look.qml" line="391"/>
         <source>Check</source>
         <translation>Prüfen</translation>
     </message>
     <message>
-        <location filename="../qml/Look.qml" line="382"/>
+        <location filename="../qml/Look.qml" line="391"/>
         <source>Note</source>
         <translation>Hinweis</translation>
     </message>
@@ -1391,94 +1496,190 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="166"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>CachyOS Package Installer</source>
         <translation>CachyOS Package Installer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="242"/>
+        <location filename="../qml/Main.qml" line="251"/>
         <source>CachyOS</source>
         <translation>CachyOS</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="248"/>
+        <location filename="../qml/Main.qml" line="257"/>
         <source>Package Installer</source>
         <translation>Package Installer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="264"/>
+        <location filename="../qml/Main.qml" line="273"/>
         <source>Discover</source>
         <translation>Entdecken</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="265"/>
+        <location filename="../qml/Main.qml" line="274"/>
         <source>Browse</source>
         <translation>Durchsuchen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="266"/>
+        <location filename="../qml/Main.qml" line="275"/>
         <source>Installed</source>
         <translation>Installiert</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="267"/>
+        <location filename="../qml/Main.qml" line="276"/>
         <source>Updates</source>
         <translation>Updates</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="268"/>
+        <location filename="../qml/Main.qml" line="277"/>
         <source>AUR</source>
         <translation>AUR</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="269"/>
+        <location filename="../qml/Main.qml" line="278"/>
         <source>Flatpak</source>
         <translation>Flatpak</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="270"/>
+        <location filename="../qml/Main.qml" line="279"/>
         <source>AppImage</source>
         <translation>AppImage</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="297"/>
+        <location filename="../qml/Main.qml" line="306"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="305"/>
+        <location filename="../qml/Main.qml" line="314"/>
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="323"/>
+        <location filename="../qml/Main.qml" line="332"/>
         <source>Search the AUR</source>
         <translation>Im AUR suchen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="324"/>
+        <location filename="../qml/Main.qml" line="333"/>
         <source>Search Flatpak apps</source>
         <translation>Flatpak-Apps suchen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="324"/>
+        <location filename="../qml/Main.qml" line="333"/>
         <source>Search apps and packages</source>
         <translation>Apps und Pakete suchen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="482"/>
+        <location filename="../qml/Main.qml" line="502"/>
         <source>A transaction is running</source>
         <translation>Ein Vorgang läuft gerade</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="488"/>
+        <location filename="../qml/Main.qml" line="508"/>
         <source>Interrupting it could leave the system in a broken state. The window can be closed once it has finished.</source>
         <translation>Eine Unterbrechung könnte das System in einem defekten Zustand hinterlassen. Das Fenster kann geschlossen werden, sobald er abgeschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="496"/>
+        <location filename="../qml/Main.qml" line="516"/>
         <source>Keep running</source>
         <translation>Weiterlaufen lassen</translation>
+    </message>
+</context>
+<context>
+    <name>PackageRow</name>
+    <message>
+        <location filename="../qml/PackageRow.qml" line="95"/>
+        <source>Will be removed</source>
+        <translation>Wird entfernt</translation>
+    </message>
+    <message>
+        <location filename="../qml/PackageRow.qml" line="95"/>
+        <source>Will be installed</source>
+        <translation>Wird installiert</translation>
+    </message>
+</context>
+<context>
+    <name>SelectToggle</name>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="20"/>
+        <source>Deselect %1</source>
+        <translation>Auswahl von %1 aufheben</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="20"/>
+        <source>Select %1</source>
+        <translation>%1 auswählen</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Remove from selection</source>
+        <translation>Aus der Auswahl entfernen</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Add to removal</source>
+        <translation>Zum Entfernen vormerken</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectToggle.qml" line="26"/>
+        <source>Add to install</source>
+        <translation>Zur Installation vormerken</translation>
+    </message>
+</context>
+<context>
+    <name>SelectionBar</name>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="49"/>
+        <source>%n package(s) selected</source>
+        <translation>
+            <numerusform>%n Paket ausgewählt</numerusform>
+            <numerusform>%n Pakete ausgewählt</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="80"/>
+        <source>Clear</source>
+        <translation>Auswahl aufheben</translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="88"/>
+        <source>Remove (%1)</source>
+        <translation>Entfernen (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="89"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>%n Paket entfernen</numerusform>
+            <numerusform>%n Pakete entfernen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="97"/>
+        <source>Install (%1)</source>
+        <translation>Installieren (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="98"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>%n Paket installieren</numerusform>
+            <numerusform>%n Pakete installieren</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/SelectionBar.qml" line="105"/>
+        <source>Review AUR (%1)</source>
+        <translation>AUR prüfen (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/SelectionBar.qml" line="106"/>
+        <source>Review %n AUR package(s)</source>
+        <translation>
+            <numerusform>%n AUR-Paket prüfen</numerusform>
+            <numerusform>%n AUR-Pakete prüfen</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1624,38 +1825,56 @@
 </context>
 <context>
     <name>Transaction</name>
-    <message>
-        <location filename="../src/transaction.cpp" line="81"/>
-        <source>Install %1</source>
-        <translation>%1 installieren</translation>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="82"/>
+        <source>Install %n package(s)</source>
+        <translation>
+            <numerusform>%n Paket installieren</numerusform>
+            <numerusform>%n Pakete installieren</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/transaction.cpp" line="83"/>
+        <location filename="../src/transaction.cpp" line="84"/>
+        <source>Install %1</source>
+        <translation>%1 installieren</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="86"/>
+        <source>Remove %n package(s)</source>
+        <translation>
+            <numerusform>%n Paket entfernen</numerusform>
+            <numerusform>%n Pakete entfernen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/transaction.cpp" line="87"/>
+        <location filename="../src/transaction.cpp" line="88"/>
         <source>Remove %1</source>
         <translation>%1 entfernen</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="84"/>
+        <location filename="../src/transaction.cpp" line="89"/>
         <source>Update the system</source>
         <translation>System aktualisieren</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="85"/>
+        <location filename="../src/transaction.cpp" line="90"/>
         <source>Update Flatpak apps</source>
         <translation>Flatpak-Apps aktualisieren</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="86"/>
+        <location filename="../src/transaction.cpp" line="91"/>
         <source>Add Flathub</source>
         <translation>Flathub hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="87"/>
+        <location filename="../src/transaction.cpp" line="92"/>
         <source>Rank the mirrors</source>
         <translation>Spiegelserver bewerten</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="89"/>
+        <location filename="../src/transaction.cpp" line="94"/>
         <source>Build %n package(s) from the AUR</source>
         <translation>
             <numerusform>%n Paket aus dem AUR bauen</numerusform>
@@ -1663,52 +1882,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="90"/>
+        <location filename="../src/transaction.cpp" line="95"/>
         <source>Build %1 from the AUR</source>
         <translation>%1 aus dem AUR bauen</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="97"/>
+        <location filename="../src/transaction.cpp" line="102"/>
         <source>Flatpak will download the app and the runtime it needs, and install them for all users. It asks for permission itself if that is required.</source>
         <translation>Flatpak lädt die App und die benötigte Laufzeitumgebung herunter und installiert sie für alle Benutzer. Falls nötig, fragt es selbst nach der Berechtigung.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="99"/>
+        <location filename="../src/transaction.cpp" line="104"/>
         <source>The app will be removed, and with it the runtimes that no other app needs. Its data in your home directory is kept.</source>
         <translation>Die App wird entfernt und mit ihr die Laufzeitumgebungen, die keine andere App benötigt. Die Daten der App in deinem Home-Verzeichnis bleiben erhalten.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="100"/>
+        <location filename="../src/transaction.cpp" line="105"/>
         <source>Every installed Flatpak app and runtime will be updated.</source>
         <translation>Alle installierten Flatpak-Apps und Laufzeitumgebungen werden aktualisiert.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="101"/>
+        <location filename="../src/transaction.cpp" line="106"/>
         <source>Flathub will be added as an app source for all users.</source>
         <translation>Flathub wird als App-Quelle für alle Benutzer hinzugefügt.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="102"/>
+        <location filename="../src/transaction.cpp" line="107"/>
         <source>The package databases will be refreshed and every available update installed.</source>
         <translation>Die Paketdatenbanken werden aktualisiert und alle verfügbaren Aktualisierungen installiert.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="104"/>
+        <location filename="../src/transaction.cpp" line="109"/>
         <source>The download speed of the Arch and CachyOS mirrors will be measured and the mirror lists rewritten to prefer the fast ones. This takes a minute or two; a copy of the current lists is kept until the next ranking.</source>
         <translation>Die Download-Geschwindigkeit der Arch- und CachyOS-Spiegelserver wird gemessen, und die Spiegellisten werden so neu geschrieben, dass die schnellen bevorzugt werden. Das dauert ein bis zwei Minuten; eine Kopie der aktuellen Listen wird bis zur nächsten Bewertung aufbewahrt.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="107"/>
+        <location filename="../src/transaction.cpp" line="112"/>
         <source>paru will download the sources, build %1 as your user and then ask for permission to install them. This can take a while.</source>
         <translation>paru lädt die Quellen herunter, baut %1 als dein Benutzer und fragt dann nach der Berechtigung, sie zu installieren. Das kann eine Weile dauern.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="108"/>
+        <location filename="../src/transaction.cpp" line="113"/>
         <source>paru will download the sources, build the package as your user and then ask for permission to install it. This can take a while.</source>
         <translation>paru lädt die Quellen herunter, baut das Paket als dein Benutzer und fragt dann nach der Berechtigung, es zu installieren. Das kann eine Weile dauern.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="109"/>
+        <location filename="../src/transaction.cpp" line="114"/>
         <source>%n package(s) will be removed:</source>
         <translation>
             <numerusform>%n Paket wird entfernt:</numerusform>
@@ -1716,7 +1935,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="111"/>
+        <location filename="../src/transaction.cpp" line="116"/>
         <source>%n package(s) will be installed (%1 to download):</source>
         <translation>
             <numerusform>%n Paket wird installiert (%1 herunterzuladen):</numerusform>
@@ -1724,42 +1943,50 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="119"/>
+        <location filename="../src/transaction.cpp" line="124"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="121"/>
+        <location filename="../src/transaction.cpp" line="126"/>
         <source>Update</source>
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="122"/>
+        <location filename="../src/transaction.cpp" line="127"/>
         <source>Add</source>
         <translation>Hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="123"/>
+        <location filename="../src/transaction.cpp" line="128"/>
         <source>Rank</source>
         <translation>Bewerten</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="124"/>
+        <location filename="../src/transaction.cpp" line="129"/>
         <source>Install</source>
         <translation>Installieren</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="243"/>
+        <location filename="../src/transaction.cpp" line="249"/>
         <source>%1 is missing. Reinstall the package installer.</source>
         <translation>%1 fehlt. Installiere den Package Installer neu.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="296"/>
+        <location filename="../src/transaction.cpp" line="302"/>
         <source>Could not start %1</source>
         <translation>%1 konnte nicht gestartet werden</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/transaction.cpp" line="339"/>
+        <location filename="../src/transaction.cpp" line="353"/>
+        <source>%1 cannot be removed: %n installed package(s) depend on them.</source>
+        <translation>
+            <numerusform>%1 können nicht entfernt werden: %n installiertes Paket hängt davon ab.</numerusform>
+            <numerusform>%1 können nicht entfernt werden: %n installierte Pakete hängen davon ab.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/transaction.cpp" line="354"/>
         <source>%1 cannot be removed: %n installed package(s) depend on it.</source>
         <translation>
             <numerusform>%1 kann nicht entfernt werden: %n installiertes Paket hängt davon ab.</numerusform>
@@ -1767,32 +1994,32 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="340"/>
+        <location filename="../src/transaction.cpp" line="355"/>
         <source>Among them: %1, …</source>
         <translation>Darunter: %1, …</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="340"/>
+        <location filename="../src/transaction.cpp" line="355"/>
         <source>Needed by: %1</source>
         <translation>Benötigt von: %1</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="342"/>
+        <location filename="../src/transaction.cpp" line="357"/>
         <source>pacman could not resolve this operation.</source>
         <translation>pacman konnte diesen Vorgang nicht auflösen.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="345"/>
+        <location filename="../src/transaction.cpp" line="360"/>
         <source>Already installed and up to date.</source>
         <translation>Bereits installiert und aktuell.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="345"/>
+        <location filename="../src/transaction.cpp" line="360"/>
         <source>Nothing to do.</source>
         <translation>Nichts zu tun.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="366"/>
+        <location filename="../src/transaction.cpp" line="381"/>
         <source>
 The unused runtimes could not be removed (exit code %1).
 </source>
@@ -1801,12 +2028,12 @@ Die nicht mehr benötigten Laufzeitumgebungen konnten nicht entfernt werden (Exi
 </translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="380"/>
+        <location filename="../src/transaction.cpp" line="395"/>
         <source>Authentication was cancelled or denied. Nothing was changed.</source>
         <translation>Die Authentifizierung wurde abgebrochen oder verweigert. Es wurde nichts geändert.</translation>
     </message>
     <message>
-        <location filename="../src/transaction.cpp" line="382"/>
+        <location filename="../src/transaction.cpp" line="397"/>
         <source>
 The operation failed (exit code %1).
 </source>
@@ -1941,7 +2168,7 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
 <context>
     <name>alpmdb</name>
     <message>
-        <location filename="../src/alpmdb.cpp" line="34"/>
+        <location filename="../src/alpmdb.cpp" line="68"/>
         <source>Failed to open the pacman database: %1</source>
         <translation>Die pacman-Datenbank konnte nicht geöffnet werden: %1</translation>
     </message>
@@ -1949,317 +2176,317 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
 <context>
     <name>pkgscan</name>
     <message>
-        <location filename="../src/pkgscan.cpp" line="66"/>
+        <location filename="../src/pkgscan.cpp" line="67"/>
         <source>Downloads a script and runs it directly</source>
         <translation>Lädt ein Skript herunter und führt es direkt aus</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="67"/>
+        <location filename="../src/pkgscan.cpp" line="68"/>
         <source>The downloaded code is executed without being stored or verified, so it can change at any time.</source>
         <translation>Der heruntergeladene Code wird ausgeführt, ohne gespeichert oder überprüft zu werden, und kann sich daher jederzeit ändern.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="70"/>
+        <location filename="../src/pkgscan.cpp" line="71"/>
         <source>Downloads something outside the source list</source>
         <translation>Lädt etwas außerhalb der Quellenliste herunter</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="71"/>
+        <location filename="../src/pkgscan.cpp" line="72"/>
         <source>Only files listed in source=() are checked against a checksum. This download is not.</source>
         <translation>Nur Dateien aus source=() werden mit einer Prüfsumme abgeglichen. Dieser Download nicht.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="74"/>
+        <location filename="../src/pkgscan.cpp" line="75"/>
         <source>Decodes hidden text and runs it</source>
         <translation>Entschlüsselt versteckten Text und führt ihn aus</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="75"/>
+        <location filename="../src/pkgscan.cpp" line="76"/>
         <source>Encoding a command before running it has no purpose other than hiding what it does.</source>
         <translation>Einen Befehl vor dem Ausführen zu kodieren hat keinen anderen Zweck, als zu verbergen, was er tut.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="78"/>
+        <location filename="../src/pkgscan.cpp" line="79"/>
         <source>Decodes encoded data</source>
         <translation>Dekodiert kodierte Daten</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="79"/>
+        <location filename="../src/pkgscan.cpp" line="80"/>
         <source>Check what the decoded data is and what happens with it.</source>
         <translation>Prüfe, was die dekodierten Daten sind und was mit ihnen geschieht.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="82"/>
+        <location filename="../src/pkgscan.cpp" line="83"/>
         <source>Opens a network connection from the shell</source>
         <translation>Öffnet eine Netzwerkverbindung aus der Shell</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="83"/>
+        <location filename="../src/pkgscan.cpp" line="84"/>
         <source>This is how remote-control backdoors are started. A build or install script has no reason to do this.</source>
         <translation>Auf diese Weise werden Hintertüren zur Fernsteuerung gestartet. Ein Bau- oder Installationsskript hat keinen Grund dafür.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="87"/>
+        <location filename="../src/pkgscan.cpp" line="88"/>
         <source>Accesses keys, passwords or browser data</source>
         <translation>Greift auf Schlüssel, Passwörter oder Browserdaten zu</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="88"/>
+        <location filename="../src/pkgscan.cpp" line="89"/>
         <source>These files hold your logins. Building or installing a package never needs them.</source>
         <translation>Diese Dateien enthalten deine Zugangsdaten. Zum Bauen oder Installieren eines Pakets werden sie nie gebraucht.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="91"/>
+        <location filename="../src/pkgscan.cpp" line="92"/>
         <source>Changes who may become administrator</source>
         <translation>Ändert, wer Administrator werden darf</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="92"/>
+        <location filename="../src/pkgscan.cpp" line="93"/>
         <source>Editing sudo, polkit, PAM or the library preload list can give lasting, silent root access.</source>
         <translation>Änderungen an sudo, polkit, PAM oder der Liste vorgeladener Bibliotheken können dauerhaften, unbemerkten Root-Zugriff verschaffen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="95"/>
+        <location filename="../src/pkgscan.cpp" line="96"/>
         <source>Deletes a whole directory tree</source>
         <translation>Löscht einen ganzen Verzeichnisbaum</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="96"/>
+        <location filename="../src/pkgscan.cpp" line="97"/>
         <source>This removes the root or home directory.</source>
         <translation>Dies entfernt das Wurzel- oder das Home-Verzeichnis.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="99"/>
+        <location filename="../src/pkgscan.cpp" line="100"/>
         <source>Contains text hidden as escape codes</source>
         <translation>Enthält als Escape-Codes versteckten Text</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="100"/>
+        <location filename="../src/pkgscan.cpp" line="101"/>
         <source>Readable scripts do not need to spell out text byte by byte.</source>
         <translation>Lesbare Skripte müssen Text nicht Byte für Byte ausschreiben.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="103"/>
+        <location filename="../src/pkgscan.cpp" line="104"/>
         <source>Runs text that is put together at run time</source>
         <translation>Führt Text aus, der erst zur Laufzeit zusammengesetzt wird</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="104"/>
+        <location filename="../src/pkgscan.cpp" line="105"/>
         <source>With eval the command that really runs is not visible in the script. Check where its input comes from.</source>
         <translation>Mit eval ist der Befehl, der tatsächlich ausgeführt wird, im Skript nicht sichtbar. Prüfe, woher seine Eingabe stammt.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="107"/>
+        <location filename="../src/pkgscan.cpp" line="108"/>
         <source>Asks for administrator rights while building</source>
         <translation>Verlangt beim Bauen Administratorrechte</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="108"/>
+        <location filename="../src/pkgscan.cpp" line="109"/>
         <source>A build runs as your user and must not need root.</source>
         <translation>Ein Bau läuft als dein Benutzer und darf keine Root-Rechte benötigen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="111"/>
+        <location filename="../src/pkgscan.cpp" line="112"/>
         <source>Touches a home directory</source>
         <translation>Greift auf ein Home-Verzeichnis zu</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="112"/>
+        <location filename="../src/pkgscan.cpp" line="113"/>
         <source>Packages install into system directories. Check what is read from or written to the home directory.</source>
         <translation>Pakete werden in Systemverzeichnisse installiert. Prüfe, was im Home-Verzeichnis gelesen oder geschrieben wird.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="115"/>
+        <location filename="../src/pkgscan.cpp" line="116"/>
         <source>Sets something up to run automatically</source>
         <translation>Richtet einen automatischen Start ein</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="116"/>
+        <location filename="../src/pkgscan.cpp" line="117"/>
         <source>Cron jobs, autostart entries and shell start-up files keep running after the installation.</source>
         <translation>Cron-Jobs, Autostart-Einträge und Shell-Startdateien laufen nach der Installation weiter.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="119"/>
+        <location filename="../src/pkgscan.cpp" line="120"/>
         <source>Enables or starts a service</source>
         <translation>Aktiviert oder startet einen Dienst</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="120"/>
+        <location filename="../src/pkgscan.cpp" line="121"/>
         <source>Packages should leave it to you to enable their services.</source>
         <translation>Pakete sollten es dir überlassen, ihre Dienste zu aktivieren.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="123"/>
+        <location filename="../src/pkgscan.cpp" line="124"/>
         <source>Gives a program elevated rights</source>
         <translation>Verleiht einem Programm erweiterte Rechte</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="124"/>
+        <location filename="../src/pkgscan.cpp" line="125"/>
         <source>A setuid bit or capability lets the program act with more rights than the user who starts it.</source>
         <translation>Ein setuid-Bit oder eine Capability lässt das Programm mit mehr Rechten handeln als der Benutzer, der es startet.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="127"/>
+        <location filename="../src/pkgscan.cpp" line="128"/>
         <source>Turns off the check of the server&apos;s identity</source>
         <translation>Schaltet die Prüfung der Server-Identität ab</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="128"/>
+        <location filename="../src/pkgscan.cpp" line="129"/>
         <source>Without certificate checks anybody on the network can replace the download.</source>
         <translation>Ohne Zertifikatsprüfung kann jeder im Netzwerk den Download austauschen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="131"/>
+        <location filename="../src/pkgscan.cpp" line="132"/>
         <source>Changes the system while building</source>
         <translation>Verändert das System während des Bauens</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="132"/>
+        <location filename="../src/pkgscan.cpp" line="133"/>
         <source>A build only creates files inside its own directory.</source>
         <translation>Ein Bau erzeugt nur Dateien in seinem eigenen Verzeichnis.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="135"/>
+        <location filename="../src/pkgscan.cpp" line="136"/>
         <source>Runs an inline script in another language</source>
         <translation>Führt ein eingebettetes Skript in einer anderen Sprache aus</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="136"/>
+        <location filename="../src/pkgscan.cpp" line="137"/>
         <source>Read the embedded code as carefully as the rest.</source>
         <translation>Lies den eingebetteten Code genauso sorgfältig wie den Rest.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="233"/>
+        <location filename="../src/pkgscan.cpp" line="234"/>
         <source>Contains a long block of encoded data</source>
         <translation>Enthält einen langen Block kodierter Daten</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="234"/>
+        <location filename="../src/pkgscan.cpp" line="235"/>
         <source>Encoded blocks can hide a program or script. Check what it is decoded into.</source>
         <translation>Kodierte Blöcke können ein Programm oder Skript verbergen. Prüfe, wozu sie dekodiert werden.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="442"/>
+        <location filename="../src/pkgscan.cpp" line="443"/>
         <source>The PKGBUILD downloads something .SRCINFO does not list</source>
         <translation>Das PKGBUILD lädt etwas herunter, das .SRCINFO nicht aufführt</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="443"/>
+        <location filename="../src/pkgscan.cpp" line="444"/>
         <source>The AUR shows the sources from .SRCINFO, but makepkg downloads what the PKGBUILD says.</source>
         <translation>Das AUR zeigt die Quellen aus .SRCINFO, makepkg lädt aber herunter, was im PKGBUILD steht.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="594"/>
+        <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Download address is put together from variables</source>
         <translation>Die Download-Adresse wird aus Variablen zusammengesetzt</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="594"/>
+        <location filename="../src/pkgscan.cpp" line="595"/>
         <source>Work out where this source really comes from.</source>
         <translation>Finde heraus, woher diese Quelle wirklich stammt.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="600"/>
+        <location filename="../src/pkgscan.cpp" line="601"/>
         <source>Downloads from a bare IP address</source>
         <translation>Lädt von einer bloßen IP-Adresse herunter</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="601"/>
+        <location filename="../src/pkgscan.cpp" line="602"/>
         <source>Real projects publish their files under a name. %1 cannot be traced to anybody.</source>
         <translation>Echte Projekte veröffentlichen ihre Dateien unter einem Namen. %1 lässt sich niemandem zuordnen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="603"/>
+        <location filename="../src/pkgscan.cpp" line="604"/>
         <source>Downloads from a file-sharing, paste or link-shortening service</source>
         <translation>Lädt von einem Filehoster, Paste- oder Linkkürzungsdienst herunter</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="604"/>
+        <location filename="../src/pkgscan.cpp" line="605"/>
         <source>Anybody can upload to %1 anonymously and replace the file later.</source>
         <translation>Jeder kann anonym auf %1 hochladen und die Datei später austauschen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="610"/>
+        <location filename="../src/pkgscan.cpp" line="611"/>
         <source>Builds whatever is in the repository at that moment</source>
         <translation>Baut, was gerade im Repository liegt</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="611"/>
+        <location filename="../src/pkgscan.cpp" line="612"/>
         <source>The source is not pinned to a commit or tag, so the code can differ from what the maintainer tested.</source>
         <translation>Die Quelle ist nicht auf einen Commit oder Tag festgelegt, daher kann der Code von dem abweichen, was der Betreuer getestet hat.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="625"/>
+        <location filename="../src/pkgscan.cpp" line="626"/>
         <source>Download is not verified</source>
         <translation>Download wird nicht überprüft</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="626"/>
+        <location filename="../src/pkgscan.cpp" line="627"/>
         <source>This file has no checksum and is fetched without encryption, so anybody on the network can replace it.</source>
         <translation>Diese Datei hat keine Prüfsumme und wird unverschlüsselt geladen, daher kann jeder im Netzwerk sie austauschen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="627"/>
+        <location filename="../src/pkgscan.cpp" line="628"/>
         <source>This file has no checksum (SKIP), so whatever the server sends is accepted.</source>
         <translation>Diese Datei hat keine Prüfsumme (SKIP), daher wird alles akzeptiert, was der Server schickt.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="629"/>
+        <location filename="../src/pkgscan.cpp" line="630"/>
         <source>Download is only verified with an outdated checksum</source>
         <translation>Download wird nur mit einer veralteten Prüfsumme überprüft</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="630"/>
+        <location filename="../src/pkgscan.cpp" line="631"/>
         <source>MD5 and SHA-1 can be forged. Current packages use SHA-256 or BLAKE2.</source>
         <translation>MD5 und SHA-1 lassen sich fälschen. Aktuelle Pakete verwenden SHA-256 oder BLAKE2.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="800"/>
+        <location filename="../src/pkgscan.cpp" line="801"/>
         <source>Runs a command as soon as the PKGBUILD is read</source>
         <translation>Führt einen Befehl aus, sobald das PKGBUILD gelesen wird</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="801"/>
+        <location filename="../src/pkgscan.cpp" line="802"/>
         <source>Code outside of the build functions already runs when package information is generated, before anything is built.</source>
         <translation>Code außerhalb der Bau-Funktionen läuft schon beim Erzeugen der Paketinformationen, bevor irgendetwas gebaut wird.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="812"/>
+        <location filename="../src/pkgscan.cpp" line="813"/>
         <source>Writes outside the package directory</source>
         <translation>Schreibt außerhalb des Paketverzeichnisses</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="813"/>
+        <location filename="../src/pkgscan.cpp" line="814"/>
         <source>A build may only create files below $pkgdir and $srcdir. This line changes the running system directly.</source>
         <translation>Ein Bau darf Dateien nur unterhalb von $pkgdir und $srcdir anlegen. Diese Zeile verändert direkt das laufende System.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="842"/>
+        <location filename="../src/pkgscan.cpp" line="843"/>
         <source>Nobody maintains this package</source>
         <translation>Niemand betreut dieses Paket</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="843"/>
+        <location filename="../src/pkgscan.cpp" line="844"/>
         <source>Orphaned packages can be adopted by anyone, and nobody is watching for problems.</source>
         <translation>Verwaiste Pakete kann jeder übernehmen, und niemand achtet auf Probleme.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="845"/>
+        <location filename="../src/pkgscan.cpp" line="846"/>
         <source>The maintainer has changed</source>
         <translation>Der Betreuer hat gewechselt</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="846"/>
+        <location filename="../src/pkgscan.cpp" line="847"/>
         <source>Submitted by %1, now maintained by %2. Taking over an abandoned package is a known way to slip in malware.</source>
         <translation>Eingereicht von %1, jetzt betreut von %2. Die Übernahme eines aufgegebenen Pakets ist ein bekannter Weg, Schadsoftware einzuschleusen.</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="849"/>
+        <location filename="../src/pkgscan.cpp" line="850"/>
         <source>This package is very new</source>
         <translation>Dieses Paket ist sehr neu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="850"/>
+        <location filename="../src/pkgscan.cpp" line="851"/>
         <source>It was first submitted %n day(s) ago, so few people have looked at it.</source>
         <translation>
             <numerusform>Es wurde vor %n Tag erstmals eingereicht, daher haben es sich erst wenige Leute angesehen.</numerusform>
@@ -2267,7 +2494,7 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="854"/>
+        <location filename="../src/pkgscan.cpp" line="855"/>
         <source>The last change is %n hour(s) old. Malicious updates are usually found and removed within days.</source>
         <translation>
             <numerusform>Die letzte Änderung ist %n Stunde alt. Schädliche Aktualisierungen werden meist innerhalb weniger Tage gefunden und entfernt.</numerusform>
@@ -2275,7 +2502,7 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/pkgscan.cpp" line="859"/>
+        <location filename="../src/pkgscan.cpp" line="860"/>
         <source>It has %n vote(s). Problems in rarely used packages stay unnoticed for longer.</source>
         <translation>
             <numerusform>Es hat %n Stimme. Probleme in selten genutzten Paketen bleiben länger unbemerkt.</numerusform>
@@ -2283,12 +2510,12 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
         </translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="853"/>
+        <location filename="../src/pkgscan.cpp" line="854"/>
         <source>This package changed very recently</source>
         <translation>Dieses Paket wurde vor Kurzem geändert</translation>
     </message>
     <message>
-        <location filename="../src/pkgscan.cpp" line="858"/>
+        <location filename="../src/pkgscan.cpp" line="859"/>
         <source>Hardly anybody uses this package</source>
         <translation>Kaum jemand verwendet dieses Paket</translation>
     </message>

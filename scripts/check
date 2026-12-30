@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 Vladislav Nepogodin
+#
+# This file is part of CachyOS packageinstaller.
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, write to the Free Software Foundation, Inc.,
+# 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+set -euo pipefail
+
+cd -P "$(dirname "$0")/.."
+jobs=${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}
+
+build_dir=build/check
+configured=0
+cmake_args=(-S . -G Ninja -DBUILD_TESTING=ON)
+
+tracked() {
+    git -c safe.directory="$PWD" ls-files -z -- \
+        "$@" ':(exclude,glob)**/third_party/**'
+}
+
+check_format() {
+    clang-format --version
+    tracked '*.cpp' '*.hpp' '*.h' | xargs -0 -r clang-format --dry-run --Werror
+}
+
+check_tidy() (
+    local dir=build/check-tidy
+    export AR=llvm-ar CC=clang CXX=clang++ NM=llvm-nm RANLIB=llvm-ranlib
+
+    # generate tests .moc files without building frontend first
+    cmake "${cmake_args[@]}" -B "$dir" -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_GLOBAL_AUTOGEN_TARGET=ON -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
+    cmake --build "$dir" --target autogen --parallel "$jobs"
+
+    clang-tidy --version
+    tracked '*.cpp' |
+        xargs -0 -r run-clang-tidy -p "$dir" -quiet -j "$jobs"
+)
+
+build_project() {
+    if ((! configured)); then
+        cmake "${cmake_args[@]}" -B "$build_dir" -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        configured=1
+    fi
+    cmake --build "$build_dir" --parallel "$jobs" "$@"
+}
+
+if (($# == 0)); then
+    set -- format tidy build qml
+fi
+
+for check in "$@"; do
+    case "$check" in
+        format) check_format ;;
+        tidy) check_tidy ;;
+        build)
+            build_project
+            QT_QPA_PLATFORM=offscreen ctest --test-dir "$build_dir" --output-on-failure --no-tests=error
+            ;;
+        qml) build_project --target all_qmllint ;;
+        *)
+            echo "Usage: $0 [format|tidy|build|qml]..." >&2
+            exit 2
+            ;;
+    esac
+done

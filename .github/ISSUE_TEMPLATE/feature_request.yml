@@ -31,7 +31,12 @@ body:
     id: summary
     attributes:
       label: Proposed change
-      description: What should Package Installer do differently? For a change to the CachyOS picks, include the exact package name and category.
+      description: |
+        Give an example of the action and the result you want to see.
+        For CachyOS picks, give the exact package name and category.
+      placeholder: |
+        Select two packages, filter the list, then clear the filter.
+        Both packages should still be selected.
     validations:
       required: true
 
@@ -39,7 +44,10 @@ body:
     id: motivation
     attributes:
       label: Use case
-      description: What are you trying to do, and how would this change help?
+      description: |
+        Where do you get stuck, and how do you work around it today?
+        For a niche use case or large change, confirm scope with a
+        maintainer here before coding.
     validations:
       required: true
 
@@ -47,4 +55,6 @@ body:
     id: additional
     attributes:
       label: Additional context
-      description: Share any workarounds, screenshots, mockups or links to related projects or pull requests.
+      description: |
+        Mention behavior that should stay the same. Link prior discussions.
+        If the project declined this request, explain what changed.

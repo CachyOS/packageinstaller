@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: Check C++ style
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container: cachyos/cachyos:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-build
+      - run: ./scripts/check format
+
+  tidy:
+    name: Run clang-tidy
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container: cachyos/cachyos:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-build
+      - run: ./scripts/check tidy
+
+  qml:
+    name: Run qmllint
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container: cachyos/cachyos:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-build
+      - run: ./scripts/check qml

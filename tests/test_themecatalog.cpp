@@ -64,7 +64,7 @@ class TestThemeCatalog : public QObject {
         QCoreApplication::setOrganizationName(u"test"_s);
         QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, config.path());
         constexpr auto uri = "CachyOS.PackageInstaller";
-        qmlRegisterTypesAndRevisions<ThemeEntry, ThemeCatalog>(uri, 1);
+        QVERIFY(qmlTypeId(uri, 1, 0, "themeCatalog") >= 0);
 
         // A fresh engine reloads the same preferences as the next application start.
         for (const bool restart : {false, true}) {

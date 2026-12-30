@@ -13,6 +13,10 @@ include(EnableCcache)
 include(Linker)
 include(Sanitizers)
 
+if(BUILD_TESTING)
+    include(CTest)
+endif()
+
 find_package(PkgConfig REQUIRED)
 find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network Concurrent LinguistTools)
 find_package(AppStreamQt 1.0 REQUIRED)
@@ -101,20 +105,11 @@ set_property(SOURCE src/themecatalog.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     PI_THEME_DIR="${CMAKE_INSTALL_FULL_DATADIR}/cachyos-pi/themes"
     PI_THEME_ORDER="${PI_THEME_ORDER}")
 
-function(add_theme_catalog target)
-    target_sources(${target} PRIVATE src/themecatalog.hpp src/themecatalog.cpp)
-    target_link_libraries(${target} PRIVATE Boost::pfr)
-    qt_add_resources(${target} classic_theme PREFIX "/" FILES themes/classic.json)
-endfunction()
-
 # import backend
-if(BUILD_TESTING)
-    include(CTest)
-endif()
 add_subdirectory(libpi)
 
 ##
-## PKGBUILD scanner: text analysis only, shared by the GUI, the CLI and the tests.
+## PKGBUILD scanner
 ##
 add_library(pi-scan STATIC src/files.hpp src/pkgscan.hpp src/pkgscan.cpp src/gitoutput.hpp src/gitoutput.cpp)
 target_include_directories(pi-scan PUBLIC src)
@@ -127,7 +122,7 @@ target_compile_definitions(cachyos-pi-scan PRIVATE PI_VERSION="${PROJECT_VERSION
 target_link_libraries(cachyos-pi-scan PRIVATE pi-scan project_options project_warnings backward)
 
 ##
-## AppImage menu entries: text handling only, shared by the GUI and the tests.
+## AppImage menu entries
 ##
 add_library(pi-appimage STATIC src/appimagedesktop.hpp src/appimagedesktop.cpp
     src/appimagesource.hpp src/appimagesource.cpp
@@ -136,10 +131,10 @@ target_include_directories(pi-appimage PUBLIC src)
 target_link_libraries(pi-appimage PUBLIC Qt6::Core PRIVATE project_options project_warnings)
 
 ##
-## GUI
+## GUI frontend shared code
 ##
-qt_add_executable(${PROJECT_NAME}
-    src/main.cpp src/files.hpp src/process.hpp src/qt_utils.hpp src/memory.hpp
+qt_add_library(pi-frontend STATIC
+    src/files.hpp src/process.hpp src/qt_utils.hpp src/memory.hpp
     src/alpmdb.hpp src/alpmdb.cpp
     src/catalog.hpp src/catalog.cpp
     src/packagelist.hpp src/packagelist.cpp
@@ -153,65 +148,20 @@ qt_add_executable(${PROJECT_NAME}
     src/transaction.hpp src/transaction.cpp
     src/updatenotice.hpp src/updatenotice.cpp
     src/wheelscroll.hpp src/wheelscroll.cpp
-    src/packageselection.hpp src/backend.hpp src/backend.cpp)
+    src/themecatalog.hpp src/themecatalog.cpp
+    src/packageselection.hpp
+    src/backend.hpp src/backend.cpp)
 
-add_theme_catalog(${PROJECT_NAME})
+target_compile_definitions(pi-frontend PUBLIC PI_VERSION="${PROJECT_VERSION}")
+target_include_directories(pi-frontend PUBLIC src)
+target_link_libraries(pi-frontend
+    PUBLIC project_options project_warnings pi::pi pi-scan pi-appimage
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network
+    PRIVATE Qt6::Concurrent AppStreamQt ryml::ryml Boost::pfr)
+qt_add_resources(pi-frontend classic_theme PREFIX "/" FILES themes/classic.json)
 
-set(PI_QML_FILES
-    qml/Main.qml
-    qml/Look.qml
-    qml/AppearanceSettings.qml
-    qml/Glyph.qml
-    qml/AppIcon.qml
-    qml/AppCard.qml
-    qml/PackageRow.qml
-    qml/PillButton.qml
-    qml/SourceBadge.qml
-    qml/NavButton.qml
-    qml/SearchField.qml
-    qml/HomePage.qml
-    qml/BrowsePage.qml
-    qml/PageHeader.qml
-    qml/PageList.qml
-    qml/UpdatesBanner.qml
-    qml/EmptyState.qml
-    qml/DetailsPage.qml
-    qml/BannerGradient.qml
-    qml/ThemePreview.qml
-    qml/DetailsHero.qml
-    qml/ScreenshotStrip.qml
-    qml/FactsCard.qml
-    qml/UpdatesPage.qml
-    qml/UpdateNoticeBox.qml
-    qml/AurPage.qml
-    qml/AurDetailsPage.qml
-    qml/FlatpakPage.qml
-    qml/FlatpakDetailsPage.qml
-    qml/AppImagePage.qml
-    qml/Toggle.qml
-    qml/InfoItem.qml
-    qml/WebLink.qml
-    qml/SettingsPage.qml
-    qml/CodeView.qml
-    qml/PlainText.qml
-    qml/Heading.qml
-    qml/SectionTitle.qml
-    qml/Muted.qml
-    qml/Notice.qml
-    qml/ScrollPage.qml
-    qml/Card.qml
-    qml/Pill.qml
-    qml/Chip.qml
-    qml/Dialog.qml
-    qml/TransactionDialog.qml
-    qml/SelectionBar.qml
-    qml/SelectToggle.qml
-    qml/ToggleCard.qml
-    qml/SettingCard.qml
-)
-# Serve the QML files from the module root. Left in qml/, each file would also see its
-# siblings through the implicit directory import, which knows nothing about the qmldir
-# (and so would treat the Look singleton as a plain type).
+# Put all QML files at the module root so implicit imports see Look as a singleton.
+file(GLOB PI_QML_FILES CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "qml/*.qml")
 foreach(file IN LISTS PI_QML_FILES)
     get_filename_component(name "${file}" NAME)
     set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${name}")
@@ -219,9 +169,12 @@ endforeach()
 # must precede qt_add_qml_module
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-qt_add_qml_module(${PROJECT_NAME}
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+qt_add_qml_module(pi-frontend
     URI CachyOS.PackageInstaller
     VERSION 1.0
+    PLUGIN_TARGET pi-frontend-plugin
+    DEPENDENCIES QtQuick
     QML_FILES ${PI_QML_FILES}
     RESOURCES
         pkglist.yaml
@@ -229,42 +182,45 @@ qt_add_qml_module(${PROJECT_NAME}
         icons/cachyos-kernel.png
         icons/cachyos-logo.png)
 
+qt_add_executable(${PROJECT_NAME} src/main.cpp src/helperpath.cpp)
+target_compile_definitions(${PROJECT_NAME} PRIVATE PI_HELPER_PATH="${PI_HELPER_DIR}/cachyos-pi-helper")
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    pi-frontend-plugin pi-frontend Qt6::Widgets Qt6::QuickControls2 backward)
+
 # glob over all translations in the folder
 file(GLOB PI_TS_FILES CONFIGURE_DEPENDS i18n/cachyos-pi_*.ts)
 list(REMOVE_ITEM PI_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/i18n/cachyos-pi_en.ts)
 # lupdate cannot discover the IDs constructed by Look.themeText().
-qt_add_translations(TARGETS ${PROJECT_NAME} SOURCE_TARGETS ${PROJECT_NAME} pi-scan
+qt_add_translations(TARGETS ${PROJECT_NAME} SOURCE_TARGETS ${PROJECT_NAME} pi-frontend pi-scan
     SOURCES i18n/theme-ids.ts
     TS_FILES ${PI_TS_FILES} PLURALS_TS_FILE i18n/cachyos-pi_en.ts)
 
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-    PI_VERSION="${PROJECT_VERSION}"
-    PI_HELPER_PATH="${PI_HELPER_DIR}/cachyos-pi-helper")
-target_include_directories(${PROJECT_NAME} PRIVATE src)
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    project_options project_warnings pi::pi pi-scan pi-appimage
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Concurrent
-    AppStreamQt PkgConfig::LIBALPM ryml::ryml backward)
-
 # The project warnings are for our own sources, not for the code qmlcachegen generates.
-get_target_property(pi_sources ${PROJECT_NAME} SOURCES)
+get_target_property(pi_sources pi-frontend SOURCES)
 list(FILTER pi_sources INCLUDE REGEX "/\\.rcc/qmlcache/")
-set_source_files_properties(${pi_sources} TARGET_DIRECTORY ${PROJECT_NAME} PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(${pi_sources} TARGET_DIRECTORY pi-frontend PROPERTIES COMPILE_OPTIONS "-w")
+
+# Neither the privileged helper nor its test variant uses Qt.
+function(add_pi_helper target)
+    add_executable(${target}
+        "${PROJECT_SOURCE_DIR}/src/helper/main.cpp"
+        "${PROJECT_SOURCE_DIR}/src/helper/shared.hpp")
+    set_target_properties(${target} PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+    target_link_libraries(${target} PRIVATE pi::pi project_options project_warnings)
+endfunction()
 
 ##
-## Privileged helper: the only thing that runs as root (through pkexec).
+## Privileged helper
 ##
-add_executable(cachyos-pi-helper src/helper/main.cpp src/helper/shared.hpp)
+add_pi_helper(cachyos-pi-helper)
 target_link_options(cachyos-pi-helper PRIVATE LINKER:--as-needed)
-target_link_libraries(cachyos-pi-helper PRIVATE pi::pi project_options project_warnings)
 
 ##
 ## Install
 ##
 configure_file(org.cachyos.cachyos-pi.policy.in org.cachyos.cachyos-pi.policy @ONLY)
 
-install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(TARGETS cachyos-pi-scan RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS ${PROJECT_NAME} cachyos-pi-scan RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(TARGETS cachyos-pi-helper RUNTIME DESTINATION ${PI_HELPER_DIR})
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.cachyos.cachyos-pi.policy"
         DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
@@ -277,86 +233,5 @@ install(FILES ${PI_THEME_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/cachyos-pi/
 ## Tests
 ##
 if(BUILD_TESTING)
-    find_package(Qt6 6.10 REQUIRED COMPONENTS Test)
-    qt_add_executable(test-pkgscan tests/test_pkgscan.cpp)
-    target_compile_definitions(test-pkgscan PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
-    target_link_libraries(test-pkgscan PRIVATE pi-scan project_options Qt6::Test)
-    add_test(NAME pkgscan COMMAND test-pkgscan)
-
-    qt_add_executable(test-gitoutput tests/test_gitoutput.cpp)
-    target_link_libraries(test-gitoutput PRIVATE pi-scan project_options Qt6::Test)
-    add_test(NAME gitoutput COMMAND test-gitoutput)
-
-    qt_add_executable(test-pkglist tests/test_pkglist.cpp
-        src/alpmdb.hpp src/alpmdb.cpp
-        src/packagelist.hpp src/packagelist.cpp
-        src/catalog.hpp src/catalog.cpp)
-    target_compile_definitions(test-pkglist PRIVATE PKGLIST_FILE="${CMAKE_CURRENT_SOURCE_DIR}/pkglist.yaml")
-    target_include_directories(test-pkglist PRIVATE src)
-    target_link_libraries(test-pkglist PRIVATE project_options project_warnings pi::pi
-        Qt6::Test Qt6::Qml AppStreamQt PkgConfig::LIBALPM ryml::ryml)
-    add_test(NAME pkglist COMMAND test-pkglist)
-
-    qt_add_executable(test-packagemodel tests/test_packagemodel.cpp
-        src/alpmdb.hpp src/alpmdb.cpp
-        src/packagelist.hpp src/packagelist.cpp
-        src/packagemodel.hpp src/packagemodel.cpp)
-    target_include_directories(test-packagemodel PRIVATE src)
-    target_link_libraries(test-packagemodel PRIVATE project_options project_warnings pi::pi
-        Qt6::Test Qt6::Qml PkgConfig::LIBALPM)
-    add_test(NAME packagemodel COMMAND test-packagemodel)
-
-    qt_add_executable(test-packagefilter tests/test_packagefilter.cpp
-        src/alpmdb.hpp src/alpmdb.cpp
-        src/packagelist.hpp src/packagelist.cpp
-        src/packagemodel.hpp src/packagemodel.cpp)
-    target_include_directories(test-packagefilter PRIVATE src)
-    target_link_libraries(test-packagefilter PRIVATE project_options project_warnings pi::pi
-        Qt6::Test Qt6::Qml PkgConfig::LIBALPM)
-    add_test(NAME packagefilter COMMAND test-packagefilter)
-
-    add_executable(cachyos-pi-helper-test src/helper/main.cpp)
-    target_compile_definitions(cachyos-pi-helper-test PRIVATE PI_HELPER_TESTING)
-    target_link_libraries(cachyos-pi-helper-test PRIVATE pi::pi project_options project_warnings)
-
-    qt_add_executable(test-helper tests/test_helper.cpp)
-    target_compile_definitions(test-helper PRIVATE
-        TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data"
-        HELPER="$<TARGET_FILE:cachyos-pi-helper-test>")
-    target_link_libraries(test-helper PRIVATE project_options Qt6::Test)
-    add_dependencies(test-helper cachyos-pi-helper-test)
-    add_test(NAME helper COMMAND test-helper)
-
-    qt_add_executable(test-transaction tests/test_transaction.cpp src/transaction.cpp src/transaction.hpp
-        $<TARGET_OBJECTS:pi_doctest_main>)
-    target_compile_definitions(test-transaction PRIVATE PI_HELPER_PATH="/missing" DOCTEST_CONFIG_SUPER_FAST_ASSERTS)
-    target_include_directories(test-transaction PRIVATE src libpi/tests)
-    target_link_libraries(test-transaction PRIVATE pi::pi project_options project_warnings doctest::doctest Qt6::Test Qt6::Qml Qt6::Gui Qt6::Concurrent)
-    add_test(NAME transaction COMMAND test-transaction)
-    set_tests_properties(transaction PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
-
-    qt_add_executable(test-appimage tests/test_appimage.cpp)
-    target_link_libraries(test-appimage PRIVATE pi-appimage project_options Qt6::Test)
-    add_test(NAME appimage COMMAND test-appimage)
-
-    qt_add_executable(test-themecatalog tests/test_themecatalog.cpp)
-    add_theme_catalog(test-themecatalog)
-    qt_query_qml_module(${PROJECT_NAME} QMLDIR pi_qmldir MODULE_RESOURCE_PATH pi_qml_path)
-    qt_add_resources(test-themecatalog theme_qml PREFIX "${pi_qml_path}"
-        FILES "${pi_qmldir}" qml/Look.qml qml/AppearanceSettings.qml qml/Card.qml)
-    target_include_directories(test-themecatalog PRIVATE src)
-    target_link_libraries(test-themecatalog PRIVATE project_options project_warnings pi::pi Qt6::Test Qt6::Qml Qt6::Quick)
-    add_test(NAME themecatalog COMMAND test-themecatalog)
-    set_tests_properties(themecatalog PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
-
-    qt_add_executable(test-icontheme tests/test_icontheme.cpp src/icontheme.hpp src/icontheme.cpp)
-    target_include_directories(test-icontheme PRIVATE src)
-    target_link_libraries(test-icontheme PRIVATE project_options project_warnings Qt6::Test)
-    add_test(NAME icontheme COMMAND test-icontheme)
-
-    qt_add_executable(test-wheelscroll tests/test_wheelscroll.cpp src/wheelscroll.hpp src/wheelscroll.cpp)
-    target_include_directories(test-wheelscroll PRIVATE src)
-    target_link_libraries(test-wheelscroll PRIVATE project_options project_warnings Qt6::Test Qt6::Qml Qt6::Quick)
-    add_test(NAME wheelscroll COMMAND test-wheelscroll)
-    set_tests_properties(wheelscroll PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+    add_subdirectory(tests)
 endif()
