@@ -14,6 +14,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
+#include <future>
 
 using namespace Qt::StringLiterals;
 
@@ -170,7 +171,11 @@ void Backend::reload() {
         .searchPaths   = QIcon::themeSearchPaths(),
         .fallbackPaths = fallbackPaths,
     };
-    QtConcurrent::run([theme] { return std::pair{catalog::load(), icontheme::appIcons(theme)}; })
+    QtConcurrent::run([theme] {
+        auto icons = std::async(std::launch::async, icontheme::appIcons, theme);
+        auto list  = catalog::load();
+        return std::pair{std::move(list), icons.get()};
+    })
         .then(this, [this](std::pair<std::expected<catalog::LoadResult, QString>, QHash<QString, QString>> loaded) {
             m_icons->setThemeIndex(std::move(loaded.second));
             onLoaded(std::move(loaded.first));
