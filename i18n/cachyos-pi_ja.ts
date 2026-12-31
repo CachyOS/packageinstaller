@@ -1911,21 +1911,26 @@
     </message>
     <message>
         <location filename="../qml/SourceBadge.qml" line="11"/>
+        <source>Chaotic-AUR</source>
+        <translation>Chaotic-AUR</translation>
+    </message>
+    <message>
+        <location filename="../qml/SourceBadge.qml" line="12"/>
         <source>AUR</source>
         <translation>AUR</translation>
     </message>
     <message>
-        <location filename="../qml/SourceBadge.qml" line="12"/>
+        <location filename="../qml/SourceBadge.qml" line="13"/>
         <source>Flatpak</source>
         <translation>Flatpak</translation>
     </message>
     <message>
-        <location filename="../qml/SourceBadge.qml" line="13"/>
+        <location filename="../qml/SourceBadge.qml" line="14"/>
         <source>AppImage</source>
         <translation>AppImage</translation>
     </message>
     <message>
-        <location filename="../qml/SourceBadge.qml" line="14"/>
+        <location filename="../qml/SourceBadge.qml" line="15"/>
         <source>Local</source>
         <translation>ローカル</translation>
     </message>
@@ -2330,7 +2335,7 @@ The operation failed (exit code %1).
 <context>
     <name>alpmdb</name>
     <message>
-        <location filename="../src/alpmdb.cpp" line="69"/>
+        <location filename="../src/alpmdb.cpp" line="72"/>
         <source>Failed to open the pacman database: %1</source>
         <translation>pacman データベースを開くのに失敗しました: %1</translation>
     </message>
