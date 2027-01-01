@@ -52,6 +52,17 @@ ScrollPage {
         PillButton {
             visible: root.app.installed
             implicitWidth: 150
+            tone: "soft"
+            text: qsTranslate("AppImagePage", "Open")
+            onClicked: {
+                if (!Backend.flatpak.launch(root.app.key))
+                    Backend.notice(qsTranslate("AppImageClient", "Could not start the application."))
+            }
+        }
+
+        PillButton {
+            visible: root.app.installed
+            implicitWidth: 150
             tone: "danger"
             text: qsTr("Remove")
             onClicked: Backend.removeFlatpak(root.app.key)
