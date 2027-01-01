@@ -488,6 +488,37 @@ manager = GithubUpdater
         QVERIFY(!appimage::parseRelease(QByteArray()).has_value());
     }
 
+    static void releaseArchitectures_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<bool>("kept");
+
+        QTest::newRow("x86_64") << u"App-1.2-x86_64.AppImage"_s << true;
+        QTest::newRow("x86-64") << u"App-1.2-x86-64.AppImage"_s << true;
+        QTest::newRow("x86_64-v3") << u"App-1.2-x86_64-v3.AppImage"_s << true;
+        QTest::newRow("x86 prefix word") << u"x86sim-0.12.3-x86_64.AppImage"_s << true;
+        QTest::newRow("x86 inside word") << u"Myx86-1.0-x86_64.AppImage"_s << true;
+        QTest::newRow("x86 prefix digits") << u"x86123-1.0-x86_64.AppImage"_s << true;
+        QTest::newRow("uppercase") << u"X86SIM-0.12.3-X86_64.AppImage"_s << true;
+        QTest::newRow("x8664") << u"App-1.2-x8664.AppImage"_s << true;
+        QTest::newRow("standalone x86") << u"App-1.2-x86.AppImage"_s << false;
+        QTest::newRow("x86-32") << u"App-1.2-x86-32.AppImage"_s << false;
+        QTest::newRow("x86_32") << u"App-1.2-x86_32.AppImage"_s << false;
+        QTest::newRow("x8632") << u"App-1.2-x8632.AppImage"_s << false;
+        QTest::newRow("glued x86_32") << u"Myx86_32.AppImage"_s << false;
+        QTest::newRow("arm32") << u"App-1.2-arm32.AppImage"_s << false;
+        QTest::newRow("arm") << u"App-1.2-arm.AppImage"_s << false;
+        QTest::newRow("arm64") << u"App-1.2-arm64.AppImage"_s << false;
+        QTest::newRow("i686") << u"App-1.2-i686.AppImage"_s << false;
+    }
+
+    static void releaseArchitectures() {
+        QFETCH(const QString, name);
+        QFETCH(const bool, kept);
+        const auto release = appimage::parseRelease(releaseJson(u"v1.2"_s, {file(1, name)}));
+        QVERIFY(release.has_value());
+        QCOMPARE(release->assets.size(), kept ? 1 : 0);
+    }
+
     void releaseOrder_data() {
         QTest::addColumn<QString>("installed");
         QTest::addColumn<QString>("offered");
