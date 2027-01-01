@@ -28,8 +28,8 @@ bool validRepo(const QString& repo) {
 bool foreign(const QString& fileName) {
     static const QRegularExpression other(
         u"aarch64|arm64|armhf|armel|armv[5-8]|i[3-6]86|ia32|riscv|ppc64|s390x|loongarch|mips"
-        // "arm" and "x86" as words of their own: not "charm", not "x86_64"
-        "|(?<![a-z])arm(?![a-z])|x86(?![_-]?64)"_s,
+        // "arm" and "x86" as words of their own: not "charm", not "x86sim", not "x86_64"
+        "|(?<![a-z])arm(?![a-z])|(?<![a-z0-9])x86(?![a-z0-9]|[_-]64)"_s,
         QRegularExpression::CaseInsensitiveOption);
     return other.match(fileName).hasMatch();
 }
